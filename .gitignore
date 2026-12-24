@@ -1,0 +1,14 @@
+node_modules/
+.local/
+.next/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+*.log
+traces/
+*.har
+1797832421911-twiggy_genie_v1/
+docs/brief.md

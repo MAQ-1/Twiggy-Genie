@@ -1,0 +1,37 @@
+# Twiggy Genie implementation plans
+
+[PRD](../PRD.md) · [Source dataset](../1797832421911-twiggy_genie_v1/twiggy_genie_v1/README.md)
+
+The first eight phases budget 24 working hours for one builder over three days. These are estimates. Reserve the final three hours for delivery. Drop voice first if time runs short. See the tracker for verified progress.
+
+| Plan | Estimate | Coverage | Status | Evidence |
+|---|---|---|---|---|
+| [1. Foundation and contracts](01-foundation.md) | Day 1 · 2h | R4, R8, §§5–7 | Blocked | [Brief reviewed, ₹50 recorded, consent, repo and deployment pending](01-foundation.md#brief-and-budget) |
+| [2. Catalogue and search](02-catalogue.md) | Day 1 · 3h | R2, R5, §7 | Pending | — |
+| [3. Identity and restrictions](03-identity.md) | Day 1 · 3h | R1, R4, R5 | Pending | — |
+| [4. Cart and checkout](04-checkout.md) | Day 2 · 4h | R3, R4, R5 | Pending | — |
+| [5. MCP integration](05-mcp.md) | Day 2 · 3h | R1, R3–R5 | Pending | — |
+| [6. Genie and live cart](06-genie.md) | Day 2 · 1h and Day 3 · 2h | R5, R6, §8 | Pending | — |
+| [7. Evaluations](07-evals.md) | Day 3 · 3h | R7, §§7–8 | Pending | — |
+| [8. Release and handoff](08-release.md) | Day 3 · 3h | R8 and final R1–R7 verification | Pending | — |
+| [9. Optional browser voice](09-voice.md) | After release only | §4 | Optional | — |
+
+## How to advance
+
+1. Start with phase 1. For each later phase open the linked predecessor, verify its recorded checks and rerun the specified entry tests on the current revision. Record the result in the new plan before starting implementation.
+2. Use Pending, In progress, Blocked or Complete in this table. A checked box alone is insufficient. Link a redacted report with date, revision, environment, commands or manual steps, expected and observed results and any unresolved failures. Use the phase file itself for short reports.
+3. Mark Complete only after every exit check passes. If evidence is missing or a regression appears, reopen the earliest affected phase, block dependent phases and repeat their checks after fixing it. A completed evaluation measures and publishes failures. An unresolved safety violation still blocks release.
+4. Script names in these plans are proposed deliverables. Add them as their phases arrive. Run npm run check at every exit and retain earlier tests.
+
+## Decisions to resolve before freezing the contract
+
+- The [brief review](../docs/contract.md) confirms the required endpoints and tool names. The organizer leaves edit semantics, authenticated approval details and city-only delivery handling open.
+- A client holding the bearer token can repeat a call or claim the user agreed. A preview ID proves access to a preview. It cannot prove human consent. Prefer an independent, authenticated Twiggy approval bound to each checkout stage if the brief permits it. Keep placement on the eight-tool path. If that conflicts with the required client flow, resolve it before claiming R5. An external assistant can also omit chat restrictions it never transmits. Document how users register restrictions directly and which guarantees start only once received.
+- Proposed interpretation for Mohan: the ₹600 limit applies through the first order. The office order starts a new request. Diet and allergy tightening persists for the conversation. Confirm this distinction against the brief. Use “under” as exclusive and “up to” as inclusive.
+- The dataset README sets a minimum of 25 intents. R7 requires all 40. Raw files establish spice 0–5. Preserve every expectation even when a requested dish is missing.
+
+## Research behind the sequence
+
+- The [official SDK documentation](https://ts.sdk.modelcontextprotocol.io/) identifies the v1 compatibility ceiling. The [July protocol release](https://blog.modelcontextprotocol.io/posts/2026-07-28/) removes initialization. This makes two real protocol traces a day-one dependency.
+- [MongoDB Node transactions](https://www.mongodb.com/docs/drivers/node/current/crud/transactions/) support the multi-document checkout. Keep transaction callbacks safe to retry.
+- [AICredits API overview](https://aicredits.in/unified-llm-api) describes OpenAI compatibility and INR billing. Verify the selected model, streaming, tool calls and actual rates before running paid evals.

@@ -1,0 +1,15 @@
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #fff8ed;
+  color: #263d30;
+  text-align: center;
+}
+h1 {
+  font: bold clamp(2.5rem, 8vw, 5rem) Georgia, serif;
+  letter-spacing: -.055em;
+  margin: .25em 0;
+}
+p { font: 1.1rem/1.5 system-ui, sans-serif; }

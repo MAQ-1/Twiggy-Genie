@@ -1,0 +1,9 @@
+1797832421911-twiggy_genie_v1/
+.local/
+.env*
+docs/brief.md
+node_modules/
+.next/
+traces/
+*.har
+*.log

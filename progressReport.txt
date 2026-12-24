@@ -1,0 +1,57 @@
+Twiggy Genie | Implementation progress
+
+CURRENT STATUS — 2026-12-24
+Phase 1 · Foundation and contracts · Blocked
+Local checks and Atlas app and test reads passed. Vercel sign-in succeeded.
+Brief reviewed. ₹50 prepaid ceiling recorded. GPT-5.4 nano selected.
+Phases 2–8 are pending. Phase 9 is optional after release.
+Tracker: implementation-plans/README.md
+
+NEXT STEPS
+1. Resolve external consent and verify public repository creation after unlock.
+2. User deploys the shell on Vercel. Check live browser output for secrets.
+3. Keep raw data out of Git and use the organizer download link.
+4. Repeat npm ci and npm run check. Record exit evidence in the plan and update
+   the tracker before starting Phase 2.
+
+IMPLEMENTATION HISTORY
+
+2026-12-24 | Phase 1 | Local foundation | Blocked
+Added the Next.js TypeScript shell, server-only configuration, lockfile,
+database checks, repeatable seed script and isolated MCP transport tests.
+The contract remains provisional. No public tools or deployment were released.
+
+Recorded checks on Windows with Node 24.24.0 and npm 10.8.2, before Git setup
+- npm ci passed. npm reported zero vulnerabilities and an ESLint 9 deprecation.
+- npm run check passed lint, type checking, all four tests and production build.
+- Both 2025-11-25 and 2026-07-28 listed and called the test tool across fresh
+  handlers. An unsupported version returned HTTP 400.
+- npm run seed -- --dry-run validated 120 restaurants, 3,000 dishes and their
+  references. No database writes or changes to source files.
+- Local HTML and 21 assets passed the check for secret markers.
+
+Blockers included missing brief and eligibility evidence, unconfigured Atlas,
+invalid Vercel login and unknown prepaid ceiling. AICredits spend was ₹0.
+Evidence: implementation-plans/01-foundation.md and docs/mcp-transport.jsonl
+
+2026-12-24 | Phase 1 | Exit recheck before Phase 2 | Blocked
+Updated the tracker and Phase 1 evidence. Vercel sign-in succeeded.
+Clean install, lint, types, 4/4 tests, production build, seed dry run and
+local browser asset scan passed. npm run db:check failed without Atlas
+configuration. No Phase 2 changes, deployment, database writes or paid calls.
+Next configure Atlas, resolve brief, eligibility, sharing and budget questions,
+verify the deployed shell and repeat the exit checks.
+
+2026-12-24 | Phase 1 | Atlas connectivity verified | Blocked
+Updated the plan and tracker after npm run db:check passed ping and read for
+both databases. Clean install, lint, types, 4/4 tests, build, dataset dry run
+and local secret scan of 22 files passed. No writes to Atlas or paid calls.
+Resolve the brief, consent, eligibility, sharing and budget questions and
+verify the deployed shell before advancing.
+
+2026-12-24 | Phase 1 | Brief and budget review | Blocked
+Reviewed the required contract and documented the organizer download path.
+Updated upload exclusions and verified Next loads the selected model.
+₹50 ceiling, ₹0 spent here. No provider key or live model test.
+Await consent decision, repository timing and user deployment. Check the live
+URL and rerun exit checks before starting Phase 2.
