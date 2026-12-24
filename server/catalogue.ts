@@ -36,6 +36,13 @@ const dishes = new Set([
   "Veg Thali (Coastal)", "Fish Fry", "Crab Masala", "Prawn Curry",
 ]);
 
+// A bare menu name or suffix is a search, never an instruction to edit a cart.
+export function menuPhrase(text: string) {
+  const phrase = text.toLowerCase();
+  return phrase.length >= 4 && [...dishes].some(name =>
+    name.toLowerCase() === phrase || name.toLowerCase().endsWith(" " + phrase));
+}
+
 export const restaurant = coordinates.extend({
   id: restaurantId, name: z.string().regex(restaurantName), city,
   cuisine: z.enum(["South Indian", "Chinese", "Biryani", "Street Food", "Healthy",

@@ -2,6 +2,15 @@ import "server-only";
 import { z } from "zod";
 import type { ObjectId } from "mongodb";
 import { interpretRequest, cuisineMatches, similarity } from "./request";
+import {
+  currentSuggestion,
+  foodFamily,
+  relatedness,
+  simpleFood,
+  wantsPreview,
+  wantsSuggestion,
+  type Suggestion,
+} from "./conversation";
 import { randomUUID } from "node:crypto";
 import { database } from "./account-http";
 import { cart, menu, placed, preview } from "./mcp";
@@ -19,11 +28,16 @@ type State = {
   until?: Date;
   turns: number;
   orderId?: string;
-  suggestion?: { id: string; revision: number; price: number };
+  suggestion?: Suggestion;
   pending?: Preview;
   proposal?: Change;
 };
-type Emit = (event: { text?: string; confirmation?: string; settings?: boolean }) => void;
+type Emit = (event: {
+  text?: string;
+  suggestion?: string;
+  confirmation?: string;
+  settings?: boolean;
+}) => void;
 export const affirmative = /^(yes|haan|han|ji haan|yes please)[.!]?$/i;
 export function acceptsPreview(
   text: string,
@@ -60,7 +74,7 @@ export function explicitRules(text: string) {
 export function followUp(text: string): Intent | undefined {
   const count = /^(?:add it,? (?:and )?)?make it (two|[1-9]\d?)[.!]?$/i.exec(text);
   if (count) return { action: "set", quantity: count[1].toLowerCase() === "two" ? 2 : Number(count[1]) };
-  if (/^add (it|that)[.!]?$/i.test(text)) return { action: "add" };
+  if (wantsSuggestion(text)) return { action: "add" };
   if (/^remove the last one[.!]?$/i.test(text)) return { action: "remove" };
   if (/^swap one for something (less spicy|milder)[.!]?$/i.test(text)) return { action: "swap", quantity: 1 };
   const bulk = /^office ke liye ([1-9]\d?) (.+) from (.+?)[.!]?$/i.exec(text);
@@ -76,6 +90,7 @@ export function followUp(text: string): Intent | undefined {
 }
 
 export function summary(c: Cart) {
+  if (!c.items.length) return "Your cart is empty.";
   return [
     c.restaurantName,
     ...c.items.map((i) => i.quantity + " × " + i.name + " · ₹" + i.price + " each"),
@@ -92,6 +107,7 @@ export async function turn(
   emit: Emit,
   signal: AbortSignal,
   meter?: Meter,
+  replyTo?: string | null,
 ) {
   const db = database(),
     store = db.collection<State>("genie");
@@ -104,7 +120,7 @@ export async function turn(
     {
       $set: { lock, until: new Date(Date.now() + 60000) },
       $inc: { turns: 1 },
-      $unset: { pending: "", proposal: "" },
+      $unset: { pending: "", proposal: "", suggestion: "" },
     },
     { returnDocument: "before" },
   );
@@ -146,7 +162,11 @@ export async function turn(
       }
     }
     if (negative.test(text)) return say("Theek hai. No order placed. Your cart is unchanged.");
-    if (affirmative.test(text)) return say("Request a fresh order preview first.");
+    const yes = affirmative.test(text);
+    const accepting =
+      wantsSuggestion(text) || (yes && !!state.suggestion && !!replyTo && !pending && !confirmation);
+    if (yes && !accepting)
+      return say("Nothing changed. Say “preview” for a fresh order preview, or tell me what to add.");
 
     const direct = explicitRules(text);
     let c = await call("view_cart", Object.keys(direct).length ? { restrictions: direct } : {}, cart);
@@ -168,8 +188,42 @@ export async function turn(
       c = await call("add_to_cart", { edit: state.proposal }, cart);
       return say("Ho gaya! Limit ₹" + raise[1] + " hai.\n" + summary(c));
     }
-    if (/^(okay,? leave it\.? )?(order this|checkout|place (?:the |my )?order)[.!]?$/i.test(text))
-      return await show(await call("preview_order", { revision: c.revision }, preview));
+    const offerValid = currentSuggestion(state.suggestion, replyTo, c.revision);
+    if (accepting && !offerValid)
+      return say("I don’t have a current suggestion for this cart. Which dish should I add?");
+    if (
+      offerValid &&
+      state.suggestion &&
+      c.restaurantId &&
+      state.suggestion.restaurantId !== c.restaurantId &&
+      (accepting || /^make it /i.test(text))
+    ) {
+      return say(
+        "That dish is from " +
+          state.suggestion.venue +
+          ". Your cart is from " +
+          c.restaurantName +
+          ". I can’t combine restaurants. " +
+          (c.items.length === 1
+            ? "Say “remove the last one” to clear it, then ask for the other dish."
+            : "Finish or clear your cart before switching."),
+      );
+    }
+    if (!offerValid) {
+      if (state.suggestion && /^make it /i.test(text))
+        return say("Your cart or suggestion changed. Which dish should I update?");
+      delete state.suggestion;
+    }
+    const review = async () => {
+      if (!c.items.length)
+        return say("Your cart is empty. Tell me which dish to add before I show a preview.");
+      return show(await call("preview_order", { revision: c.revision }, preview));
+    };
+    if (
+      wantsPreview(text) ||
+      /^(okay,? leave it\.? )?(order this|checkout|place (?:the |my )?order)[.!]?$/i.test(text)
+    )
+      return await review();
     const cancel = /^(?:please )?cancel (?:it|(?:my |the )?order)[.!]?$/i.test(text);
     if (cancel || /\b(track|where is my food|order status|kahan hai)\b/i.test(text)) {
       if (!state.orderId) return say("I have no recent Genie order to check.");
@@ -183,7 +237,11 @@ export async function turn(
     const clarify = () => say("Which dish do you mean?");
     if (!c.items.length && !state.suggestion && /^make it (two|\d+)/i.test(text)) return clarify();
     if (state.turns >= 60) return say("Chat turn limit reached. Your cart is still available.");
-    const input = followUp(text) ?? interpretRequest(text, await classify(db, text, signal, meter));
+    const input: Intent = accepting
+      ? { action: "add" }
+      : (followUp(text) ??
+        simpleFood(text) ??
+        interpretRequest(text, await classify(db, text, signal, meter)));
     const rules = input.restrictions ?? {};
     if (rules.diet && !/veg|jain|eggetarian|shakahari/i.test(text)) delete rules.diet;
     if (!rules.allergens?.length) delete rules.allergens;
@@ -198,24 +256,28 @@ export async function turn(
     }
     if (/allerg/i.test(text) && !direct.allergens?.length && !rules.allergens?.length)
       return say("Which allergen should I exclude?");
-    if (input.action === "preview")
-      return await show(await call("preview_order", { revision: c.revision }, preview));
+    if (input.action === "preview") return await review();
     if (input.action === "clarify" && /something|anything/i.test(text))
       return say("What kind of food would you like, or do you have a budget in mind?");
     if (["clarify", "cancel", "track"].includes(input.action)) return clarify();
     const change = await resolve(tools, c, state, input, text, say);
     if (!change) return;
     if (
-      !/\b(add|make|swap|replace|remove|delete|order|set|daal|hata|karo|liye|chahiye)\b/i.test(text) ||
+      (!accepting &&
+        !/\b(add|make|swap|replace|remove|delete|order|set|daal|hata|karo|liye|chahiye)\b/i.test(text)) ||
       text.includes("?")
     )
       return say("Should I update your cart?");
     c = await call("add_to_cart", { edit: change }, cart);
     if (input.checkout || /office ke liye/i.test(text)) {
       if (input.hinglish) say("Cart taiyaar hai.");
-      return await show(await call("preview_order", { revision: c.revision }, preview));
+      return await review();
     }
-    say((input.hinglish ? "Ho gaya!\n" : "Cart updated\n") + summary(c));
+    say(
+      (input.hinglish ? "Ho gaya!\n" : "Cart updated\n") +
+        summary(c) +
+        (c.items.length ? "\nSay “preview” to review your order." : ""),
+    );
 
     async function resolve(
       tools: Tools,
@@ -228,11 +290,7 @@ export async function turn(
       const { revision, items, policy } = c;
       const literal = (v?: string) => (v && text.toLowerCase().includes(v.toLowerCase()) ? v : undefined);
       const dish = literal(input.dish);
-      if (
-        input.action === "add" &&
-        (!dish || /^(it|that)$/i.test(dish)) &&
-        !/^add (it|that)[.!]?$/i.test(text)
-      ) {
+      if (input.action === "add" && (!dish || /^(it|that)$/i.test(dish)) && !accepting) {
         clarify();
         return;
       }
@@ -253,12 +311,33 @@ export async function turn(
       const old = /last one/i.test(text) ? items.at(-1) : matches.length === 1 ? matches[0] : undefined;
       const qty = /\btwo\b/i.test(text) ? 2 : (input.quantity ?? 1);
       const suggest = async (
-        d: { id: string; name: string; price: number; etaMinutes: number; spice_level: number },
+        d: {
+          id: string;
+          restaurant_id: string;
+          name: string;
+          price: number;
+          etaMinutes: number;
+          spice_level: number;
+        },
         name: string,
       ) => {
-        await save({ suggestion: { id: d.id, revision, price: d.price } });
-        say(
-          name +
+        const key = randomUUID();
+        const sameVenue = !c.restaurantId || c.restaurantId === d.restaurant_id;
+        await save({
+          suggestion: {
+            id: d.id,
+            venue: name,
+            restaurantId: d.restaurant_id,
+            revision,
+            price: d.price,
+            key,
+            expires: Date.now() + 600000,
+          },
+        });
+        emit({
+          suggestion: key,
+          text:
+            name +
             " · " +
             d.name +
             " (" +
@@ -269,8 +348,15 @@ export async function turn(
             d.spice_level +
             "/5 · " +
             d.etaMinutes +
-            " min",
-        );
+            " min" +
+            (sameVenue
+              ? "\nReply “yes” or “add it” to add one to your cart."
+              : "\nYour cart is from " +
+                c.restaurantName +
+                ". Finish or clear it before adding dishes from " +
+                name +
+                "."),
+        });
       };
       if (input.action === "remove") {
         if (!old) {
@@ -353,33 +439,48 @@ export async function turn(
             ? Math.abs(a.d.price - old!.price) - Math.abs(b.d.price - old!.price) ||
               b.d.spice_level - a.d.spice_level ||
               b.d.name.length - a.d.name.length
-            : a.d.etaMinutes - b.d.etaMinutes || b.d.rating - a.d.rating,
+            : Number(b.r.id === c.restaurantId) - Number(a.r.id === c.restaurantId) ||
+              a.d.etaMinutes - b.d.etaMinutes ||
+              b.d.rating - a.d.rating,
         );
       if (!options.length) {
         const blocked = all.find(match);
         const missingVenue =
           restaurant && !venues.some((r) => r.name.toLowerCase() === restaurant.toLowerCase());
         const allergens = blocked?.d.allergens.filter((a) => policy.excluded.includes(a));
+        const where = local ? "at " + c.restaurantName : "in " + c.address.city;
+        const target = dish?.replace(/choclates?/gi, "chocolate") ?? cuisine;
         say(
           allergens?.length
             ? "I can’t add that. It contains " + allergens.join(", ") + "."
             : missingVenue
               ? "No exact match. That restaurant is unavailable here."
-              : cuisine
-                ? "No exact match for " + input.cuisine + " within your restrictions."
+              : target && !blocked
+                ? "No exact match for “" + target + "” on open menus " + where + "."
                 : "No exact match within your restrictions.",
         );
-        const alt = safe.sort(
+        const request = dish || cuisine || text;
+        const family = foodFamily(request);
+        const candidates =
+          family === "dessert" && /choco?lates?|brownie/i.test(request)
+            ? safe.filter(({ d }) => foodFamily(d.name) === "dessert")
+            : safe;
+        const alt = candidates.sort(
           (a, b) =>
+            Number(b.r.id === c.restaurantId) - Number(a.r.id === c.restaurantId) ||
             Number(cuisineMatches(b.r.cuisine, cuisine)) - Number(cuisineMatches(a.r.cuisine, cuisine)) ||
+            relatedness(request, b.d.name) - relatedness(request, a.d.name) ||
             similarity(b.d.name, dish) - similarity(a.d.name, dish) ||
             a.d.price - b.d.price ||
             a.d.etaMinutes - b.d.etaMinutes,
         )[0];
         if (alt) {
-          say("A different option that fits your restrictions");
+          say("Here’s a different option that fits your restrictions.");
           await suggest(alt.d, alt.r.name);
-        }
+        } else if (policy.limits.price)
+          say(
+            "I couldn’t find a suitable alternative within your price limit. You can set a different limit if you like.",
+          );
         return;
       }
       const { d, r } = options[0];

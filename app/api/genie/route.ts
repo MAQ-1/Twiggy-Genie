@@ -7,7 +7,11 @@ import { Refusal } from "../../../server/refusal";
 
 const input = z.union([
   z.strictObject({ cart: z.literal(true) }),
-  z.strictObject({ text: z.string().trim().min(1).max(400), confirmation: z.uuid().optional() }),
+  z.strictObject({
+    text: z.string().trim().min(1).max(400),
+    confirmation: z.uuid().optional(),
+    suggestion: z.uuid().optional(),
+  }),
 ]);
 export async function POST(request: NextRequest) {
   const headers = { "Cache-Control": "private, no-store", "Content-Type": "application/x-ndjson" };
@@ -31,7 +35,16 @@ export async function POST(request: NextRequest) {
         try {
           const tools = await genieTools(cookie, (step) => emit({ step }), signal);
           if ("cart" in data.data) emit({ cart: await tools.call("view_cart", {}, cart) });
-          else await turn(tools, data.data.text, data.data.confirmation, emit, signal);
+          else
+            await turn(
+              tools,
+              data.data.text,
+              data.data.confirmation,
+              emit,
+              signal,
+              undefined,
+              data.data.suggestion ?? null,
+            );
         } catch (error) {
           emit({
             error:

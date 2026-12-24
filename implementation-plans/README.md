@@ -14,6 +14,7 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [6. Genie and live cart](06-genie.md) | Day 2 · 1h and Day 3 · 2h | R5, R6, §8 | Complete | [Production Genie and live cart](06-genie.md#verification-record) |
 | [7. Evaluations](07-evals.md) | Day 3 · 3h | R7, §§7–8 | Complete | [40 baseline and 16 supplemental cases](07-evals.md#completion-record) |
 | [7.1. Genie accuracy improvements](07-1-accuracy.md) | Before release | R5–R7 | Complete | [36/40 tasks and 16/16 extras](07-1-accuracy.md#completion-record) |
+| [7.2. Genie conversation follow-ups](07-2-conversation.md) | Before release | R5–R6 | Complete | [Delhi chat replay and checks](07-2-conversation.md#completion-record) |
 | [8. Release and handoff](08-release.md) | Day 3 · 3h | R8 and final R1–R7 verification | Pending | — |
 | [9. Optional browser voice](09-voice.md) | After release only | §4 | Optional | — |
 

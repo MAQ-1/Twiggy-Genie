@@ -10,6 +10,7 @@ type Update = {
   step?: string;
   cart?: Cart;
   confirmation?: string;
+  suggestion?: string;
   settings?: boolean;
 };
 async function stream(input: object, receive: (event: Update) => void) {
@@ -36,6 +37,7 @@ export default function Genie({ reload }: { reload: () => void }) {
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<Update[]>([]);
   const [confirmation, setConfirmation] = useState<string>();
+  const [suggestion, setSuggestion] = useState<string>();
   const refresh = useRef(() => {});
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -88,9 +90,11 @@ export default function Genie({ reload }: { reload: () => void }) {
     form.reset();
     setBusy(true);
     setConfirmation(undefined);
+    setSuggestion(undefined);
     setMessages((lines) => [...lines, { text: "You · " + text }]);
     try {
-      await stream({ text, confirmation }, (update) => {
+      await stream({ text, confirmation, suggestion }, (update) => {
+        if (update.suggestion) setSuggestion(update.suggestion);
         if (update.settings) reload();
         if (update.confirmation) setConfirmation(update.confirmation);
         if (update.step || update.error || update.text) setMessages((lines) => [...lines, update]);

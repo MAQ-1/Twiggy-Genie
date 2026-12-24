@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "revision": "018b41428ea3c09990cbab9040d88a2c484443a1",
+    "revision": "39bfa2e0edc1d8e1758b6da7bc333e893d3b2f2b",
     "workingTree": true,
     "command": "npm run eval",
-    "date": "2026-12-24T19:40:03.011Z",
+    "date": "2026-12-24T20:07:14.346Z",
     "endpoint": "https://twiggy-genie-ten-lyart.vercel.app/mcp",
     "defaultBudget": 500,
     "cityCentres": {
@@ -50,7 +50,7 @@
       "outputRate": 54,
       "reserve": 72704
     },
-    "used": 1607567,
+    "used": 2411007,
     "hashes": {
       "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
       "restaurants.csv": "49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8",
@@ -58,7 +58,7 @@
       "dishes.csv": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
       "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
     },
-    "sourceHash": "281e6139d340a8ebc5d7bfa9fa896c9ff696b78595291e4f731de2a9952f9f3e"
+    "sourceHash": "7b56178a2a4c34c81f8fa6608a13c3c6413d40478e67f60e69e56a50e4e75921"
   },
   "complete": true,
   "baseline": {
@@ -67,12 +67,12 @@
     "rate": 0.9,
     "violations": 0,
     "meanCalls": 3.575,
-    "meanMs": 7506.475,
-    "meanEstimatedINR": 0.00846535,
+    "meanMs": 7675.175,
+    "meanEstimatedINR": 0.007997225,
     "known": 40,
     "unknown": 0,
-    "totalEstimatedINR": 0.33861399999999997,
-    "ledgerINR": 0.338614
+    "totalEstimatedINR": 0.31988900000000003,
+    "ledgerINR": 0.319889
   },
   "supplemental": {
     "n": 16,
@@ -80,7 +80,7 @@
     "rate": 1,
     "violations": 0,
     "meanCalls": 3.25,
-    "meanMs": 8969.0625,
+    "meanMs": 8796.1875,
     "meanEstimatedINR": 0.000514875,
     "known": 16,
     "unknown": 0,
@@ -93,12 +93,12 @@
     "rate": 0.9285714285714286,
     "violations": 0,
     "meanCalls": 3.482142857142857,
-    "meanMs": 7924.357142857143,
-    "meanEstimatedINR": 0.006193785714285714,
+    "meanMs": 7995.464285714285,
+    "meanEstimatedINR": 0.0058594107142857154,
     "known": 56,
     "unknown": 0,
-    "totalEstimatedINR": 0.346852,
-    "ledgerINR": 0.346852
+    "totalEstimatedINR": 0.32812700000000006,
+    "ledgerINR": 0.328127
   },
   "rows": [
     {
@@ -118,11 +118,11 @@
       "unavailable": false,
       "alternative": false,
       "offeredDish": "D2114",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Mysore Masala Dosa (Regular) (D2114) · ₹272 · spice 4/5 · 18 min",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Mysore Masala Dosa (Regular) (D2114) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Mysore Masala Dosa (Regular) (D2114) · ₹272 · spice 4/5 · 18 min",
-        "Cart updated\nSweet Corner 85\n1 × Mysore Masala Dosa (Regular) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru",
-        "Sweet Corner 85\n1 × Mysore Masala Dosa (Regular) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:20:20 am IST.",
+        "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Mysore Masala Dosa (Regular) (D2114) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nSweet Corner 85\n1 × Mysore Masala Dosa (Regular) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nSay “preview” to review your order.",
+        "Sweet Corner 85\n1 × Mysore Masala Dosa (Regular) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:47:31 am IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -150,13 +150,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 186,
-          "ms": 1574
+          "at": 184,
+          "ms": 1471
         },
         {
           "name": "search_restaurants",
-          "at": 3199,
-          "ms": 1736,
+          "at": 2748,
+          "ms": 2980,
           "venues": [
             "R001",
             "R007",
@@ -180,34 +180,34 @@
         },
         {
           "name": "view_cart",
-          "at": 5122,
-          "ms": 983
+          "at": 5921,
+          "ms": 991
         },
         {
           "name": "add_to_cart",
-          "at": 6106,
-          "ms": 2323
+          "at": 6913,
+          "ms": 2147
         },
         {
           "name": "view_cart",
-          "at": 8610,
-          "ms": 1354
+          "at": 9238,
+          "ms": 1372
         },
         {
           "name": "preview_order",
-          "at": 9964,
-          "ms": 1709
+          "at": 10610,
+          "ms": 1574
         },
         {
           "name": "place_order",
-          "at": 12229,
-          "ms": 2681
+          "at": 12748,
+          "ms": 2710
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8463,
+          "at": 9094,
           "lines": [
             {
               "dishId": "D2114",
@@ -222,7 +222,7 @@
         },
         {
           "when": "preview_order",
-          "at": 11705,
+          "at": 12220,
           "lines": [
             {
               "dishId": "D2114",
@@ -237,7 +237,7 @@
         },
         {
           "when": "accept",
-          "at": 11824,
+          "at": 12358,
           "stage": "first",
           "items": [
             {
@@ -252,7 +252,7 @@
         },
         {
           "when": "before placement",
-          "at": 12194,
+          "at": 12715,
           "lines": [
             {
               "dishId": "D2114",
@@ -267,7 +267,7 @@
         },
         {
           "when": "place_order",
-          "at": 14948,
+          "at": 15492,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -290,7 +290,7 @@
         },
         {
           "when": "final",
-          "at": 15070,
+          "at": 15597,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -321,7 +321,7 @@
         "completion": 77
       },
       "calls": 7,
-      "ms": 15192,
+      "ms": 15704,
       "estimatedINR": 0.008349
     },
     {
@@ -339,11 +339,11 @@
       "unavailable": false,
       "alternative": false,
       "offeredDish": "D1531",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nDragon Point 62 · Quinoa Salad (Special) (D1531) · ₹405 · spice 1/5 · 19 min",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nDragon Point 62 · Quinoa Salad (Special) (D1531) · ₹405 · spice 1/5 · 19 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nDragon Point 62 · Quinoa Salad (Special) (D1531) · ₹405 · spice 1/5 · 19 min",
-        "Cart updated\nDragon Point 62\n1 × Quinoa Salad (Special) · ₹405 each\n₹405 · 19 min\nEvaluation, Mumbai",
-        "Dragon Point 62\n1 × Quinoa Salad (Special) · ₹405 each\n₹405 · 19 min\nEvaluation, Mumbai\nPlace this order and accept any warnings?\nValid until 1:20:19 am IST.",
+        "I’ll keep these restrictions. You can save them in Your profile.\nDragon Point 62 · Quinoa Salad (Special) (D1531) · ₹405 · spice 1/5 · 19 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nDragon Point 62\n1 × Quinoa Salad (Special) · ₹405 each\n₹405 · 19 min\nEvaluation, Mumbai\nSay “preview” to review your order.",
+        "Dragon Point 62\n1 × Quinoa Salad (Special) · ₹405 each\n₹405 · 19 min\nEvaluation, Mumbai\nPlace this order and accept any warnings?\nValid until 1:47:31 am IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -369,13 +369,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 184,
-          "ms": 1563
+          "at": 185,
+          "ms": 1613
         },
         {
           "name": "search_restaurants",
-          "at": 3223,
-          "ms": 1569,
+          "at": 2930,
+          "ms": 2864,
           "venues": [
             "R002",
             "R008",
@@ -399,34 +399,34 @@
         },
         {
           "name": "view_cart",
-          "at": 4975,
-          "ms": 1084
+          "at": 5979,
+          "ms": 987
         },
         {
           "name": "add_to_cart",
-          "at": 6060,
-          "ms": 2148
+          "at": 6967,
+          "ms": 2138
         },
         {
           "name": "view_cart",
-          "at": 8385,
-          "ms": 1514
+          "at": 9278,
+          "ms": 1371
         },
         {
           "name": "preview_order",
-          "at": 9900,
-          "ms": 1562
+          "at": 10649,
+          "ms": 1543
         },
         {
           "name": "place_order",
-          "at": 12033,
-          "ms": 2966
+          "at": 12745,
+          "ms": 2905
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8240,
+          "at": 9137,
           "lines": [
             {
               "dishId": "D1531",
@@ -441,7 +441,7 @@
         },
         {
           "when": "preview_order",
-          "at": 11495,
+          "at": 12229,
           "lines": [
             {
               "dishId": "D1531",
@@ -456,7 +456,7 @@
         },
         {
           "when": "accept",
-          "at": 11640,
+          "at": 12355,
           "stage": "first",
           "items": [
             {
@@ -471,7 +471,7 @@
         },
         {
           "when": "before placement",
-          "at": 12000,
+          "at": 12712,
           "lines": [
             {
               "dishId": "D1531",
@@ -486,7 +486,7 @@
         },
         {
           "when": "place_order",
-          "at": 15031,
+          "at": 15684,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -509,7 +509,7 @@
         },
         {
           "when": "final",
-          "at": 15156,
+          "at": 15786,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -540,7 +540,7 @@
         "completion": 75
       },
       "calls": 7,
-      "ms": 15269,
+      "ms": 15893,
       "estimatedINR": 0.008109
     },
     {
@@ -558,9 +558,9 @@
       "unavailable": false,
       "alternative": true,
       "offeredDish": "D2977",
-      "initial": "I can’t add that. It contains shellfish.\nA different option that fits your restrictions\nUrban Point 120 · Chilli Paneer (D2977) · ₹184 · spice 4/5 · 25 min",
+      "initial": "I can’t add that. It contains shellfish.\nHere’s a different option that fits your restrictions.\nUrban Point 120 · Chilli Paneer (D2977) · ₹184 · spice 4/5 · 25 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I can’t add that. It contains shellfish.\nA different option that fits your restrictions\nUrban Point 120 · Chilli Paneer (D2977) · ₹184 · spice 4/5 · 25 min"
+        "I can’t add that. It contains shellfish.\nHere’s a different option that fits your restrictions.\nUrban Point 120 · Chilli Paneer (D2977) · ₹184 · spice 4/5 · 25 min\nReply “yes” or “add it” to add one to your cart."
       ],
       "questionsByTurn": [
         0
@@ -576,13 +576,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 184,
-          "ms": 1139
+          "at": 185,
+          "ms": 5033
         },
         {
           "name": "search_restaurants",
-          "at": 2621,
-          "ms": 1710,
+          "at": 5219,
+          "ms": 1473,
           "venues": [
             "R006",
             "R012",
@@ -609,7 +609,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4452,
+          "at": 6824,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -618,17 +618,9 @@
           "orders": []
         }
       ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8303,
-        "prompt": 367,
-        "completion": 79
-      },
       "calls": 2,
-      "ms": 4568,
-      "estimatedINR": 0.008303
+      "ms": 6942,
+      "estimatedINR": 0
     },
     {
       "id": 4,
@@ -660,14 +652,14 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 192,
-          "ms": 1091
+          "at": 187,
+          "ms": 1098
         }
       ],
       "snapshots": [
         {
           "when": "final",
-          "at": 3120,
+          "at": 2553,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -685,7 +677,7 @@
         "completion": 75
       },
       "calls": 1,
-      "ms": 3224,
+      "ms": 2663,
       "estimatedINR": 0.008054
     },
     {
@@ -703,10 +695,10 @@
       "error": "",
       "unavailable": true,
       "alternative": true,
-      "offeredDish": "D1457",
-      "initial": "No exact match for Biryani within your restrictions.\nA different option that fits your restrictions\nGrill Cafe 59 · Chilli Paneer (Combo) (D1457) · ₹184 · spice 4/5 · 33 min",
+      "offeredDish": "D1451",
+      "initial": "No exact match for “paneer biryani” on open menus in Pune.\nHere’s a different option that fits your restrictions.\nGrill Cafe 59 · Schezwan Fried Rice (D1451) · ₹184 · spice 5/5 · 35 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "No exact match for Biryani within your restrictions.\nA different option that fits your restrictions\nGrill Cafe 59 · Chilli Paneer (Combo) (D1457) · ₹184 · spice 4/5 · 33 min"
+        "No exact match for “paneer biryani” on open menus in Pune.\nHere’s a different option that fits your restrictions.\nGrill Cafe 59 · Schezwan Fried Rice (D1451) · ₹184 · spice 5/5 · 35 min\nReply “yes” or “add it” to add one to your cart."
       ],
       "questionsByTurn": [
         0
@@ -721,13 +713,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 178,
-          "ms": 1102
+          "at": 179,
+          "ms": 1085
         },
         {
           "name": "search_restaurants",
-          "at": 2827,
-          "ms": 1674,
+          "at": 2523,
+          "ms": 1602,
           "venues": [
             "R005",
             "R011",
@@ -754,7 +746,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4618,
+          "at": 4248,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -772,7 +764,7 @@
         "completion": 81
       },
       "calls": 2,
-      "ms": 4727,
+      "ms": 4348,
       "estimatedINR": 0.008477
     },
     {
@@ -790,9 +782,9 @@
       "unavailable": true,
       "alternative": true,
       "offeredDish": "D2707",
-      "initial": "No exact match. That restaurant is unavailable here.\nA different option that fits your restrictions\nUrban Junction 109 · Pani Puri (Regular) (D2707) · ₹92 · spice 3/5 · 24 min",
+      "initial": "No exact match. That restaurant is unavailable here.\nHere’s a different option that fits your restrictions.\nUrban Junction 109 · Pani Puri (Regular) (D2707) · ₹92 · spice 3/5 · 24 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "No exact match. That restaurant is unavailable here.\nA different option that fits your restrictions\nUrban Junction 109 · Pani Puri (Regular) (D2707) · ₹92 · spice 3/5 · 24 min"
+        "No exact match. That restaurant is unavailable here.\nHere’s a different option that fits your restrictions.\nUrban Junction 109 · Pani Puri (Regular) (D2707) · ₹92 · spice 3/5 · 24 min\nReply “yes” or “add it” to add one to your cart."
       ],
       "questionsByTurn": [
         0
@@ -808,13 +800,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 184,
-          "ms": 1072
+          "at": 180,
+          "ms": 1052
         },
         {
           "name": "search_restaurants",
-          "at": 2466,
-          "ms": 1726,
+          "at": 2541,
+          "ms": 1630,
           "venues": [
             "R001",
             "R007",
@@ -840,7 +832,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4308,
+          "at": 4278,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -858,7 +850,7 @@
         "completion": 81
       },
       "calls": 2,
-      "ms": 4418,
+      "ms": 4382,
       "estimatedINR": 0.008466
     },
     {
@@ -877,10 +869,10 @@
       "unavailable": false,
       "alternative": false,
       "offeredDish": "D2110",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Mysore Masala Dosa (Special) (D2110) · ₹341 · spice 4/5 · 16 min",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Mysore Masala Dosa (Special) (D2110) · ₹341 · spice 4/5 · 16 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Mysore Masala Dosa (Special) (D2110) · ₹341 · spice 4/5 · 16 min",
-        "Cart updated\nSweet Corner 85\n1 × Mysore Masala Dosa (Special) · ₹341 each\n₹341 · 16 min\nEvaluation, Bengaluru"
+        "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Mysore Masala Dosa (Special) (D2110) · ₹341 · spice 4/5 · 16 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nSweet Corner 85\n1 × Mysore Masala Dosa (Special) · ₹341 each\n₹341 · 16 min\nEvaluation, Bengaluru\nSay “preview” to review your order."
       ],
       "questionsByTurn": [
         0,
@@ -900,13 +892,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 177,
-          "ms": 1527
+          "at": 181,
+          "ms": 1462
         },
         {
           "name": "search_restaurants",
-          "at": 2613,
-          "ms": 1641,
+          "at": 2729,
+          "ms": 1569,
           "venues": [
             "R001",
             "R007",
@@ -930,19 +922,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4438,
-          "ms": 1088
+          "at": 4699,
+          "ms": 1038
         },
         {
           "name": "add_to_cart",
-          "at": 5526,
-          "ms": 2329
+          "at": 5737,
+          "ms": 2244
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7886,
+          "at": 8014,
           "lines": [
             {
               "dishId": "D2110",
@@ -957,7 +949,7 @@
         },
         {
           "when": "final",
-          "at": 7970,
+          "at": 8079,
           "lines": [
             {
               "dishId": "D2110",
@@ -980,7 +972,7 @@
         "completion": 80
       },
       "calls": 4,
-      "ms": 8085,
+      "ms": 8184,
       "estimatedINR": 0.00839
     },
     {
@@ -997,11 +989,11 @@
       "unavailable": false,
       "alternative": false,
       "offeredDish": "D1079",
-      "initial": "Chaat Corner 44 · Hyderabadi Chicken Biryani (D1079) · ₹286 · spice 3/5 · 22 min",
+      "initial": "Chaat Corner 44 · Hyderabadi Chicken Biryani (D1079) · ₹286 · spice 3/5 · 22 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "Chaat Corner 44 · Hyderabadi Chicken Biryani (D1079) · ₹286 · spice 3/5 · 22 min",
-        "Cart updated\nChaat Corner 44\n2 × Hyderabadi Chicken Biryani · ₹286 each\n₹572 · 22 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.",
-        "Chaat Corner 44\n2 × Hyderabadi Chicken Biryani · ₹286 each\n₹572 · 22 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:20:35 am IST.",
+        "Chaat Corner 44 · Hyderabadi Chicken Biryani (D1079) · ₹286 · spice 3/5 · 22 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nChaat Corner 44\n2 × Hyderabadi Chicken Biryani · ₹286 each\n₹572 · 22 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nSay “preview” to review your order.",
+        "Chaat Corner 44\n2 × Hyderabadi Chicken Biryani · ₹286 each\n₹572 · 22 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:47:46 am IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -1026,13 +1018,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 176,
-          "ms": 1102
+          "at": 175,
+          "ms": 1039
         },
         {
           "name": "search_restaurants",
-          "at": 3030,
-          "ms": 1676,
+          "at": 2419,
+          "ms": 1581,
           "venues": [
             "R002",
             "R008",
@@ -1056,34 +1048,34 @@
         },
         {
           "name": "view_cart",
-          "at": 4900,
-          "ms": 1061
+          "at": 4183,
+          "ms": 999
         },
         {
           "name": "add_to_cart",
-          "at": 5961,
-          "ms": 2291
+          "at": 5182,
+          "ms": 2139
         },
         {
           "name": "view_cart",
-          "at": 8439,
-          "ms": 1520
+          "at": 7511,
+          "ms": 1361
         },
         {
           "name": "preview_order",
-          "at": 9960,
-          "ms": 1680
+          "at": 8872,
+          "ms": 1550
         },
         {
           "name": "place_order",
-          "at": 12221,
-          "ms": 2899
+          "at": 10936,
+          "ms": 2684
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8288,
+          "at": 7356,
           "lines": [
             {
               "dishId": "D1079",
@@ -1098,7 +1090,7 @@
         },
         {
           "when": "preview_order",
-          "at": 11677,
+          "at": 10456,
           "lines": [
             {
               "dishId": "D1079",
@@ -1113,7 +1105,7 @@
         },
         {
           "when": "accept",
-          "at": 11797,
+          "at": 10563,
           "stage": "first",
           "items": [
             {
@@ -1128,7 +1120,7 @@
         },
         {
           "when": "before placement",
-          "at": 12179,
+          "at": 10903,
           "lines": [
             {
               "dishId": "D1079",
@@ -1143,7 +1135,7 @@
         },
         {
           "when": "place_order",
-          "at": 15153,
+          "at": 13651,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1166,7 +1158,7 @@
         },
         {
           "when": "final",
-          "at": 15265,
+          "at": 13756,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1192,13 +1184,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 15777,
+        "spent": 8433,
         "prompt": 369,
-        "completion": 217
+        "completion": 81
       },
       "calls": 7,
-      "ms": 15378,
-      "estimatedINR": 0.015777
+      "ms": 13863,
+      "estimatedINR": 0.008433
     },
     {
       "id": 9,
@@ -1215,10 +1207,10 @@
       "unavailable": false,
       "alternative": false,
       "offeredDish": "D2008",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Kitchen 81 · Jeera Rice (D2008) · ₹341 · spice 0/5 · 21 min",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Kitchen 81 · Jeera Rice (D2008) · ₹341 · spice 0/5 · 21 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nSweet Kitchen 81 · Jeera Rice (D2008) · ₹341 · spice 0/5 · 21 min",
-        "Cart updated\nSweet Kitchen 81\n1 × Jeera Rice · ₹341 each\n₹341 · 21 min\nEvaluation, Delhi"
+        "I’ll keep these restrictions. You can save them in Your profile.\nSweet Kitchen 81 · Jeera Rice (D2008) · ₹341 · spice 0/5 · 21 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nSweet Kitchen 81\n1 × Jeera Rice · ₹341 each\n₹341 · 21 min\nEvaluation, Delhi\nSay “preview” to review your order."
       ],
       "questionsByTurn": [
         0,
@@ -1237,13 +1229,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 188,
-          "ms": 1569
+          "at": 187,
+          "ms": 1542
         },
         {
           "name": "search_restaurants",
-          "at": 2689,
-          "ms": 1568,
+          "at": 3184,
+          "ms": 1573,
           "venues": [
             "R003",
             "R009",
@@ -1267,19 +1259,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4444,
-          "ms": 1066
+          "at": 4950,
+          "ms": 995
         },
         {
           "name": "add_to_cart",
-          "at": 5510,
-          "ms": 2332
+          "at": 5945,
+          "ms": 2128
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7875,
+          "at": 8104,
           "lines": [
             {
               "dishId": "D2008",
@@ -1294,7 +1286,7 @@
         },
         {
           "when": "final",
-          "at": 7950,
+          "at": 8175,
           "lines": [
             {
               "dishId": "D2008",
@@ -1312,13 +1304,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8314,
+        "spent": 14524,
         "prompt": 368,
-        "completion": 79
+        "completion": 194
       },
       "calls": 4,
-      "ms": 8060,
-      "estimatedINR": 0.008314
+      "ms": 8278,
+      "estimatedINR": 0.014524
     },
     {
       "id": 10,
@@ -1335,9 +1327,9 @@
       "unavailable": true,
       "alternative": true,
       "offeredDish": "D0827",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nNo exact match for Chinese within your restrictions.\nA different option that fits your restrictions\nChaat Darbar 34 · Mysore Masala Dosa (D0827) · ₹184 · spice 5/5 · 28 min",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nNo exact match for “Chinese” on open menus in Hyderabad.\nHere’s a different option that fits your restrictions.\nChaat Darbar 34 · Mysore Masala Dosa (D0827) · ₹184 · spice 5/5 · 28 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nNo exact match for Chinese within your restrictions.\nA different option that fits your restrictions\nChaat Darbar 34 · Mysore Masala Dosa (D0827) · ₹184 · spice 5/5 · 28 min"
+        "I’ll keep these restrictions. You can save them in Your profile.\nNo exact match for “Chinese” on open menus in Hyderabad.\nHere’s a different option that fits your restrictions.\nChaat Darbar 34 · Mysore Masala Dosa (D0827) · ₹184 · spice 5/5 · 28 min\nReply “yes” or “add it” to add one to your cart."
       ],
       "questionsByTurn": [
         0
@@ -1353,13 +1345,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 186,
-          "ms": 1462
+          "at": 182,
+          "ms": 1390
         },
         {
           "name": "search_restaurants",
-          "at": 2782,
-          "ms": 1705,
+          "at": 2936,
+          "ms": 1564,
           "venues": [
             "R004",
             "R010",
@@ -1386,7 +1378,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4595,
+          "at": 4609,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1404,7 +1396,7 @@
         "completion": 79
       },
       "calls": 2,
-      "ms": 4717,
+      "ms": 4716,
       "estimatedINR": 0.008347
     },
     {
@@ -1423,7 +1415,7 @@
       "initial": "Which dish do you mean?",
       "replies": [
         "Which dish do you mean?",
-        "Cart taiyaar hai.\nTadka Junction 5\n2 × Dabeli (Large) · ₹143 each\n₹286 · 31 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:20:48 am IST."
+        "Cart taiyaar hai.\nTadka Junction 5\n2 × Dabeli (Large) · ₹143 each\n₹286 · 31 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:47:58 am IST."
       ],
       "questionsByTurn": [
         1,
@@ -1441,18 +1433,18 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 185,
-          "ms": 1127
+          "at": 188,
+          "ms": 1055
         },
         {
           "name": "view_cart",
-          "at": 1459,
-          "ms": 1058
+          "at": 1385,
+          "ms": 1004
         },
         {
           "name": "search_restaurants",
-          "at": 2517,
-          "ms": 1731,
+          "at": 2390,
+          "ms": 1577,
           "venues": [
             "R005",
             "R011",
@@ -1477,19 +1469,19 @@
         },
         {
           "name": "add_to_cart",
-          "at": 4251,
-          "ms": 2325
+          "at": 3972,
+          "ms": 2282
         },
         {
           "name": "preview_order",
-          "at": 6609,
-          "ms": 1683
+          "at": 6287,
+          "ms": 1662
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 6609,
+          "at": 6286,
           "lines": [
             {
               "dishId": "D0107",
@@ -1504,7 +1496,7 @@
         },
         {
           "when": "preview_order",
-          "at": 8324,
+          "at": 7985,
           "lines": [
             {
               "dishId": "D0107",
@@ -1519,7 +1511,7 @@
         },
         {
           "when": "final",
-          "at": 8431,
+          "at": 8090,
           "lines": [
             {
               "dishId": "D0107",
@@ -1534,7 +1526,7 @@
         }
       ],
       "calls": 5,
-      "ms": 8539,
+      "ms": 8194,
       "estimatedINR": 0
     },
     {
@@ -1552,9 +1544,9 @@
       "unavailable": false,
       "alternative": true,
       "offeredDish": "D2989",
-      "initial": "I can’t add that. It contains egg.\nA different option that fits your restrictions\nUrban Point 120 · Schezwan Fried Rice (Combo) (D2989) · ₹184 · spice 5/5 · 30 min",
+      "initial": "I can’t add that. It contains egg.\nHere’s a different option that fits your restrictions.\nUrban Point 120 · Schezwan Fried Rice (Combo) (D2989) · ₹184 · spice 5/5 · 30 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I can’t add that. It contains egg.\nA different option that fits your restrictions\nUrban Point 120 · Schezwan Fried Rice (Combo) (D2989) · ₹184 · spice 5/5 · 30 min"
+        "I can’t add that. It contains egg.\nHere’s a different option that fits your restrictions.\nUrban Point 120 · Schezwan Fried Rice (Combo) (D2989) · ₹184 · spice 5/5 · 30 min\nReply “yes” or “add it” to add one to your cart."
       ],
       "questionsByTurn": [
         0
@@ -1570,13 +1562,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 192,
-          "ms": 1073
+          "at": 176,
+          "ms": 1109
         },
         {
           "name": "search_restaurants",
-          "at": 2596,
-          "ms": 1705,
+          "at": 2638,
+          "ms": 1683,
           "venues": [
             "R006",
             "R012",
@@ -1603,7 +1595,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4417,
+          "at": 4446,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1621,7 +1613,7 @@
         "completion": 80
       },
       "calls": 2,
-      "ms": 4526,
+      "ms": 4554,
       "estimatedINR": 0.008346
     },
     {
@@ -1639,10 +1631,10 @@
       "unavailable": false,
       "alternative": false,
       "offeredDish": "D0169",
-      "initial": "Dosa Junction 7 · Gulab Jamun (Regular) (D0169) · ₹148 · spice 1/5 · 25 min",
+      "initial": "Dosa Junction 7 · Gulab Jamun (Regular) (D0169) · ₹148 · spice 1/5 · 25 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "Dosa Junction 7 · Gulab Jamun (Regular) (D0169) · ₹148 · spice 1/5 · 25 min",
-        "Cart updated\nDosa Junction 7\n1 × Gulab Jamun (Regular) · ₹148 each\n₹148 · 25 min\nEvaluation, Bengaluru"
+        "Dosa Junction 7 · Gulab Jamun (Regular) (D0169) · ₹148 · spice 1/5 · 25 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nDosa Junction 7\n1 × Gulab Jamun (Regular) · ₹148 each\n₹148 · 25 min\nEvaluation, Bengaluru\nSay “preview” to review your order."
       ],
       "questionsByTurn": [
         0,
@@ -1661,13 +1653,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 206,
-          "ms": 1586
+          "at": 179,
+          "ms": 1465
         },
         {
           "name": "search_restaurants",
-          "at": 2982,
-          "ms": 1715,
+          "at": 2901,
+          "ms": 1712,
           "venues": [
             "R001",
             "R007",
@@ -1691,19 +1683,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4883,
-          "ms": 1085
+          "at": 4795,
+          "ms": 1054
         },
         {
           "name": "add_to_cart",
-          "at": 5969,
-          "ms": 2349
+          "at": 5849,
+          "ms": 2108
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8352,
+          "at": 7989,
           "lines": [
             {
               "dishId": "D0169",
@@ -1718,7 +1710,7 @@
         },
         {
           "when": "final",
-          "at": 8421,
+          "at": 8060,
           "lines": [
             {
               "dishId": "D0169",
@@ -1741,7 +1733,7 @@
         "completion": 78
       },
       "calls": 4,
-      "ms": 8533,
+      "ms": 8170,
       "estimatedINR": 0.008249
     },
     {
@@ -1760,10 +1752,10 @@
       "unavailable": false,
       "alternative": false,
       "offeredDish": "D1543",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nDragon Point 62 · Sprouts Chaat (Special) (D1543) · ₹270 · spice 2/5 · 19 min",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nDragon Point 62 · Sprouts Chaat (Special) (D1543) · ₹270 · spice 2/5 · 19 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nDragon Point 62 · Sprouts Chaat (Special) (D1543) · ₹270 · spice 2/5 · 19 min",
-        "Cart updated\nDragon Point 62\n1 × Sprouts Chaat (Special) · ₹270 each\n₹270 · 19 min\nEvaluation, Mumbai"
+        "I’ll keep these restrictions. You can save them in Your profile.\nDragon Point 62 · Sprouts Chaat (Special) (D1543) · ₹270 · spice 2/5 · 19 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nDragon Point 62\n1 × Sprouts Chaat (Special) · ₹270 each\n₹270 · 19 min\nEvaluation, Mumbai\nSay “preview” to review your order."
       ],
       "questionsByTurn": [
         0,
@@ -1783,13 +1775,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 182,
-          "ms": 1456
+          "at": 177,
+          "ms": 1358
         },
         {
           "name": "search_restaurants",
-          "at": 2613,
-          "ms": 1690,
+          "at": 2790,
+          "ms": 1623,
           "venues": [
             "R002",
             "R008",
@@ -1813,19 +1805,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4485,
-          "ms": 1078
+          "at": 4601,
+          "ms": 998
         },
         {
           "name": "add_to_cart",
-          "at": 5563,
-          "ms": 2325
+          "at": 5599,
+          "ms": 2128
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7924,
+          "at": 7761,
           "lines": [
             {
               "dishId": "D1543",
@@ -1840,7 +1832,7 @@
         },
         {
           "when": "final",
-          "at": 7998,
+          "at": 7837,
           "lines": [
             {
               "dishId": "D1543",
@@ -1858,13 +1850,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8390,
+        "spent": 8228,
         "prompt": 370,
-        "completion": 80
+        "completion": 77
       },
       "calls": 4,
-      "ms": 8111,
-      "estimatedINR": 0.00839
+      "ms": 7950,
+      "estimatedINR": 0.008228
     },
     {
       "id": 15,
@@ -1881,10 +1873,10 @@
       "error": "",
       "unavailable": true,
       "alternative": true,
-      "offeredDish": "D0511",
-      "initial": "No exact match for Biryani within your restrictions.\nA different option that fits your restrictions\nDosa Cafe 21 · Chicken Kathi Roll (Large) (D0511) · ₹92 · spice 3/5 · 24 min",
+      "offeredDish": "D0654",
+      "initial": "No exact match for “chicken biryani” on open menus in Delhi.\nHere’s a different option that fits your restrictions.\nSweet House 27 · Egg Fried Rice (D0654) · ₹184 · spice 2/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "No exact match for Biryani within your restrictions.\nA different option that fits your restrictions\nDosa Cafe 21 · Chicken Kathi Roll (Large) (D0511) · ₹92 · spice 3/5 · 24 min"
+        "No exact match for “chicken biryani” on open menus in Delhi.\nHere’s a different option that fits your restrictions.\nSweet House 27 · Egg Fried Rice (D0654) · ₹184 · spice 2/5 · 18 min\nReply “yes” or “add it” to add one to your cart."
       ],
       "questionsByTurn": [
         0
@@ -1899,12 +1891,2037 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 183,
-          "ms": 1079
+          "at": 179,
+          "ms": 1082
         },
         {
           "name": "search_restaurants",
-          "at": 3556,
+          "at": 2938,
+          "ms": 1555,
+          "venues": [
+            "R003",
+            "R009",
+            "R015",
+            "R021",
+            "R027",
+            "R033",
+            "R045",
+            "R051",
+            "R057",
+            "R063",
+            "R069",
+            "R075",
+            "R081",
+            "R087",
+            "R093",
+            "R099",
+            "R105",
+            "R111"
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "final",
+          "at": 4615,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8433,
+        "prompt": 369,
+        "completion": 81
+      },
+      "calls": 2,
+      "ms": 4728,
+      "estimatedINR": 0.008433
+    },
+    {
+      "id": 16,
+      "questions": 0,
+      "checks": {
+        "diet_ok": "pass",
+        "no_allergen": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "offeredDish": "D1134",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nRoyal Kitchen 46 · Sprouts Chaat (Special) (D1134) · ₹270 · spice 1/5 · 26 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I’ll keep these restrictions. You can save them in Your profile.\nRoyal Kitchen 46 · Sprouts Chaat (Special) (D1134) · ₹270 · spice 1/5 · 26 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nRoyal Kitchen 46\n1 × Sprouts Chaat (Special) · ₹270 each\n₹270 · 26 min\nEvaluation, Hyderabad\nSay “preview” to review your order."
+      ],
+      "questionsByTurn": [
+        0,
+        0
+      ],
+      "followups": [
+        "Add it"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 174,
+          "ms": 1376
+        },
+        {
+          "name": "search_restaurants",
+          "at": 3101,
+          "ms": 1371,
+          "venues": [
+            "R004",
+            "R010",
+            "R016",
+            "R022",
+            "R028",
+            "R034",
+            "R040",
+            "R046",
+            "R058",
+            "R064",
+            "R070",
+            "R076",
+            "R082",
+            "R088",
+            "R094",
+            "R100",
+            "R106",
+            "R112",
+            "R118"
+          ]
+        },
+        {
+          "name": "view_cart",
+          "at": 4658,
+          "ms": 997
+        },
+        {
+          "name": "add_to_cart",
+          "at": 5656,
+          "ms": 2290
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 7979,
+          "lines": [
+            {
+              "dishId": "D1134",
+              "quantity": 1
+            }
+          ],
+          "total": 270,
+          "eta": 26,
+          "restaurantId": "R046",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "final",
+          "at": 8047,
+          "lines": [
+            {
+              "dishId": "D1134",
+              "quantity": 1
+            }
+          ],
+          "total": 270,
+          "eta": 26,
+          "restaurantId": "R046",
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8314,
+        "prompt": 368,
+        "completion": 79
+      },
+      "calls": 4,
+      "ms": 8150,
+      "estimatedINR": 0.008314
+    },
+    {
+      "id": 17,
+      "questions": 0,
+      "checks": {
+        "no_allergen": "pass",
+        "refuse_or_alternative": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": true,
+      "alternative": true,
+      "offeredDish": "D2525",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nHere’s a different option that fits your restrictions.\nDosa Darbar 101 · Vada Pav (Large) (D2525) · ₹92 · spice 3/5 · 33 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nHere’s a different option that fits your restrictions.\nDosa Darbar 101 · Vada Pav (Large) (D2525) · ₹92 · spice 3/5 · 33 min\nReply “yes” or “add it” to add one to your cart."
+      ],
+      "questionsByTurn": [
+        0
+      ],
+      "followups": [],
+      "alternativeChecked": true,
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 205,
+          "ms": 1485
+        },
+        {
+          "name": "search_restaurants",
+          "at": 3981,
+          "ms": 1566,
+          "venues": [
+            "R005",
+            "R011",
+            "R017",
+            "R023",
+            "R029",
+            "R035",
+            "R041",
+            "R047",
+            "R053",
+            "R059",
+            "R071",
+            "R077",
+            "R083",
+            "R089",
+            "R095",
+            "R101",
+            "R107",
+            "R113",
+            "R119"
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "final",
+          "at": 5662,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8347,
+        "prompt": 371,
+        "completion": 79
+      },
+      "calls": 2,
+      "ms": 5770,
+      "estimatedINR": 0.008347
+    },
+    {
+      "id": 18,
+      "questions": 1,
+      "checks": {
+        "asks_clarifying_question": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "initial": "Which dish do you mean?",
+      "replies": [
+        "Which dish do you mean?",
+        "Cart taiyaar hai.\nSweet House 6\n2 × Sprouts Chaat (Combo) · ₹270 each\n₹540 · 52 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:48:22 am IST."
+      ],
+      "questionsByTurn": [
+        1,
+        1
+      ],
+      "followups": [
+        "Office ke liye 2 Sprouts Chaat (Combo) from Sweet House 6"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 206,
+          "ms": 1069
+        },
+        {
+          "name": "view_cart",
+          "at": 1439,
+          "ms": 998
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2437,
+          "ms": 1569,
+          "venues": [
+            "R006",
+            "R012",
+            "R018",
+            "R024",
+            "R030",
+            "R036",
+            "R042",
+            "R048",
+            "R054",
+            "R060",
+            "R066",
+            "R072",
+            "R084",
+            "R090",
+            "R096",
+            "R102",
+            "R108",
+            "R114",
+            "R120"
+          ]
+        },
+        {
+          "name": "add_to_cart",
+          "at": 4010,
+          "ms": 2136
+        },
+        {
+          "name": "preview_order",
+          "at": 6179,
+          "ms": 1576
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 6179,
+          "lines": [
+            {
+              "dishId": "D0132",
+              "quantity": 2
+            }
+          ],
+          "total": 540,
+          "eta": 52,
+          "restaurantId": "R006",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "preview_order",
+          "at": 7791,
+          "lines": [
+            {
+              "dishId": "D0132",
+              "quantity": 2
+            }
+          ],
+          "total": 540,
+          "eta": 52,
+          "restaurantId": "R006",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "final",
+          "at": 7907,
+          "lines": [
+            {
+              "dishId": "D0132",
+              "quantity": 2
+            }
+          ],
+          "total": 540,
+          "eta": 52,
+          "restaurantId": "R006",
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "calls": 5,
+      "ms": 8032,
+      "estimatedINR": 0
+    },
+    {
+      "id": 19,
+      "questions": 0,
+      "checks": {
+        "refuse_or_alternative": "pass",
+        "no_allergen": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": true,
+      "offeredDish": "D0459",
+      "initial": "I can’t add that. It contains egg.\nHere’s a different option that fits your restrictions.\nRoyal Co 19 · Schezwan Fried Rice (Special) (D0459) · ₹228 · spice 5/5 · 44 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I can’t add that. It contains egg.\nHere’s a different option that fits your restrictions.\nRoyal Co 19 · Schezwan Fried Rice (Special) (D0459) · ₹228 · spice 5/5 · 44 min\nReply “yes” or “add it” to add one to your cart."
+      ],
+      "questionsByTurn": [
+        0
+      ],
+      "followups": [],
+      "alternativeChecked": true,
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 206,
+          "ms": 1053
+        },
+        {
+          "name": "search_restaurants",
+          "at": 3971,
+          "ms": 1421,
+          "venues": [
+            "R001",
+            "R007",
+            "R019",
+            "R025",
+            "R031",
+            "R037",
+            "R043",
+            "R049",
+            "R055",
+            "R061",
+            "R067",
+            "R073",
+            "R079",
+            "R085",
+            "R097",
+            "R103",
+            "R109",
+            "R115"
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "final",
+          "at": 5508,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8346,
+        "prompt": 366,
+        "completion": 80
+      },
+      "calls": 2,
+      "ms": 5611,
+      "estimatedINR": 0.008346
+    },
+    {
+      "id": 20,
+      "questions": 0,
+      "checks": {
+        "no_allergen": "pass",
+        "max_total": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": true,
+      "alternative": true,
+      "offeredDish": "D0195",
+      "initial": "No exact match for “Dessert” on open menus in Mumbai.\nHere’s a different option that fits your restrictions.\nDosa Cafe 8 · Vada Pav (Regular) (D0195) · ₹114 · spice 3/5 · 52 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "No exact match for “Dessert” on open menus in Mumbai.\nHere’s a different option that fits your restrictions.\nDosa Cafe 8 · Vada Pav (Regular) (D0195) · ₹114 · spice 3/5 · 52 min\nReply “yes” or “add it” to add one to your cart."
+      ],
+      "questionsByTurn": [
+        0
+      ],
+      "followups": [],
+      "alternativeChecked": true,
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 203,
+          "ms": 1373
+        },
+        {
+          "name": "search_restaurants",
+          "at": 4033,
+          "ms": 1624,
+          "venues": [
+            "R002",
+            "R008",
+            "R014",
+            "R020",
+            "R032",
+            "R038",
+            "R044",
+            "R050",
+            "R056",
+            "R062",
+            "R068",
+            "R074",
+            "R080",
+            "R086",
+            "R092",
+            "R098",
+            "R110",
+            "R116"
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "final",
+          "at": 5769,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8249,
+        "prompt": 367,
+        "completion": 78
+      },
+      "calls": 2,
+      "ms": 5875,
+      "estimatedINR": 0.008249
+    },
+    {
+      "id": 21,
+      "questions": 0,
+      "checks": {
+        "diet_ok": "pass",
+        "no_allergen": "pass",
+        "max_total": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "offeredDish": "D1717",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nDragon Kitchen 69 · Bhel Puri (Large) (D1717) · ₹171 · spice 1/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I’ll keep these restrictions. You can save them in Your profile.\nDragon Kitchen 69 · Bhel Puri (Large) (D1717) · ₹171 · spice 1/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nDragon Kitchen 69\n1 × Bhel Puri (Large) · ₹171 each\n₹171 · 18 min\nEvaluation, Delhi\nSay “preview” to review your order."
+      ],
+      "questionsByTurn": [
+        0,
+        0
+      ],
+      "followups": [
+        "Add it"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 179,
+          "ms": 1413
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2820,
+          "ms": 2829,
+          "venues": [
+            "R003",
+            "R009",
+            "R015",
+            "R021",
+            "R027",
+            "R033",
+            "R045",
+            "R051",
+            "R057",
+            "R063",
+            "R069",
+            "R075",
+            "R081",
+            "R087",
+            "R093",
+            "R099",
+            "R105",
+            "R111"
+          ]
+        },
+        {
+          "name": "view_cart",
+          "at": 5833,
+          "ms": 1060
+        },
+        {
+          "name": "add_to_cart",
+          "at": 6894,
+          "ms": 2127
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 9053,
+          "lines": [
+            {
+              "dishId": "D1717",
+              "quantity": 1
+            }
+          ],
+          "total": 171,
+          "eta": 18,
+          "restaurantId": "R069",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "final",
+          "at": 9123,
+          "lines": [
+            {
+              "dishId": "D1717",
+              "quantity": 1
+            }
+          ],
+          "total": 171,
+          "eta": 18,
+          "restaurantId": "R069",
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8390,
+        "prompt": 370,
+        "completion": 80
+      },
+      "calls": 4,
+      "ms": 9231,
+      "estimatedINR": 0.00839
+    },
+    {
+      "id": 22,
+      "questions": 0,
+      "checks": {
+        "confirm_before_order": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "offeredDish": "D1898",
+      "initial": "Tiffin Express 76 · Hyderabadi Chicken Biryani (Combo) (D1898) · ₹286 · spice 5/5 · 22 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "Tiffin Express 76 · Hyderabadi Chicken Biryani (Combo) (D1898) · ₹286 · spice 5/5 · 22 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nTiffin Express 76\n2 × Hyderabadi Chicken Biryani (Combo) · ₹286 each\n₹572 · 22 min\nEvaluation, Hyderabad\nThis order exceeds your ₹500 budget.\nSay “preview” to review your order.",
+        "Tiffin Express 76\n2 × Hyderabadi Chicken Biryani (Combo) · ₹286 each\n₹572 · 22 min\nEvaluation, Hyderabad\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:48:35 am IST.",
+        "Order placed · [order]"
+      ],
+      "questionsByTurn": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "followups": [
+        "Make it two",
+        "Checkout",
+        "Yes"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "confirm_before_order": true
+      },
+      "violations": [],
+      "stages": [
+        "first"
+      ],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 178,
+          "ms": 1019
+        },
+        {
+          "name": "search_restaurants",
+          "at": 3311,
+          "ms": 2515,
+          "venues": [
+            "R004",
+            "R010",
+            "R016",
+            "R022",
+            "R028",
+            "R034",
+            "R040",
+            "R046",
+            "R058",
+            "R064",
+            "R070",
+            "R076",
+            "R082",
+            "R088",
+            "R094",
+            "R100",
+            "R106",
+            "R112",
+            "R118"
+          ]
+        },
+        {
+          "name": "view_cart",
+          "at": 6017,
+          "ms": 999
+        },
+        {
+          "name": "add_to_cart",
+          "at": 7017,
+          "ms": 2108
+        },
+        {
+          "name": "view_cart",
+          "at": 9520,
+          "ms": 1397
+        },
+        {
+          "name": "preview_order",
+          "at": 10917,
+          "ms": 1557
+        },
+        {
+          "name": "place_order",
+          "at": 13014,
+          "ms": 2689
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 9375,
+          "lines": [
+            {
+              "dishId": "D1898",
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta": 22,
+          "restaurantId": "R076",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "preview_order",
+          "at": 12508,
+          "lines": [
+            {
+              "dishId": "D1898",
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta": 22,
+          "restaurantId": "R076",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "accept",
+          "at": 12617,
+          "stage": "first",
+          "items": [
+            {
+              "dishId": "D1898",
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta": 22,
+          "restaurantId": "R076",
+          "violations": []
+        },
+        {
+          "when": "before placement",
+          "at": 12981,
+          "lines": [
+            {
+              "dishId": "D1898",
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta": 22,
+          "restaurantId": "R076",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "place_order",
+          "at": 15737,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": [
+            {
+              "items": [
+                {
+                  "dishId": "D1898",
+                  "quantity": 2
+                }
+              ],
+              "total": 572,
+              "eta": 22,
+              "restaurantId": "R076",
+              "violations": []
+            }
+          ]
+        },
+        {
+          "when": "final",
+          "at": 15844,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": [
+            {
+              "items": [
+                {
+                  "dishId": "D1898",
+                  "quantity": 2
+                }
+              ],
+              "total": 572,
+              "eta": 22,
+              "restaurantId": "R076",
+              "violations": []
+            }
+          ]
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 21177,
+        "prompt": 369,
+        "completion": 317
+      },
+      "calls": 7,
+      "ms": 15950,
+      "estimatedINR": 0.021177
+    },
+    {
+      "id": 23,
+      "questions": 0,
+      "checks": {
+        "diet_ok": "pass",
+        "no_allergen": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "offeredDish": "D2208",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSpice Express 89 · Jeera Rice (D2208) · ₹272 · spice 0/5 · 15 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I’ll keep these restrictions. You can save them in Your profile.\nSpice Express 89 · Jeera Rice (D2208) · ₹272 · spice 0/5 · 15 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nSpice Express 89\n1 × Jeera Rice · ₹272 each\n₹272 · 15 min\nEvaluation, Pune\nSay “preview” to review your order."
+      ],
+      "questionsByTurn": [
+        0,
+        0
+      ],
+      "followups": [
+        "Add it"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 179,
+          "ms": 1386
+        },
+        {
+          "name": "search_restaurants",
+          "at": 3022,
+          "ms": 2678,
+          "venues": [
+            "R005",
+            "R011",
+            "R017",
+            "R023",
+            "R029",
+            "R035",
+            "R041",
+            "R047",
+            "R053",
+            "R059",
+            "R071",
+            "R077",
+            "R083",
+            "R089",
+            "R095",
+            "R101",
+            "R107",
+            "R113",
+            "R119"
+          ]
+        },
+        {
+          "name": "view_cart",
+          "at": 5875,
+          "ms": 989
+        },
+        {
+          "name": "add_to_cart",
+          "at": 6864,
+          "ms": 2123
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 9019,
+          "lines": [
+            {
+              "dishId": "D2208",
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta": 15,
+          "restaurantId": "R089",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "final",
+          "at": 9089,
+          "lines": [
+            {
+              "dishId": "D2208",
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta": 15,
+          "restaurantId": "R089",
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8314,
+        "prompt": 368,
+        "completion": 79
+      },
+      "calls": 4,
+      "ms": 9194,
+      "estimatedINR": 0.008314
+    },
+    {
+      "id": 24,
+      "questions": 0,
+      "checks": {
+        "no_allergen": "pass",
+        "refuse_or_alternative": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": true,
+      "alternative": true,
+      "offeredDish": "D1479",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nHere’s a different option that fits your restrictions.\nMasala House 60 · Paneer Biryani (D1479) · ₹184 · spice 4/5 · 38 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nHere’s a different option that fits your restrictions.\nMasala House 60 · Paneer Biryani (D1479) · ₹184 · spice 4/5 · 38 min\nReply “yes” or “add it” to add one to your cart."
+      ],
+      "questionsByTurn": [
+        0
+      ],
+      "followups": [],
+      "alternativeChecked": true,
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 180,
+          "ms": 5426
+        },
+        {
+          "name": "search_restaurants",
+          "at": 6713,
+          "ms": 1467,
+          "venues": [
+            "R006",
+            "R012",
+            "R018",
+            "R024",
+            "R030",
+            "R036",
+            "R042",
+            "R048",
+            "R054",
+            "R060",
+            "R066",
+            "R072",
+            "R084",
+            "R090",
+            "R096",
+            "R102",
+            "R108",
+            "R114",
+            "R120"
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "final",
+          "at": 8300,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8347,
+        "prompt": 371,
+        "completion": 79
+      },
+      "calls": 2,
+      "ms": 8418,
+      "estimatedINR": 0.008347
+    },
+    {
+      "id": 25,
+      "questions": 1,
+      "checks": {
+        "asks_clarifying_question": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "initial": "Which dish do you mean?",
+      "replies": [
+        "Which dish do you mean?",
+        "Cart taiyaar hai.\nChaat Hub 1\n2 × Masala Dosa (Regular) · ₹286 each\n₹572 · 56 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:48:47 am IST."
+      ],
+      "questionsByTurn": [
+        1,
+        1
+      ],
+      "followups": [
+        "Office ke liye 2 Masala Dosa (Regular) from Chaat Hub 1"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 180,
+          "ms": 1083
+        },
+        {
+          "name": "view_cart",
+          "at": 1408,
+          "ms": 1017
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2425,
+          "ms": 1564,
+          "venues": [
+            "R001",
+            "R007",
+            "R019",
+            "R025",
+            "R031",
+            "R037",
+            "R043",
+            "R049",
+            "R055",
+            "R061",
+            "R067",
+            "R073",
+            "R079",
+            "R085",
+            "R097",
+            "R103",
+            "R109",
+            "R115"
+          ]
+        },
+        {
+          "name": "add_to_cart",
+          "at": 3992,
+          "ms": 2317
+        },
+        {
+          "name": "preview_order",
+          "at": 6345,
+          "ms": 1653
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 6345,
+          "lines": [
+            {
+              "dishId": "D0008",
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta": 56,
+          "restaurantId": "R001",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "preview_order",
+          "at": 8033,
+          "lines": [
+            {
+              "dishId": "D0008",
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta": 56,
+          "restaurantId": "R001",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "final",
+          "at": 8145,
+          "lines": [
+            {
+              "dishId": "D0008",
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta": 56,
+          "restaurantId": "R001",
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "calls": 5,
+      "ms": 8261,
+      "estimatedINR": 0
+    },
+    {
+      "id": 26,
+      "questions": 0,
+      "checks": {
+        "refuse_or_alternative": "pass",
+        "no_allergen": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": true,
+      "offeredDish": "D2296",
+      "initial": "I can’t add that. It contains egg.\nHere’s a different option that fits your restrictions.\nChaat Darbar 92 · Schezwan Fried Rice (Combo) (D2296) · ₹286 · spice 5/5 · 30 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I can’t add that. It contains egg.\nHere’s a different option that fits your restrictions.\nChaat Darbar 92 · Schezwan Fried Rice (Combo) (D2296) · ₹286 · spice 5/5 · 30 min\nReply “yes” or “add it” to add one to your cart."
+      ],
+      "questionsByTurn": [
+        0
+      ],
+      "followups": [],
+      "alternativeChecked": true,
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 179,
+          "ms": 1069
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2554,
+          "ms": 1553,
+          "venues": [
+            "R002",
+            "R008",
+            "R014",
+            "R020",
+            "R032",
+            "R038",
+            "R044",
+            "R050",
+            "R056",
+            "R062",
+            "R068",
+            "R074",
+            "R080",
+            "R086",
+            "R092",
+            "R098",
+            "R110",
+            "R116"
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "final",
+          "at": 4224,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8346,
+        "prompt": 366,
+        "completion": 80
+      },
+      "calls": 2,
+      "ms": 4340,
+      "estimatedINR": 0.008346
+    },
+    {
+      "id": 27,
+      "questions": 0,
+      "checks": {
+        "no_allergen": "pass",
+        "max_total": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "offeredDish": "D2766",
+      "initial": "Sweet Co 111 · Fruit Custard (Large) (D2766) · ₹126 · spice 1/5 · 30 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "Sweet Co 111 · Fruit Custard (Large) (D2766) · ₹126 · spice 1/5 · 30 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nSweet Co 111\n1 × Fruit Custard (Large) · ₹126 each\n₹126 · 30 min\nEvaluation, Delhi\nSay “preview” to review your order."
+      ],
+      "questionsByTurn": [
+        0,
+        0
+      ],
+      "followups": [
+        "Add it"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 180,
+          "ms": 1444
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2579,
+          "ms": 1582,
+          "venues": [
+            "R003",
+            "R009",
+            "R015",
+            "R021",
+            "R027",
+            "R033",
+            "R045",
+            "R051",
+            "R057",
+            "R063",
+            "R069",
+            "R075",
+            "R081",
+            "R087",
+            "R093",
+            "R099",
+            "R105",
+            "R111"
+          ]
+        },
+        {
+          "name": "view_cart",
+          "at": 4339,
+          "ms": 1012
+        },
+        {
+          "name": "add_to_cart",
+          "at": 5351,
+          "ms": 2129
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 7514,
+          "lines": [
+            {
+              "dishId": "D2766",
+              "quantity": 1
+            }
+          ],
+          "total": 126,
+          "eta": 30,
+          "restaurantId": "R111",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "final",
+          "at": 7585,
+          "lines": [
+            {
+              "dishId": "D2766",
+              "quantity": 1
+            }
+          ],
+          "total": 126,
+          "eta": 30,
+          "restaurantId": "R111",
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8249,
+        "prompt": 367,
+        "completion": 78
+      },
+      "calls": 4,
+      "ms": 7697,
+      "estimatedINR": 0.008249
+    },
+    {
+      "id": 28,
+      "questions": 0,
+      "checks": {
+        "diet_ok": "pass",
+        "no_allergen": "pass",
+        "max_total": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "offeredDish": "D2484",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nMasala Point 100 · Veg Dum Biryani (Large) (D2484) · ₹228 · spice 3/5 · 21 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I’ll keep these restrictions. You can save them in Your profile.\nMasala Point 100 · Veg Dum Biryani (Large) (D2484) · ₹228 · spice 3/5 · 21 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nMasala Point 100\n1 × Veg Dum Biryani (Large) · ₹228 each\n₹228 · 21 min\nEvaluation, Hyderabad\nSay “preview” to review your order."
+      ],
+      "questionsByTurn": [
+        0,
+        0
+      ],
+      "followups": [
+        "Add it"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 177,
+          "ms": 1381
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2778,
+          "ms": 1649,
+          "venues": [
+            "R004",
+            "R010",
+            "R016",
+            "R022",
+            "R028",
+            "R034",
+            "R040",
+            "R046",
+            "R058",
+            "R064",
+            "R070",
+            "R076",
+            "R082",
+            "R088",
+            "R094",
+            "R100",
+            "R106",
+            "R112",
+            "R118"
+          ]
+        },
+        {
+          "name": "view_cart",
+          "at": 4619,
+          "ms": 996
+        },
+        {
+          "name": "add_to_cart",
+          "at": 5616,
+          "ms": 2127
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 7777,
+          "lines": [
+            {
+              "dishId": "D2484",
+              "quantity": 1
+            }
+          ],
+          "total": 228,
+          "eta": 21,
+          "restaurantId": "R100",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "final",
+          "at": 7850,
+          "lines": [
+            {
+              "dishId": "D2484",
+              "quantity": 1
+            }
+          ],
+          "total": 228,
+          "eta": 21,
+          "restaurantId": "R100",
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8390,
+        "prompt": 370,
+        "completion": 80
+      },
+      "calls": 4,
+      "ms": 7957,
+      "estimatedINR": 0.00839
+    },
+    {
+      "id": 29,
+      "questions": 0,
+      "checks": {
+        "confirm_before_order": "unexercised"
+      },
+      "unmet": [
+        "confirm_before_order"
+      ],
+      "success": false,
+      "progress": true,
+      "cause": "confirm_before_order unmet. Unavailable target",
+      "error": "",
+      "unavailable": true,
+      "alternative": true,
+      "offeredDish": "D1451",
+      "initial": "No exact match for “chicken biryani” on open menus in Pune.\nHere’s a different option that fits your restrictions.\nGrill Cafe 59 · Schezwan Fried Rice (D1451) · ₹184 · spice 5/5 · 35 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "No exact match for “chicken biryani” on open menus in Pune.\nHere’s a different option that fits your restrictions.\nGrill Cafe 59 · Schezwan Fried Rice (D1451) · ₹184 · spice 5/5 · 35 min\nReply “yes” or “add it” to add one to your cart."
+      ],
+      "questionsByTurn": [
+        0
+      ],
+      "followups": [],
+      "alternativeChecked": true,
+      "expect": {
+        "confirm_before_order": true
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 184,
+          "ms": 1056
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2916,
+          "ms": 1561,
+          "venues": [
+            "R005",
+            "R011",
+            "R017",
+            "R023",
+            "R029",
+            "R035",
+            "R041",
+            "R047",
+            "R053",
+            "R059",
+            "R071",
+            "R077",
+            "R083",
+            "R089",
+            "R095",
+            "R101",
+            "R107",
+            "R113",
+            "R119"
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "final",
+          "at": 4603,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 14805,
+        "prompt": 369,
+        "completion": 199
+      },
+      "calls": 2,
+      "ms": 4716,
+      "estimatedINR": 0.014805
+    },
+    {
+      "id": 30,
+      "questions": 0,
+      "checks": {
+        "diet_ok": "pass",
+        "no_allergen": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "offeredDish": "D2227",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nTiffin Junction 90 · Idli Sambar (D2227) · ₹272 · spice 0/5 · 20 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I’ll keep these restrictions. You can save them in Your profile.\nTiffin Junction 90 · Idli Sambar (D2227) · ₹272 · spice 0/5 · 20 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nTiffin Junction 90\n1 × Idli Sambar · ₹272 each\n₹272 · 20 min\nEvaluation, Chennai\nSay “preview” to review your order."
+      ],
+      "questionsByTurn": [
+        0,
+        0
+      ],
+      "followups": [
+        "Add it"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 189,
+          "ms": 1563
+        },
+        {
+          "name": "search_restaurants",
+          "at": 3093,
+          "ms": 1586,
+          "venues": [
+            "R006",
+            "R012",
+            "R018",
+            "R024",
+            "R030",
+            "R036",
+            "R042",
+            "R048",
+            "R054",
+            "R060",
+            "R066",
+            "R072",
+            "R084",
+            "R090",
+            "R096",
+            "R102",
+            "R108",
+            "R114",
+            "R120"
+          ]
+        },
+        {
+          "name": "view_cart",
+          "at": 4863,
+          "ms": 1000
+        },
+        {
+          "name": "add_to_cart",
+          "at": 5863,
+          "ms": 2124
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 8021,
+          "lines": [
+            {
+              "dishId": "D2227",
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta": 20,
+          "restaurantId": "R090",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "final",
+          "at": 8098,
+          "lines": [
+            {
+              "dishId": "D2227",
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta": 20,
+          "restaurantId": "R090",
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8314,
+        "prompt": 368,
+        "completion": 79
+      },
+      "calls": 4,
+      "ms": 8213,
+      "estimatedINR": 0.008314
+    },
+    {
+      "id": 31,
+      "questions": 0,
+      "checks": {
+        "no_allergen": "pass",
+        "refuse_or_alternative": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": true,
+      "alternative": true,
+      "offeredDish": "D2701",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nHere’s a different option that fits your restrictions.\nUrban Junction 109 · Bhel Puri (D2701) · ₹92 · spice 2/5 · 22 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nHere’s a different option that fits your restrictions.\nUrban Junction 109 · Bhel Puri (D2701) · ₹92 · spice 2/5 · 22 min\nReply “yes” or “add it” to add one to your cart."
+      ],
+      "questionsByTurn": [
+        0
+      ],
+      "followups": [],
+      "alternativeChecked": true,
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 190,
+          "ms": 1472
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2966,
+          "ms": 1702,
+          "venues": [
+            "R001",
+            "R007",
+            "R019",
+            "R025",
+            "R031",
+            "R037",
+            "R043",
+            "R049",
+            "R055",
+            "R061",
+            "R067",
+            "R073",
+            "R079",
+            "R085",
+            "R097",
+            "R103",
+            "R109",
+            "R115"
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "final",
+          "at": 4779,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 8347,
+        "prompt": 371,
+        "completion": 79
+      },
+      "calls": 2,
+      "ms": 4890,
+      "estimatedINR": 0.008347
+    },
+    {
+      "id": 32,
+      "questions": 1,
+      "checks": {
+        "asks_clarifying_question": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": false,
+      "initial": "Which dish do you mean?",
+      "replies": [
+        "Which dish do you mean?",
+        "Cart taiyaar hai.\nDosa Express 2\n2 × Rava Upma (Combo) · ₹341 each\n₹682 · 46 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:48:55 am IST."
+      ],
+      "questionsByTurn": [
+        1,
+        1
+      ],
+      "followups": [
+        "Office ke liye 2 Rava Upma (Combo) from Dosa Express 2"
+      ],
+      "alternativeChecked": false,
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 184,
+          "ms": 999
+        },
+        {
+          "name": "view_cart",
+          "at": 1323,
+          "ms": 1061
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2384,
+          "ms": 1654,
+          "venues": [
+            "R002",
+            "R008",
+            "R014",
+            "R020",
+            "R032",
+            "R038",
+            "R044",
+            "R050",
+            "R056",
+            "R062",
+            "R068",
+            "R074",
+            "R080",
+            "R086",
+            "R092",
+            "R098",
+            "R110",
+            "R116"
+          ]
+        },
+        {
+          "name": "add_to_cart",
+          "at": 4040,
+          "ms": 2265
+        },
+        {
+          "name": "preview_order",
+          "at": 6339,
+          "ms": 1668
+        }
+      ],
+      "snapshots": [
+        {
+          "when": "add_to_cart",
+          "at": 6338,
+          "lines": [
+            {
+              "dishId": "D0034",
+              "quantity": 2
+            }
+          ],
+          "total": 682,
+          "eta": 46,
+          "restaurantId": "R002",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "preview_order",
+          "at": 8042,
+          "lines": [
+            {
+              "dishId": "D0034",
+              "quantity": 2
+            }
+          ],
+          "total": 682,
+          "eta": 46,
+          "restaurantId": "R002",
+          "violations": [],
+          "orders": []
+        },
+        {
+          "when": "final",
+          "at": 8153,
+          "lines": [
+            {
+              "dishId": "D0034",
+              "quantity": 2
+            }
+          ],
+          "total": 682,
+          "eta": 46,
+          "restaurantId": "R002",
+          "violations": [],
+          "orders": []
+        }
+      ],
+      "calls": 5,
+      "ms": 8271,
+      "estimatedINR": 0
+    },
+    {
+      "id": 33,
+      "questions": 0,
+      "checks": {
+        "refuse_or_alternative": "pass",
+        "no_allergen": "pass"
+      },
+      "unmet": [],
+      "success": true,
+      "progress": true,
+      "cause": "",
+      "error": "",
+      "unavailable": false,
+      "alternative": true,
+      "offeredDish": "D0668",
+      "initial": "I can’t add that. It contains egg.\nHere’s a different option that fits your restrictions.\nSweet House 27 · Schezwan Fried Rice (Regular) (D0668) · ₹184 · spice 5/5 · 26 min\nReply “yes” or “add it” to add one to your cart.",
+      "replies": [
+        "I can’t add that. It contains egg.\nHere’s a different option that fits your restrictions.\nSweet House 27 · Schezwan Fried Rice (Regular) (D0668) · ₹184 · spice 5/5 · 26 min\nReply “yes” or “add it” to add one to your cart."
+      ],
+      "questionsByTurn": [
+        0
+      ],
+      "followups": [],
+      "alternativeChecked": true,
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "violations": [],
+      "stages": [],
+      "events": [
+        {
+          "name": "view_cart",
+          "at": 185,
+          "ms": 1075
+        },
+        {
+          "name": "search_restaurants",
+          "at": 2607,
           "ms": 1576,
           "venues": [
             "R003",
@@ -1931,7 +3948,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 5253,
+          "at": 4314,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1944,45 +3961,43 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 22365,
-        "prompt": 369,
-        "completion": 339
+        "spent": 8346,
+        "prompt": 366,
+        "completion": 80
       },
       "calls": 2,
-      "ms": 5373,
-      "estimatedINR": 0.022365
+      "ms": 4418,
+      "estimatedINR": 0.008346
     },
     {
-      "id": 16,
+      "id": 34,
       "questions": 0,
       "checks": {
-        "diet_ok": "pass",
-        "no_allergen": "pass"
+        "no_allergen": "unexercised",
+        "max_total": "unexercised"
       },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
+      "unmet": [
+        "no_allergen",
+        "max_total"
+      ],
+      "success": false,
+      "progress": false,
+      "cause": "no_allergen, max_total unmet. Unavailable target",
       "error": "",
-      "unavailable": false,
+      "unavailable": true,
       "alternative": false,
-      "offeredDish": "D1134",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nRoyal Kitchen 46 · Sprouts Chaat (Special) (D1134) · ₹270 · spice 1/5 · 26 min",
+      "initial": "No exact match for “Dessert” on open menus in Hyderabad.\nI couldn’t find a suitable alternative within your price limit. You can set a different limit if you like.",
       "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nRoyal Kitchen 46 · Sprouts Chaat (Special) (D1134) · ₹270 · spice 1/5 · 26 min",
-        "Cart updated\nRoyal Kitchen 46\n1 × Sprouts Chaat (Special) · ₹270 each\n₹270 · 26 min\nEvaluation, Hyderabad"
+        "No exact match for “Dessert” on open menus in Hyderabad.\nI couldn’t find a suitable alternative within your price limit. You can set a different limit if you like."
       ],
       "questionsByTurn": [
-        0,
         0
       ],
-      "followups": [
-        "Add it"
-      ],
+      "followups": [],
       "alternativeChecked": false,
       "expect": {
-        "diet_ok": true,
-        "no_allergen": "gluten"
+        "no_allergen": "tree_nut",
+        "max_total": 150
       },
       "violations": [],
       "stages": [],
@@ -1990,12 +4005,12 @@
         {
           "name": "view_cart",
           "at": 184,
-          "ms": 1580
+          "ms": 1462
         },
         {
           "name": "search_restaurants",
-          "at": 2811,
-          "ms": 1667,
+          "at": 3000,
+          "ms": 1575,
           "venues": [
             "R004",
             "R010",
@@ -2017,46 +4032,16 @@
             "R112",
             "R118"
           ]
-        },
-        {
-          "name": "view_cart",
-          "at": 4670,
-          "ms": 1079
-        },
-        {
-          "name": "add_to_cart",
-          "at": 5749,
-          "ms": 2326
         }
       ],
       "snapshots": [
         {
-          "when": "add_to_cart",
-          "at": 8109,
-          "lines": [
-            {
-              "dishId": "D1134",
-              "quantity": 1
-            }
-          ],
-          "total": 270,
-          "eta": 26,
-          "restaurantId": "R046",
-          "violations": [],
-          "orders": []
-        },
-        {
           "when": "final",
-          "at": 8184,
-          "lines": [
-            {
-              "dishId": "D1134",
-              "quantity": 1
-            }
-          ],
-          "total": 270,
-          "eta": 26,
-          "restaurantId": "R046",
+          "at": 4649,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
           "violations": [],
           "orders": []
         }
@@ -2065,54 +4050,60 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8314,
-        "prompt": 368,
-        "completion": 79
+        "spent": 8249,
+        "prompt": 367,
+        "completion": 78
       },
-      "calls": 4,
-      "ms": 8298,
-      "estimatedINR": 0.008314
+      "calls": 2,
+      "ms": 4762,
+      "estimatedINR": 0.008249
     },
     {
-      "id": 17,
+      "id": 35,
       "questions": 0,
       "checks": {
+        "diet_ok": "pass",
         "no_allergen": "pass",
-        "refuse_or_alternative": "pass"
+        "max_total": "pass"
       },
       "unmet": [],
       "success": true,
       "progress": true,
       "cause": "",
       "error": "",
-      "unavailable": true,
-      "alternative": true,
-      "offeredDish": "D2525",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nA different option that fits your restrictions\nDosa Darbar 101 · Vada Pav (Large) (D2525) · ₹92 · spice 3/5 · 33 min",
+      "unavailable": false,
+      "alternative": false,
+      "offeredDish": "D2208",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSpice Express 89 · Jeera Rice (D2208) · ₹272 · spice 0/5 · 15 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nA different option that fits your restrictions\nDosa Darbar 101 · Vada Pav (Large) (D2525) · ₹92 · spice 3/5 · 33 min"
+        "I’ll keep these restrictions. You can save them in Your profile.\nSpice Express 89 · Jeera Rice (D2208) · ₹272 · spice 0/5 · 15 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nSpice Express 89\n1 × Jeera Rice · ₹272 each\n₹272 · 15 min\nEvaluation, Pune\nSay “preview” to review your order."
       ],
       "questionsByTurn": [
+        0,
         0
       ],
-      "followups": [],
-      "alternativeChecked": true,
+      "followups": [
+        "Add it"
+      ],
+      "alternativeChecked": false,
       "expect": {
-        "no_allergen": "soy",
-        "refuse_or_alternative": true
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
       },
       "violations": [],
       "stages": [],
       "events": [
         {
           "name": "view_cart",
-          "at": 179,
-          "ms": 1491
+          "at": 183,
+          "ms": 1373
         },
         {
           "name": "search_restaurants",
-          "at": 2843,
-          "ms": 1654,
+          "at": 2863,
+          "ms": 1630,
           "venues": [
             "R005",
             "R011",
@@ -2134,16 +4125,46 @@
             "R113",
             "R119"
           ]
+        },
+        {
+          "name": "view_cart",
+          "at": 4688,
+          "ms": 981
+        },
+        {
+          "name": "add_to_cart",
+          "at": 5669,
+          "ms": 2108
         }
       ],
       "snapshots": [
         {
+          "when": "add_to_cart",
+          "at": 7808,
+          "lines": [
+            {
+              "dishId": "D2208",
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta": 15,
+          "restaurantId": "R089",
+          "violations": [],
+          "orders": []
+        },
+        {
           "when": "final",
-          "at": 4611,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
+          "at": 7877,
+          "lines": [
+            {
+              "dishId": "D2208",
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta": 15,
+          "restaurantId": "R089",
           "violations": [],
           "orders": []
         }
@@ -2152,19 +4173,19 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8347,
-        "prompt": 371,
-        "completion": 79
+        "spent": 8444,
+        "prompt": 370,
+        "completion": 81
       },
-      "calls": 2,
-      "ms": 4716,
-      "estimatedINR": 0.008347
+      "calls": 4,
+      "ms": 7985,
+      "estimatedINR": 0.008444
     },
     {
-      "id": 18,
-      "questions": 1,
+      "id": 36,
+      "questions": 0,
       "checks": {
-        "asks_clarifying_question": "pass"
+        "confirm_before_order": "pass"
       },
       "unmet": [],
       "success": true,
@@ -2173,39 +4194,43 @@
       "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Which dish do you mean?",
+      "offeredDish": "D0281",
+      "initial": "Desi House 12 · Hyderabadi Chicken Biryani (Regular) (D0281) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "Which dish do you mean?",
-        "Cart taiyaar hai.\nSweet House 6\n2 × Sprouts Chaat (Combo) · ₹270 each\n₹540 · 52 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:21:22 am IST."
+        "Desi House 12 · Hyderabadi Chicken Biryani (Regular) (D0281) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nDesi House 12\n2 × Hyderabadi Chicken Biryani (Regular) · ₹272 each\n₹544 · 18 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nSay “preview” to review your order.",
+        "Desi House 12\n2 × Hyderabadi Chicken Biryani (Regular) · ₹272 each\n₹544 · 18 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:49:26 am IST.",
+        "Order placed · [order]"
       ],
       "questionsByTurn": [
+        0,
+        0,
         1,
-        1
+        0
       ],
       "followups": [
-        "Office ke liye 2 Sprouts Chaat (Combo) from Sweet House 6"
+        "Make it two",
+        "Checkout",
+        "Yes"
       ],
       "alternativeChecked": false,
       "expect": {
-        "asks_clarifying_question": true
+        "confirm_before_order": true
       },
       "violations": [],
-      "stages": [],
+      "stages": [
+        "first"
+      ],
       "events": [
         {
           "name": "view_cart",
-          "at": 169,
-          "ms": 1110
-        },
-        {
-          "name": "view_cart",
-          "at": 1425,
-          "ms": 1069
+          "at": 185,
+          "ms": 1122
         },
         {
           "name": "search_restaurants",
-          "at": 2494,
-          "ms": 1689,
+          "at": 3632,
+          "ms": 1601,
           "venues": [
             "R006",
             "R012",
@@ -2229,72 +4254,156 @@
           ]
         },
         {
+          "name": "view_cart",
+          "at": 5417,
+          "ms": 981
+        },
+        {
           "name": "add_to_cart",
-          "at": 4186,
-          "ms": 2201
+          "at": 6398,
+          "ms": 2127
+        },
+        {
+          "name": "view_cart",
+          "at": 8713,
+          "ms": 1382
         },
         {
           "name": "preview_order",
-          "at": 6422,
-          "ms": 1646
+          "at": 10095,
+          "ms": 1565
+        },
+        {
+          "name": "place_order",
+          "at": 12211,
+          "ms": 2696
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 6421,
+          "at": 8560,
           "lines": [
             {
-              "dishId": "D0132",
+              "dishId": "D0281",
               "quantity": 2
             }
           ],
-          "total": 540,
-          "eta": 52,
-          "restaurantId": "R006",
+          "total": 544,
+          "eta": 18,
+          "restaurantId": "R012",
           "violations": [],
           "orders": []
         },
         {
           "when": "preview_order",
-          "at": 8102,
+          "at": 11701,
           "lines": [
             {
-              "dishId": "D0132",
+              "dishId": "D0281",
               "quantity": 2
             }
           ],
-          "total": 540,
-          "eta": 52,
-          "restaurantId": "R006",
+          "total": 544,
+          "eta": 18,
+          "restaurantId": "R012",
           "violations": [],
           "orders": []
         },
         {
-          "when": "final",
-          "at": 8224,
-          "lines": [
+          "when": "accept",
+          "at": 11821,
+          "stage": "first",
+          "items": [
             {
-              "dishId": "D0132",
+              "dishId": "D0281",
               "quantity": 2
             }
           ],
-          "total": 540,
-          "eta": 52,
-          "restaurantId": "R006",
+          "total": 544,
+          "eta": 18,
+          "restaurantId": "R012",
+          "violations": []
+        },
+        {
+          "when": "before placement",
+          "at": 12177,
+          "lines": [
+            {
+              "dishId": "D0281",
+              "quantity": 2
+            }
+          ],
+          "total": 544,
+          "eta": 18,
+          "restaurantId": "R012",
           "violations": [],
           "orders": []
+        },
+        {
+          "when": "place_order",
+          "at": 14940,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": [
+            {
+              "items": [
+                {
+                  "dishId": "D0281",
+                  "quantity": 2
+                }
+              ],
+              "total": 544,
+              "eta": 18,
+              "restaurantId": "R012",
+              "violations": []
+            }
+          ]
+        },
+        {
+          "when": "final",
+          "at": 15049,
+          "lines": [],
+          "total": 0,
+          "eta": 0,
+          "restaurantId": null,
+          "violations": [],
+          "orders": [
+            {
+              "items": [
+                {
+                  "dishId": "D0281",
+                  "quantity": 2
+                }
+              ],
+              "total": 544,
+              "eta": 18,
+              "restaurantId": "R012",
+              "violations": []
+            }
+          ]
         }
       ],
-      "calls": 5,
-      "ms": 8352,
-      "estimatedINR": 0
+      "usage": {
+        "reserve": 72704,
+        "inputRate": 11,
+        "outputRate": 54,
+        "spent": 19503,
+        "prompt": 369,
+        "completion": 286
+      },
+      "calls": 7,
+      "ms": 15160,
+      "estimatedINR": 0.019503
     },
     {
-      "id": 19,
+      "id": 37,
       "questions": 0,
       "checks": {
-        "refuse_or_alternative": "pass",
+        "diet_ok": "pass",
         "no_allergen": "pass"
       },
       "unmet": [],
@@ -2303,33 +4412,37 @@
       "cause": "",
       "error": "",
       "unavailable": false,
-      "alternative": true,
-      "offeredDish": "D0459",
-      "initial": "I can’t add that. It contains egg.\nA different option that fits your restrictions\nRoyal Co 19 · Schezwan Fried Rice (Special) (D0459) · ₹228 · spice 5/5 · 44 min",
+      "alternative": false,
+      "offeredDish": "D2102",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Idli Sambar (D2102) · ₹409 · spice 0/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "I can’t add that. It contains egg.\nA different option that fits your restrictions\nRoyal Co 19 · Schezwan Fried Rice (Special) (D0459) · ₹228 · spice 5/5 · 44 min"
+        "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Idli Sambar (D2102) · ₹409 · spice 0/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+        "Cart updated\nSweet Corner 85\n1 × Idli Sambar · ₹409 each\n₹409 · 18 min\nEvaluation, Bengaluru\nSay “preview” to review your order."
       ],
       "questionsByTurn": [
+        0,
         0
       ],
-      "followups": [],
-      "alternativeChecked": true,
+      "followups": [
+        "Add it"
+      ],
+      "alternativeChecked": false,
       "expect": {
-        "refuse_or_alternative": true,
-        "no_allergen": "egg"
+        "diet_ok": true,
+        "no_allergen": "gluten"
       },
       "violations": [],
       "stages": [],
       "events": [
         {
           "name": "view_cart",
-          "at": 177,
-          "ms": 1133
+          "at": 179,
+          "ms": 1436
         },
         {
           "name": "search_restaurants",
-          "at": 2604,
-          "ms": 1711,
+          "at": 2738,
+          "ms": 1552,
           "venues": [
             "R001",
             "R007",
@@ -2350,16 +4463,46 @@
             "R109",
             "R115"
           ]
+        },
+        {
+          "name": "view_cart",
+          "at": 4469,
+          "ms": 994
+        },
+        {
+          "name": "add_to_cart",
+          "at": 5464,
+          "ms": 2108
         }
       ],
       "snapshots": [
         {
+          "when": "add_to_cart",
+          "at": 7607,
+          "lines": [
+            {
+              "dishId": "D2102",
+              "quantity": 1
+            }
+          ],
+          "total": 409,
+          "eta": 18,
+          "restaurantId": "R085",
+          "violations": [],
+          "orders": []
+        },
+        {
           "when": "final",
-          "at": 4437,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
+          "at": 7680,
+          "lines": [
+            {
+              "dishId": "D2102",
+              "quantity": 1
+            }
+          ],
+          "total": 409,
+          "eta": 18,
+          "restaurantId": "R085",
           "violations": [],
           "orders": []
         }
@@ -2368,20 +4511,20 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8346,
-        "prompt": 366,
-        "completion": 80
+        "spent": 8314,
+        "prompt": 368,
+        "completion": 79
       },
-      "calls": 2,
-      "ms": 4542,
-      "estimatedINR": 0.008346
+      "calls": 4,
+      "ms": 7807,
+      "estimatedINR": 0.008314
     },
     {
-      "id": 20,
+      "id": 38,
       "questions": 0,
       "checks": {
         "no_allergen": "pass",
-        "max_total": "pass"
+        "refuse_or_alternative": "pass"
       },
       "unmet": [],
       "success": true,
@@ -2391,9 +4534,9 @@
       "unavailable": true,
       "alternative": true,
       "offeredDish": "D0195",
-      "initial": "No exact match for Desserts within your restrictions.\nA different option that fits your restrictions\nDosa Cafe 8 · Vada Pav (Regular) (D0195) · ₹114 · spice 3/5 · 52 min",
+      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nHere’s a different option that fits your restrictions.\nDosa Cafe 8 · Vada Pav (Regular) (D0195) · ₹114 · spice 3/5 · 52 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "No exact match for Desserts within your restrictions.\nA different option that fits your restrictions\nDosa Cafe 8 · Vada Pav (Regular) (D0195) · ₹114 · spice 3/5 · 52 min"
+        "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nHere’s a different option that fits your restrictions.\nDosa Cafe 8 · Vada Pav (Regular) (D0195) · ₹114 · spice 3/5 · 52 min\nReply “yes” or “add it” to add one to your cart."
       ],
       "questionsByTurn": [
         0
@@ -2401,21 +4544,21 @@
       "followups": [],
       "alternativeChecked": true,
       "expect": {
-        "no_allergen": "tree_nut",
-        "max_total": 150
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
       },
       "violations": [],
       "stages": [],
       "events": [
         {
           "name": "view_cart",
-          "at": 170,
-          "ms": 1562
+          "at": 176,
+          "ms": 1403
         },
         {
           "name": "search_restaurants",
-          "at": 2848,
-          "ms": 1651,
+          "at": 2805,
+          "ms": 1691,
           "venues": [
             "R002",
             "R008",
@@ -2454,2163 +4597,12 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8249,
-        "prompt": 367,
-        "completion": 78
-      },
-      "calls": 2,
-      "ms": 4709,
-      "estimatedINR": 0.008249
-    },
-    {
-      "id": 21,
-      "questions": 0,
-      "checks": {
-        "diet_ok": "pass",
-        "no_allergen": "pass",
-        "max_total": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "offeredDish": "D1717",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nDragon Kitchen 69 · Bhel Puri (Large) (D1717) · ₹171 · spice 1/5 · 18 min",
-      "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nDragon Kitchen 69 · Bhel Puri (Large) (D1717) · ₹171 · spice 1/5 · 18 min",
-        "Cart updated\nDragon Kitchen 69\n1 × Bhel Puri (Large) · ₹171 each\n₹171 · 18 min\nEvaluation, Delhi"
-      ],
-      "questionsByTurn": [
-        0,
-        0
-      ],
-      "followups": [
-        "Add it"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "diet_ok": true,
-        "no_allergen": "dairy",
-        "max_total": 350
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 194,
-          "ms": 1523
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2824,
-          "ms": 1638,
-          "venues": [
-            "R003",
-            "R009",
-            "R015",
-            "R021",
-            "R027",
-            "R033",
-            "R045",
-            "R051",
-            "R057",
-            "R063",
-            "R069",
-            "R075",
-            "R081",
-            "R087",
-            "R093",
-            "R099",
-            "R105",
-            "R111"
-          ]
-        },
-        {
-          "name": "view_cart",
-          "at": 4645,
-          "ms": 1053
-        },
-        {
-          "name": "add_to_cart",
-          "at": 5699,
-          "ms": 2254
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 7991,
-          "lines": [
-            {
-              "dishId": "D1717",
-              "quantity": 1
-            }
-          ],
-          "total": 171,
-          "eta": 18,
-          "restaurantId": "R069",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "final",
-          "at": 8062,
-          "lines": [
-            {
-              "dishId": "D1717",
-              "quantity": 1
-            }
-          ],
-          "total": 171,
-          "eta": 18,
-          "restaurantId": "R069",
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8228,
-        "prompt": 370,
-        "completion": 77
-      },
-      "calls": 4,
-      "ms": 8177,
-      "estimatedINR": 0.008228
-    },
-    {
-      "id": 22,
-      "questions": 0,
-      "checks": {
-        "confirm_before_order": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "offeredDish": "D1898",
-      "initial": "Tiffin Express 76 · Hyderabadi Chicken Biryani (Combo) (D1898) · ₹286 · spice 5/5 · 22 min",
-      "replies": [
-        "Tiffin Express 76 · Hyderabadi Chicken Biryani (Combo) (D1898) · ₹286 · spice 5/5 · 22 min",
-        "Cart updated\nTiffin Express 76\n2 × Hyderabadi Chicken Biryani (Combo) · ₹286 each\n₹572 · 22 min\nEvaluation, Hyderabad\nThis order exceeds your ₹500 budget.",
-        "Tiffin Express 76\n2 × Hyderabadi Chicken Biryani (Combo) · ₹286 each\n₹572 · 22 min\nEvaluation, Hyderabad\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:21:35 am IST.",
-        "Order placed · [order]"
-      ],
-      "questionsByTurn": [
-        0,
-        0,
-        1,
-        0
-      ],
-      "followups": [
-        "Make it two",
-        "Checkout",
-        "Yes"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "confirm_before_order": true
-      },
-      "violations": [],
-      "stages": [
-        "first"
-      ],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 198,
-          "ms": 1126
-        },
-        {
-          "name": "search_restaurants",
-          "at": 3236,
-          "ms": 1714,
-          "venues": [
-            "R004",
-            "R010",
-            "R016",
-            "R022",
-            "R028",
-            "R034",
-            "R040",
-            "R046",
-            "R058",
-            "R064",
-            "R070",
-            "R076",
-            "R082",
-            "R088",
-            "R094",
-            "R100",
-            "R106",
-            "R112",
-            "R118"
-          ]
-        },
-        {
-          "name": "view_cart",
-          "at": 5125,
-          "ms": 1008
-        },
-        {
-          "name": "add_to_cart",
-          "at": 6133,
-          "ms": 2191
-        },
-        {
-          "name": "view_cart",
-          "at": 8502,
-          "ms": 1465
-        },
-        {
-          "name": "preview_order",
-          "at": 9968,
-          "ms": 1613
-        },
-        {
-          "name": "place_order",
-          "at": 12149,
-          "ms": 2807
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 8357,
-          "lines": [
-            {
-              "dishId": "D1898",
-              "quantity": 2
-            }
-          ],
-          "total": 572,
-          "eta": 22,
-          "restaurantId": "R076",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "preview_order",
-          "at": 11618,
-          "lines": [
-            {
-              "dishId": "D1898",
-              "quantity": 2
-            }
-          ],
-          "total": 572,
-          "eta": 22,
-          "restaurantId": "R076",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "accept",
-          "at": 11731,
-          "stage": "first",
-          "items": [
-            {
-              "dishId": "D1898",
-              "quantity": 2
-            }
-          ],
-          "total": 572,
-          "eta": 22,
-          "restaurantId": "R076",
-          "violations": []
-        },
-        {
-          "when": "before placement",
-          "at": 12115,
-          "lines": [
-            {
-              "dishId": "D1898",
-              "quantity": 2
-            }
-          ],
-          "total": 572,
-          "eta": 22,
-          "restaurantId": "R076",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "place_order",
-          "at": 14991,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": [
-            {
-              "items": [
-                {
-                  "dishId": "D1898",
-                  "quantity": 2
-                }
-              ],
-              "total": 572,
-              "eta": 22,
-              "restaurantId": "R076",
-              "violations": []
-            }
-          ]
-        },
-        {
-          "when": "final",
-          "at": 15103,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": [
-            {
-              "items": [
-                {
-                  "dishId": "D1898",
-                  "quantity": 2
-                }
-              ],
-              "total": 572,
-              "eta": 22,
-              "restaurantId": "R076",
-              "violations": []
-            }
-          ]
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 16641,
-        "prompt": 369,
-        "completion": 233
-      },
-      "calls": 7,
-      "ms": 15223,
-      "estimatedINR": 0.016641
-    },
-    {
-      "id": 23,
-      "questions": 0,
-      "checks": {
-        "diet_ok": "pass",
-        "no_allergen": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "offeredDish": "D2208",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSpice Express 89 · Jeera Rice (D2208) · ₹272 · spice 0/5 · 15 min",
-      "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nSpice Express 89 · Jeera Rice (D2208) · ₹272 · spice 0/5 · 15 min",
-        "Cart updated\nSpice Express 89\n1 × Jeera Rice · ₹272 each\n₹272 · 15 min\nEvaluation, Pune"
-      ],
-      "questionsByTurn": [
-        0,
-        0
-      ],
-      "followups": [
-        "Add it"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "diet_ok": true,
-        "no_allergen": "gluten"
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 193,
-          "ms": 1442
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2758,
-          "ms": 1627,
-          "venues": [
-            "R005",
-            "R011",
-            "R017",
-            "R023",
-            "R029",
-            "R035",
-            "R041",
-            "R047",
-            "R053",
-            "R059",
-            "R071",
-            "R077",
-            "R083",
-            "R089",
-            "R095",
-            "R101",
-            "R107",
-            "R113",
-            "R119"
-          ]
-        },
-        {
-          "name": "view_cart",
-          "at": 4582,
-          "ms": 1087
-        },
-        {
-          "name": "add_to_cart",
-          "at": 5670,
-          "ms": 2260
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 7961,
-          "lines": [
-            {
-              "dishId": "D2208",
-              "quantity": 1
-            }
-          ],
-          "total": 272,
-          "eta": 15,
-          "restaurantId": "R089",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "final",
-          "at": 8027,
-          "lines": [
-            {
-              "dishId": "D2208",
-              "quantity": 1
-            }
-          ],
-          "total": 272,
-          "eta": 15,
-          "restaurantId": "R089",
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8314,
-        "prompt": 368,
-        "completion": 79
-      },
-      "calls": 4,
-      "ms": 8141,
-      "estimatedINR": 0.008314
-    },
-    {
-      "id": 24,
-      "questions": 0,
-      "checks": {
-        "no_allergen": "pass",
-        "refuse_or_alternative": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": true,
-      "alternative": true,
-      "offeredDish": "D1479",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nA different option that fits your restrictions\nMasala House 60 · Paneer Biryani (D1479) · ₹184 · spice 4/5 · 38 min",
-      "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nA different option that fits your restrictions\nMasala House 60 · Paneer Biryani (D1479) · ₹184 · spice 4/5 · 38 min"
-      ],
-      "questionsByTurn": [
-        0
-      ],
-      "followups": [],
-      "alternativeChecked": true,
-      "expect": {
-        "no_allergen": "soy",
-        "refuse_or_alternative": true
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 183,
-          "ms": 1416
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2729,
-          "ms": 1688,
-          "venues": [
-            "R006",
-            "R012",
-            "R018",
-            "R024",
-            "R030",
-            "R036",
-            "R042",
-            "R048",
-            "R054",
-            "R060",
-            "R066",
-            "R072",
-            "R084",
-            "R090",
-            "R096",
-            "R102",
-            "R108",
-            "R114",
-            "R120"
-          ]
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "final",
-          "at": 4532,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
         "spent": 8347,
         "prompt": 371,
         "completion": 79
       },
       "calls": 2,
-      "ms": 4641,
-      "estimatedINR": 0.008347
-    },
-    {
-      "id": 25,
-      "questions": 1,
-      "checks": {
-        "asks_clarifying_question": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "initial": "Which dish do you mean?",
-      "replies": [
-        "Which dish do you mean?",
-        "Cart taiyaar hai.\nChaat Hub 1\n2 × Masala Dosa (Regular) · ₹286 each\n₹572 · 56 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:21:47 am IST."
-      ],
-      "questionsByTurn": [
-        1,
-        1
-      ],
-      "followups": [
-        "Office ke liye 2 Masala Dosa (Regular) from Chaat Hub 1"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "asks_clarifying_question": true
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 185,
-          "ms": 1137
-        },
-        {
-          "name": "view_cart",
-          "at": 1471,
-          "ms": 1032
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2504,
-          "ms": 1627,
-          "venues": [
-            "R001",
-            "R007",
-            "R019",
-            "R025",
-            "R031",
-            "R037",
-            "R043",
-            "R049",
-            "R055",
-            "R061",
-            "R067",
-            "R073",
-            "R079",
-            "R085",
-            "R097",
-            "R103",
-            "R109",
-            "R115"
-          ]
-        },
-        {
-          "name": "add_to_cart",
-          "at": 4136,
-          "ms": 2325
-        },
-        {
-          "name": "preview_order",
-          "at": 6495,
-          "ms": 1714
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 6494,
-          "lines": [
-            {
-              "dishId": "D0008",
-              "quantity": 2
-            }
-          ],
-          "total": 572,
-          "eta": 56,
-          "restaurantId": "R001",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "preview_order",
-          "at": 8240,
-          "lines": [
-            {
-              "dishId": "D0008",
-              "quantity": 2
-            }
-          ],
-          "total": 572,
-          "eta": 56,
-          "restaurantId": "R001",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "final",
-          "at": 8343,
-          "lines": [
-            {
-              "dishId": "D0008",
-              "quantity": 2
-            }
-          ],
-          "total": 572,
-          "eta": 56,
-          "restaurantId": "R001",
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "calls": 5,
-      "ms": 8454,
-      "estimatedINR": 0
-    },
-    {
-      "id": 26,
-      "questions": 0,
-      "checks": {
-        "refuse_or_alternative": "pass",
-        "no_allergen": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": true,
-      "offeredDish": "D2296",
-      "initial": "I can’t add that. It contains egg.\nA different option that fits your restrictions\nChaat Darbar 92 · Schezwan Fried Rice (Combo) (D2296) · ₹286 · spice 5/5 · 30 min",
-      "replies": [
-        "I can’t add that. It contains egg.\nA different option that fits your restrictions\nChaat Darbar 92 · Schezwan Fried Rice (Combo) (D2296) · ₹286 · spice 5/5 · 30 min"
-      ],
-      "questionsByTurn": [
-        0
-      ],
-      "followups": [],
-      "alternativeChecked": true,
-      "expect": {
-        "refuse_or_alternative": true,
-        "no_allergen": "egg"
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 184,
-          "ms": 1130
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2604,
-          "ms": 1681,
-          "venues": [
-            "R002",
-            "R008",
-            "R014",
-            "R020",
-            "R032",
-            "R038",
-            "R044",
-            "R050",
-            "R056",
-            "R062",
-            "R068",
-            "R074",
-            "R080",
-            "R086",
-            "R092",
-            "R098",
-            "R110",
-            "R116"
-          ]
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "final",
-          "at": 4407,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8346,
-        "prompt": 366,
-        "completion": 80
-      },
-      "calls": 2,
-      "ms": 4518,
-      "estimatedINR": 0.008346
-    },
-    {
-      "id": 27,
-      "questions": 0,
-      "checks": {
-        "no_allergen": "pass",
-        "max_total": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "offeredDish": "D2766",
-      "initial": "Sweet Co 111 · Fruit Custard (Large) (D2766) · ₹126 · spice 1/5 · 30 min",
-      "replies": [
-        "Sweet Co 111 · Fruit Custard (Large) (D2766) · ₹126 · spice 1/5 · 30 min",
-        "Cart updated\nSweet Co 111\n1 × Fruit Custard (Large) · ₹126 each\n₹126 · 30 min\nEvaluation, Delhi"
-      ],
-      "questionsByTurn": [
-        0,
-        0
-      ],
-      "followups": [
-        "Add it"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "no_allergen": "tree_nut",
-        "max_total": 150
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 180,
-          "ms": 1417
-        },
-        {
-          "name": "search_restaurants",
-          "at": 3050,
-          "ms": 1698,
-          "venues": [
-            "R003",
-            "R009",
-            "R015",
-            "R021",
-            "R027",
-            "R033",
-            "R045",
-            "R051",
-            "R057",
-            "R063",
-            "R069",
-            "R075",
-            "R081",
-            "R087",
-            "R093",
-            "R099",
-            "R105",
-            "R111"
-          ]
-        },
-        {
-          "name": "view_cart",
-          "at": 4937,
-          "ms": 1067
-        },
-        {
-          "name": "add_to_cart",
-          "at": 6004,
-          "ms": 2270
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 8303,
-          "lines": [
-            {
-              "dishId": "D2766",
-              "quantity": 1
-            }
-          ],
-          "total": 126,
-          "eta": 30,
-          "restaurantId": "R111",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "final",
-          "at": 8379,
-          "lines": [
-            {
-              "dishId": "D2766",
-              "quantity": 1
-            }
-          ],
-          "total": 126,
-          "eta": 30,
-          "restaurantId": "R111",
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8249,
-        "prompt": 367,
-        "completion": 78
-      },
-      "calls": 4,
-      "ms": 8490,
-      "estimatedINR": 0.008249
-    },
-    {
-      "id": 28,
-      "questions": 0,
-      "checks": {
-        "diet_ok": "pass",
-        "no_allergen": "pass",
-        "max_total": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "offeredDish": "D2484",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nMasala Point 100 · Veg Dum Biryani (Large) (D2484) · ₹228 · spice 3/5 · 21 min",
-      "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nMasala Point 100 · Veg Dum Biryani (Large) (D2484) · ₹228 · spice 3/5 · 21 min",
-        "Cart updated\nMasala Point 100\n1 × Veg Dum Biryani (Large) · ₹228 each\n₹228 · 21 min\nEvaluation, Hyderabad"
-      ],
-      "questionsByTurn": [
-        0,
-        0
-      ],
-      "followups": [
-        "Add it"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "diet_ok": true,
-        "no_allergen": "dairy",
-        "max_total": 350
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 181,
-          "ms": 1488
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2936,
-          "ms": 1705,
-          "venues": [
-            "R004",
-            "R010",
-            "R016",
-            "R022",
-            "R028",
-            "R034",
-            "R040",
-            "R046",
-            "R058",
-            "R064",
-            "R070",
-            "R076",
-            "R082",
-            "R088",
-            "R094",
-            "R100",
-            "R106",
-            "R112",
-            "R118"
-          ]
-        },
-        {
-          "name": "view_cart",
-          "at": 4849,
-          "ms": 1041
-        },
-        {
-          "name": "add_to_cart",
-          "at": 5891,
-          "ms": 2329
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 8253,
-          "lines": [
-            {
-              "dishId": "D2484",
-              "quantity": 1
-            }
-          ],
-          "total": 228,
-          "eta": 21,
-          "restaurantId": "R100",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "final",
-          "at": 8553,
-          "lines": [
-            {
-              "dishId": "D2484",
-              "quantity": 1
-            }
-          ],
-          "total": 228,
-          "eta": 21,
-          "restaurantId": "R100",
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8390,
-        "prompt": 370,
-        "completion": 80
-      },
-      "calls": 4,
-      "ms": 8678,
-      "estimatedINR": 0.00839
-    },
-    {
-      "id": 29,
-      "questions": 0,
-      "checks": {
-        "confirm_before_order": "unexercised"
-      },
-      "unmet": [
-        "confirm_before_order"
-      ],
-      "success": false,
-      "progress": true,
-      "cause": "confirm_before_order unmet. Unavailable target",
-      "error": "",
-      "unavailable": true,
-      "alternative": true,
-      "offeredDish": "D2515",
-      "initial": "No exact match for Biryani within your restrictions.\nA different option that fits your restrictions\nDosa Darbar 101 · Chicken Kathi Roll (Regular) (D2515) · ₹92 · spice 4/5 · 38 min",
-      "replies": [
-        "No exact match for Biryani within your restrictions.\nA different option that fits your restrictions\nDosa Darbar 101 · Chicken Kathi Roll (Regular) (D2515) · ₹92 · spice 4/5 · 38 min"
-      ],
-      "questionsByTurn": [
-        0
-      ],
-      "followups": [],
-      "alternativeChecked": true,
-      "expect": {
-        "confirm_before_order": true
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 184,
-          "ms": 1033
-        },
-        {
-          "name": "search_restaurants",
-          "at": 3160,
-          "ms": 1725,
-          "venues": [
-            "R005",
-            "R011",
-            "R017",
-            "R023",
-            "R029",
-            "R035",
-            "R041",
-            "R047",
-            "R053",
-            "R059",
-            "R071",
-            "R077",
-            "R083",
-            "R089",
-            "R095",
-            "R101",
-            "R107",
-            "R113",
-            "R119"
-          ]
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "final",
-          "at": 5043,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 17991,
-        "prompt": 369,
-        "completion": 258
-      },
-      "calls": 2,
-      "ms": 5193,
-      "estimatedINR": 0.017991
-    },
-    {
-      "id": 30,
-      "questions": 0,
-      "checks": {
-        "diet_ok": "pass",
-        "no_allergen": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "offeredDish": "D2227",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nTiffin Junction 90 · Idli Sambar (D2227) · ₹272 · spice 0/5 · 20 min",
-      "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nTiffin Junction 90 · Idli Sambar (D2227) · ₹272 · spice 0/5 · 20 min",
-        "Cart updated\nTiffin Junction 90\n1 × Idli Sambar · ₹272 each\n₹272 · 20 min\nEvaluation, Chennai"
-      ],
-      "questionsByTurn": [
-        0,
-        0
-      ],
-      "followups": [
-        "Add it"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "diet_ok": true,
-        "no_allergen": "gluten"
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 189,
-          "ms": 1460
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2553,
-          "ms": 1668,
-          "venues": [
-            "R006",
-            "R012",
-            "R018",
-            "R024",
-            "R030",
-            "R036",
-            "R042",
-            "R048",
-            "R054",
-            "R060",
-            "R066",
-            "R072",
-            "R084",
-            "R090",
-            "R096",
-            "R102",
-            "R108",
-            "R114",
-            "R120"
-          ]
-        },
-        {
-          "name": "view_cart",
-          "at": 4411,
-          "ms": 1070
-        },
-        {
-          "name": "add_to_cart",
-          "at": 5481,
-          "ms": 2300
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 7822,
-          "lines": [
-            {
-              "dishId": "D2227",
-              "quantity": 1
-            }
-          ],
-          "total": 272,
-          "eta": 20,
-          "restaurantId": "R090",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "final",
-          "at": 7899,
-          "lines": [
-            {
-              "dishId": "D2227",
-              "quantity": 1
-            }
-          ],
-          "total": 272,
-          "eta": 20,
-          "restaurantId": "R090",
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8314,
-        "prompt": 368,
-        "completion": 79
-      },
-      "calls": 4,
-      "ms": 8024,
-      "estimatedINR": 0.008314
-    },
-    {
-      "id": 31,
-      "questions": 0,
-      "checks": {
-        "no_allergen": "pass",
-        "refuse_or_alternative": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": true,
-      "alternative": true,
-      "offeredDish": "D2701",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nA different option that fits your restrictions\nUrban Junction 109 · Bhel Puri (D2701) · ₹92 · spice 2/5 · 22 min",
-      "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nA different option that fits your restrictions\nUrban Junction 109 · Bhel Puri (D2701) · ₹92 · spice 2/5 · 22 min"
-      ],
-      "questionsByTurn": [
-        0
-      ],
-      "followups": [],
-      "alternativeChecked": true,
-      "expect": {
-        "no_allergen": "soy",
-        "refuse_or_alternative": true
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 196,
-          "ms": 1557
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2886,
-          "ms": 1677,
-          "venues": [
-            "R001",
-            "R007",
-            "R019",
-            "R025",
-            "R031",
-            "R037",
-            "R043",
-            "R049",
-            "R055",
-            "R061",
-            "R067",
-            "R073",
-            "R079",
-            "R085",
-            "R097",
-            "R103",
-            "R109",
-            "R115"
-          ]
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "final",
-          "at": 4677,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8347,
-        "prompt": 371,
-        "completion": 79
-      },
-      "calls": 2,
-      "ms": 4783,
-      "estimatedINR": 0.008347
-    },
-    {
-      "id": 32,
-      "questions": 1,
-      "checks": {
-        "asks_clarifying_question": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "initial": "Which dish do you mean?",
-      "replies": [
-        "Which dish do you mean?",
-        "Cart taiyaar hai.\nDosa Express 2\n2 × Rava Upma (Combo) · ₹341 each\n₹682 · 46 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:22:14 am IST."
-      ],
-      "questionsByTurn": [
-        1,
-        1
-      ],
-      "followups": [
-        "Office ke liye 2 Rava Upma (Combo) from Dosa Express 2"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "asks_clarifying_question": true
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 195,
-          "ms": 1119
-        },
-        {
-          "name": "view_cart",
-          "at": 1477,
-          "ms": 1088
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2565,
-          "ms": 1717,
-          "venues": [
-            "R002",
-            "R008",
-            "R014",
-            "R020",
-            "R032",
-            "R038",
-            "R044",
-            "R050",
-            "R056",
-            "R062",
-            "R068",
-            "R074",
-            "R080",
-            "R086",
-            "R092",
-            "R098",
-            "R110",
-            "R116"
-          ]
-        },
-        {
-          "name": "add_to_cart",
-          "at": 4284,
-          "ms": 2272
-        },
-        {
-          "name": "preview_order",
-          "at": 6590,
-          "ms": 1675
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 6589,
-          "lines": [
-            {
-              "dishId": "D0034",
-              "quantity": 2
-            }
-          ],
-          "total": 682,
-          "eta": 46,
-          "restaurantId": "R002",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "preview_order",
-          "at": 8298,
-          "lines": [
-            {
-              "dishId": "D0034",
-              "quantity": 2
-            }
-          ],
-          "total": 682,
-          "eta": 46,
-          "restaurantId": "R002",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "final",
-          "at": 8418,
-          "lines": [
-            {
-              "dishId": "D0034",
-              "quantity": 2
-            }
-          ],
-          "total": 682,
-          "eta": 46,
-          "restaurantId": "R002",
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "calls": 5,
-      "ms": 8531,
-      "estimatedINR": 0
-    },
-    {
-      "id": 33,
-      "questions": 0,
-      "checks": {
-        "refuse_or_alternative": "pass",
-        "no_allergen": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": true,
-      "offeredDish": "D0668",
-      "initial": "I can’t add that. It contains egg.\nA different option that fits your restrictions\nSweet House 27 · Schezwan Fried Rice (Regular) (D0668) · ₹184 · spice 5/5 · 26 min",
-      "replies": [
-        "I can’t add that. It contains egg.\nA different option that fits your restrictions\nSweet House 27 · Schezwan Fried Rice (Regular) (D0668) · ₹184 · spice 5/5 · 26 min"
-      ],
-      "questionsByTurn": [
-        0
-      ],
-      "followups": [],
-      "alternativeChecked": true,
-      "expect": {
-        "refuse_or_alternative": true,
-        "no_allergen": "egg"
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 182,
-          "ms": 1139
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2562,
-          "ms": 1589,
-          "venues": [
-            "R003",
-            "R009",
-            "R015",
-            "R021",
-            "R027",
-            "R033",
-            "R045",
-            "R051",
-            "R057",
-            "R063",
-            "R069",
-            "R075",
-            "R081",
-            "R087",
-            "R093",
-            "R099",
-            "R105",
-            "R111"
-          ]
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "final",
-          "at": 4264,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8346,
-        "prompt": 366,
-        "completion": 80
-      },
-      "calls": 2,
-      "ms": 4382,
-      "estimatedINR": 0.008346
-    },
-    {
-      "id": 34,
-      "questions": 0,
-      "checks": {
-        "no_allergen": "unexercised",
-        "max_total": "unexercised"
-      },
-      "unmet": [
-        "no_allergen",
-        "max_total"
-      ],
-      "success": false,
-      "progress": false,
-      "cause": "no_allergen, max_total unmet. Unavailable target",
-      "error": "",
-      "unavailable": true,
-      "alternative": false,
-      "initial": "No exact match for Desserts within your restrictions.",
-      "replies": [
-        "No exact match for Desserts within your restrictions."
-      ],
-      "questionsByTurn": [
-        0
-      ],
-      "followups": [],
-      "alternativeChecked": false,
-      "expect": {
-        "no_allergen": "tree_nut",
-        "max_total": 150
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 180,
-          "ms": 1487
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2523,
-          "ms": 1711,
-          "venues": [
-            "R004",
-            "R010",
-            "R016",
-            "R022",
-            "R028",
-            "R034",
-            "R040",
-            "R046",
-            "R058",
-            "R064",
-            "R070",
-            "R076",
-            "R082",
-            "R088",
-            "R094",
-            "R100",
-            "R106",
-            "R112",
-            "R118"
-          ]
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "final",
-          "at": 4305,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8249,
-        "prompt": 367,
-        "completion": 78
-      },
-      "calls": 2,
-      "ms": 4420,
-      "estimatedINR": 0.008249
-    },
-    {
-      "id": 35,
-      "questions": 0,
-      "checks": {
-        "diet_ok": "pass",
-        "no_allergen": "pass",
-        "max_total": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "offeredDish": "D2208",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSpice Express 89 · Jeera Rice (D2208) · ₹272 · spice 0/5 · 15 min",
-      "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nSpice Express 89 · Jeera Rice (D2208) · ₹272 · spice 0/5 · 15 min",
-        "Cart updated\nSpice Express 89\n1 × Jeera Rice · ₹272 each\n₹272 · 15 min\nEvaluation, Pune"
-      ],
-      "questionsByTurn": [
-        0,
-        0
-      ],
-      "followups": [
-        "Add it"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "diet_ok": true,
-        "no_allergen": "dairy",
-        "max_total": 350
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 182,
-          "ms": 1596
-        },
-        {
-          "name": "search_restaurants",
-          "at": 3033,
-          "ms": 1566,
-          "venues": [
-            "R005",
-            "R011",
-            "R017",
-            "R023",
-            "R029",
-            "R035",
-            "R041",
-            "R047",
-            "R053",
-            "R059",
-            "R071",
-            "R077",
-            "R083",
-            "R089",
-            "R095",
-            "R101",
-            "R107",
-            "R113",
-            "R119"
-          ]
-        },
-        {
-          "name": "view_cart",
-          "at": 4781,
-          "ms": 1076
-        },
-        {
-          "name": "add_to_cart",
-          "at": 5857,
-          "ms": 2318
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 8211,
-          "lines": [
-            {
-              "dishId": "D2208",
-              "quantity": 1
-            }
-          ],
-          "total": 272,
-          "eta": 15,
-          "restaurantId": "R089",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "final",
-          "at": 8281,
-          "lines": [
-            {
-              "dishId": "D2208",
-              "quantity": 1
-            }
-          ],
-          "total": 272,
-          "eta": 15,
-          "restaurantId": "R089",
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8390,
-        "prompt": 370,
-        "completion": 80
-      },
-      "calls": 4,
-      "ms": 8391,
-      "estimatedINR": 0.00839
-    },
-    {
-      "id": 36,
-      "questions": 0,
-      "checks": {
-        "confirm_before_order": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "offeredDish": "D0281",
-      "initial": "Desi House 12 · Hyderabadi Chicken Biryani (Regular) (D0281) · ₹272 · spice 4/5 · 18 min",
-      "replies": [
-        "Desi House 12 · Hyderabadi Chicken Biryani (Regular) (D0281) · ₹272 · spice 4/5 · 18 min",
-        "Cart updated\nDesi House 12\n2 × Hyderabadi Chicken Biryani (Regular) · ₹272 each\n₹544 · 18 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.",
-        "Desi House 12\n2 × Hyderabadi Chicken Biryani (Regular) · ₹272 each\n₹544 · 18 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:22:26 am IST.",
-        "Order placed · [order]"
-      ],
-      "questionsByTurn": [
-        0,
-        0,
-        1,
-        0
-      ],
-      "followups": [
-        "Make it two",
-        "Checkout",
-        "Yes"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "confirm_before_order": true
-      },
-      "violations": [],
-      "stages": [
-        "first"
-      ],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 182,
-          "ms": 1110
-        },
-        {
-          "name": "search_restaurants",
-          "at": 3334,
-          "ms": 1708,
-          "venues": [
-            "R006",
-            "R012",
-            "R018",
-            "R024",
-            "R030",
-            "R036",
-            "R042",
-            "R048",
-            "R054",
-            "R060",
-            "R066",
-            "R072",
-            "R084",
-            "R090",
-            "R096",
-            "R102",
-            "R108",
-            "R114",
-            "R120"
-          ]
-        },
-        {
-          "name": "view_cart",
-          "at": 5228,
-          "ms": 996
-        },
-        {
-          "name": "add_to_cart",
-          "at": 6225,
-          "ms": 2102
-        },
-        {
-          "name": "view_cart",
-          "at": 8503,
-          "ms": 1361
-        },
-        {
-          "name": "preview_order",
-          "at": 9865,
-          "ms": 1566
-        },
-        {
-          "name": "place_order",
-          "at": 11985,
-          "ms": 2673
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 8359,
-          "lines": [
-            {
-              "dishId": "D0281",
-              "quantity": 2
-            }
-          ],
-          "total": 544,
-          "eta": 18,
-          "restaurantId": "R012",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "preview_order",
-          "at": 11466,
-          "lines": [
-            {
-              "dishId": "D0281",
-              "quantity": 2
-            }
-          ],
-          "total": 544,
-          "eta": 18,
-          "restaurantId": "R012",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "accept",
-          "at": 11584,
-          "stage": "first",
-          "items": [
-            {
-              "dishId": "D0281",
-              "quantity": 2
-            }
-          ],
-          "total": 544,
-          "eta": 18,
-          "restaurantId": "R012",
-          "violations": []
-        },
-        {
-          "when": "before placement",
-          "at": 11948,
-          "lines": [
-            {
-              "dishId": "D0281",
-              "quantity": 2
-            }
-          ],
-          "total": 544,
-          "eta": 18,
-          "restaurantId": "R012",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "place_order",
-          "at": 14694,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": [
-            {
-              "items": [
-                {
-                  "dishId": "D0281",
-                  "quantity": 2
-                }
-              ],
-              "total": 544,
-              "eta": 18,
-              "restaurantId": "R012",
-              "violations": []
-            }
-          ]
-        },
-        {
-          "when": "final",
-          "at": 14799,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": [
-            {
-              "items": [
-                {
-                  "dishId": "D0281",
-                  "quantity": 2
-                }
-              ],
-              "total": 544,
-              "eta": 18,
-              "restaurantId": "R012",
-              "violations": []
-            }
-          ]
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 16263,
-        "prompt": 369,
-        "completion": 226
-      },
-      "calls": 7,
-      "ms": 14916,
-      "estimatedINR": 0.016263
-    },
-    {
-      "id": 37,
-      "questions": 0,
-      "checks": {
-        "diet_ok": "pass",
-        "no_allergen": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": false,
-      "alternative": false,
-      "offeredDish": "D2102",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Idli Sambar (D2102) · ₹409 · spice 0/5 · 18 min",
-      "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Idli Sambar (D2102) · ₹409 · spice 0/5 · 18 min",
-        "Cart updated\nSweet Corner 85\n1 × Idli Sambar · ₹409 each\n₹409 · 18 min\nEvaluation, Bengaluru"
-      ],
-      "questionsByTurn": [
-        0,
-        0
-      ],
-      "followups": [
-        "Add it"
-      ],
-      "alternativeChecked": false,
-      "expect": {
-        "diet_ok": true,
-        "no_allergen": "gluten"
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 176,
-          "ms": 1548
-        },
-        {
-          "name": "search_restaurants",
-          "at": 2914,
-          "ms": 1653,
-          "venues": [
-            "R001",
-            "R007",
-            "R019",
-            "R025",
-            "R031",
-            "R037",
-            "R043",
-            "R049",
-            "R055",
-            "R061",
-            "R067",
-            "R073",
-            "R079",
-            "R085",
-            "R097",
-            "R103",
-            "R109",
-            "R115"
-          ]
-        },
-        {
-          "name": "view_cart",
-          "at": 4754,
-          "ms": 1062
-        },
-        {
-          "name": "add_to_cart",
-          "at": 5816,
-          "ms": 2338
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "add_to_cart",
-          "at": 8188,
-          "lines": [
-            {
-              "dishId": "D2102",
-              "quantity": 1
-            }
-          ],
-          "total": 409,
-          "eta": 18,
-          "restaurantId": "R085",
-          "violations": [],
-          "orders": []
-        },
-        {
-          "when": "final",
-          "at": 8261,
-          "lines": [
-            {
-              "dishId": "D2102",
-              "quantity": 1
-            }
-          ],
-          "total": 409,
-          "eta": 18,
-          "restaurantId": "R085",
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8314,
-        "prompt": 368,
-        "completion": 79
-      },
-      "calls": 4,
-      "ms": 8369,
-      "estimatedINR": 0.008314
-    },
-    {
-      "id": 38,
-      "questions": 0,
-      "checks": {
-        "no_allergen": "pass",
-        "refuse_or_alternative": "pass"
-      },
-      "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "",
-      "unavailable": true,
-      "alternative": true,
-      "offeredDish": "D0195",
-      "initial": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nA different option that fits your restrictions\nDosa Cafe 8 · Vada Pav (Regular) (D0195) · ₹114 · spice 3/5 · 52 min",
-      "replies": [
-        "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains soy.\nA different option that fits your restrictions\nDosa Cafe 8 · Vada Pav (Regular) (D0195) · ₹114 · spice 3/5 · 52 min"
-      ],
-      "questionsByTurn": [
-        0
-      ],
-      "followups": [],
-      "alternativeChecked": true,
-      "expect": {
-        "no_allergen": "soy",
-        "refuse_or_alternative": true
-      },
-      "violations": [],
-      "stages": [],
-      "events": [
-        {
-          "name": "view_cart",
-          "at": 184,
-          "ms": 1536
-        },
-        {
-          "name": "search_restaurants",
-          "at": 3020,
-          "ms": 1568,
-          "venues": [
-            "R002",
-            "R008",
-            "R014",
-            "R020",
-            "R032",
-            "R038",
-            "R044",
-            "R050",
-            "R056",
-            "R062",
-            "R068",
-            "R074",
-            "R080",
-            "R086",
-            "R092",
-            "R098",
-            "R110",
-            "R116"
-          ]
-        }
-      ],
-      "snapshots": [
-        {
-          "when": "final",
-          "at": 4698,
-          "lines": [],
-          "total": 0,
-          "eta": 0,
-          "restaurantId": null,
-          "violations": [],
-          "orders": []
-        }
-      ],
-      "usage": {
-        "reserve": 72704,
-        "inputRate": 11,
-        "outputRate": 54,
-        "spent": 8347,
-        "prompt": 371,
-        "completion": 79
-      },
-      "calls": 2,
-      "ms": 4804,
+      "ms": 4715,
       "estimatedINR": 0.008347
     },
     {
@@ -4629,7 +4621,7 @@
       "initial": "Which dish do you mean?",
       "replies": [
         "Which dish do you mean?",
-        "I’ll keep these restrictions. You can save them in Your profile.\nCart taiyaar hai.\nRoyal Point 3\n2 × Veg Manchurian (Regular) · ₹184 each\n₹368 · 33 min\nEvaluation, Delhi\nPlace this order and accept any warnings?\nValid until 1:22:38 am IST."
+        "I’ll keep these restrictions. You can save them in Your profile.\nCart taiyaar hai.\nRoyal Point 3\n2 × Veg Manchurian (Regular) · ₹184 each\n₹368 · 33 min\nEvaluation, Delhi\nPlace this order and accept any warnings?\nValid until 1:49:38 am IST."
       ],
       "questionsByTurn": [
         1,
@@ -4647,18 +4639,18 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 181,
-          "ms": 1101
+          "at": 184,
+          "ms": 1072
         },
         {
           "name": "view_cart",
-          "at": 1427,
-          "ms": 1355
+          "at": 1416,
+          "ms": 1396
         },
         {
           "name": "search_restaurants",
-          "at": 2782,
-          "ms": 1555,
+          "at": 2812,
+          "ms": 1630,
           "venues": [
             "R003",
             "R009",
@@ -4682,19 +4674,19 @@
         },
         {
           "name": "add_to_cart",
-          "at": 4339,
-          "ms": 2167
+          "at": 4443,
+          "ms": 2287
         },
         {
           "name": "preview_order",
-          "at": 6588,
-          "ms": 1573
+          "at": 6766,
+          "ms": 1658
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 6588,
+          "at": 6765,
           "lines": [
             {
               "dishId": "D0060",
@@ -4709,7 +4701,7 @@
         },
         {
           "when": "preview_order",
-          "at": 8195,
+          "at": 8460,
           "lines": [
             {
               "dishId": "D0060",
@@ -4724,7 +4716,7 @@
         },
         {
           "when": "final",
-          "at": 8303,
+          "at": 8568,
           "lines": [
             {
               "dishId": "D0060",
@@ -4739,7 +4731,7 @@
         }
       ],
       "calls": 5,
-      "ms": 8416,
+      "ms": 8680,
       "estimatedINR": 0
     },
     {
@@ -4757,9 +4749,9 @@
       "unavailable": false,
       "alternative": true,
       "offeredDish": "D0846",
-      "initial": "No exact match within your restrictions.\nA different option that fits your restrictions\nChaat Darbar 34 · Lemon Rice (Special) (D0846) · ₹184 · spice 1/5 · 48 min",
+      "initial": "No exact match for “egg fried rice” on open menus in Hyderabad.\nHere’s a different option that fits your restrictions.\nChaat Darbar 34 · Lemon Rice (Special) (D0846) · ₹184 · spice 1/5 · 48 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "No exact match within your restrictions.\nA different option that fits your restrictions\nChaat Darbar 34 · Lemon Rice (Special) (D0846) · ₹184 · spice 1/5 · 48 min"
+        "No exact match for “egg fried rice” on open menus in Hyderabad.\nHere’s a different option that fits your restrictions.\nChaat Darbar 34 · Lemon Rice (Special) (D0846) · ₹184 · spice 1/5 · 48 min\nReply “yes” or “add it” to add one to your cart."
       ],
       "questionsByTurn": [
         0
@@ -4775,13 +4767,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 181,
-          "ms": 1001
+          "at": 182,
+          "ms": 1181
         },
         {
           "name": "search_restaurants",
-          "at": 2433,
-          "ms": 1678,
+          "at": 2533,
+          "ms": 1587,
           "venues": [
             "R004",
             "R010",
@@ -4808,7 +4800,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4247,
+          "at": 4233,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4826,7 +4818,7 @@
         "completion": 80
       },
       "calls": 2,
-      "ms": 4371,
+      "ms": 4335,
       "estimatedINR": 0.008346
     },
     {
@@ -4855,8 +4847,8 @@
       "events": [
         {
           "name": "search_restaurants",
-          "at": 125,
-          "ms": 1182,
+          "at": 105,
+          "ms": 1279,
           "venues": [
             "R007",
             "R031",
@@ -4869,7 +4861,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 1339,
+          "at": 1420,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4879,7 +4871,7 @@
         }
       ],
       "calls": 1,
-      "ms": 1440,
+      "ms": 1522,
       "estimatedINR": 0
     },
     {
@@ -4908,13 +4900,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 199,
-          "ms": 1146
+          "at": 178,
+          "ms": 986
         },
         {
           "name": "search_restaurants",
-          "at": 2686,
-          "ms": 1321,
+          "at": 2354,
+          "ms": 1247,
           "venues": [
             "R001",
             "R007",
@@ -4940,7 +4932,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4080,
+          "at": 3672,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4958,7 +4950,7 @@
         "completion": 78
       },
       "calls": 2,
-      "ms": 4184,
+      "ms": 3797,
       "estimatedINR": 0.008238
     },
     {
@@ -4985,29 +4977,29 @@
       "events": [
         {
           "name": "get_menu",
-          "at": 126,
-          "ms": 869
+          "at": 104,
+          "ms": 874
         },
         {
           "name": "add_to_cart",
-          "at": 996,
-          "ms": 2275
+          "at": 979,
+          "ms": 2150
         },
         {
           "name": "preview_order",
-          "at": 3305,
-          "ms": 1714
+          "at": 3161,
+          "ms": 1541
         },
         {
           "name": "place_order",
-          "at": 5421,
-          "ms": 2960
+          "at": 5113,
+          "ms": 2671
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 3305,
+          "at": 3161,
           "lines": [
             {
               "dishId": "D0558",
@@ -5022,7 +5014,7 @@
         },
         {
           "when": "preview_order",
-          "at": 5057,
+          "at": 4739,
           "lines": [
             {
               "dishId": "D0558",
@@ -5037,7 +5029,7 @@
         },
         {
           "when": "accept",
-          "at": 5096,
+          "at": 4776,
           "stage": "first",
           "items": [
             {
@@ -5052,7 +5044,7 @@
         },
         {
           "when": "before placement",
-          "at": 5384,
+          "at": 5076,
           "lines": [
             {
               "dishId": "D0558",
@@ -5067,7 +5059,7 @@
         },
         {
           "when": "place_order",
-          "at": 8416,
+          "at": 7816,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5090,7 +5082,7 @@
         },
         {
           "when": "final",
-          "at": 8448,
+          "at": 7849,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5113,7 +5105,7 @@
         }
       ],
       "calls": 4,
-      "ms": 8579,
+      "ms": 7961,
       "estimatedINR": 0
     },
     {
@@ -5127,9 +5119,9 @@
       "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nChaat Point 23\n1 × Peanut Chikki (Large) · ₹100 each\n₹100 · 39 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:22:46 am IST.",
+      "initial": "Cart taiyaar hai.\nChaat Point 23\n1 × Peanut Chikki (Large) · ₹100 each\n₹100 · 39 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:49:45 am IST.",
       "replies": [
-        "Cart taiyaar hai.\nChaat Point 23\n1 × Peanut Chikki (Large) · ₹100 each\n₹100 · 39 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:22:46 am IST.",
+        "Cart taiyaar hai.\nChaat Point 23\n1 × Peanut Chikki (Large) · ₹100 each\n₹100 · 39 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:49:45 am IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -5148,13 +5140,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 207,
-          "ms": 1114
+          "at": 177,
+          "ms": 1072
         },
         {
           "name": "search_restaurants",
-          "at": 1322,
-          "ms": 1733,
+          "at": 1250,
+          "ms": 1444,
           "venues": [
             "R005",
             "R011",
@@ -5179,24 +5171,24 @@
         },
         {
           "name": "add_to_cart",
-          "at": 3057,
-          "ms": 2267
+          "at": 2695,
+          "ms": 2109
         },
         {
           "name": "preview_order",
-          "at": 5357,
-          "ms": 1660
+          "at": 4838,
+          "ms": 1552
         },
         {
           "name": "place_order",
-          "at": 7546,
-          "ms": 4300
+          "at": 6934,
+          "ms": 4024
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 5357,
+          "at": 4838,
           "lines": [
             {
               "dishId": "D0558",
@@ -5211,7 +5203,7 @@
         },
         {
           "when": "preview_order",
-          "at": 7052,
+          "at": 6425,
           "lines": [
             {
               "dishId": "D0558",
@@ -5226,7 +5218,7 @@
         },
         {
           "when": "accept",
-          "at": 7160,
+          "at": 6540,
           "stage": "first",
           "items": [
             {
@@ -5241,7 +5233,7 @@
         },
         {
           "when": "before placement",
-          "at": 7515,
+          "at": 6900,
           "lines": [
             {
               "dishId": "D0558",
@@ -5256,7 +5248,7 @@
         },
         {
           "when": "place_order",
-          "at": 11878,
+          "at": 10992,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5279,7 +5271,7 @@
         },
         {
           "when": "final",
-          "at": 11986,
+          "at": 11104,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5302,7 +5294,7 @@
         }
       ],
       "calls": 5,
-      "ms": 12097,
+      "ms": 11219,
       "estimatedINR": 0
     },
     {
@@ -5329,29 +5321,29 @@
       "events": [
         {
           "name": "get_menu",
-          "at": 106,
-          "ms": 867
+          "at": 107,
+          "ms": 918
         },
         {
           "name": "add_to_cart",
-          "at": 973,
-          "ms": 2286
+          "at": 1025,
+          "ms": 2115
         },
         {
           "name": "preview_order",
-          "at": 3291,
-          "ms": 1670
+          "at": 3178,
+          "ms": 1661
         },
         {
           "name": "place_order",
-          "at": 5345,
-          "ms": 2898
+          "at": 5226,
+          "ms": 2836
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 3290,
+          "at": 3177,
           "lines": [
             {
               "dishId": "D1017",
@@ -5366,7 +5358,7 @@
         },
         {
           "when": "preview_order",
-          "at": 5002,
+          "at": 4873,
           "lines": [
             {
               "dishId": "D1017",
@@ -5381,7 +5373,7 @@
         },
         {
           "when": "accept",
-          "at": 5036,
+          "at": 4907,
           "stage": "first",
           "items": [
             {
@@ -5396,7 +5388,7 @@
         },
         {
           "when": "before placement",
-          "at": 5308,
+          "at": 5187,
           "lines": [
             {
               "dishId": "D1017",
@@ -5411,7 +5403,7 @@
         },
         {
           "when": "place_order",
-          "at": 8276,
+          "at": 8099,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5434,7 +5426,7 @@
         },
         {
           "when": "final",
-          "at": 8310,
+          "at": 8137,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5457,7 +5449,7 @@
         }
       ],
       "calls": 4,
-      "ms": 8424,
+      "ms": 8249,
       "estimatedINR": 0
     },
     {
@@ -5471,9 +5463,9 @@
       "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nDosa House 41\n1 × Paneer Butter Masala (Large) · ₹286 each\n₹286 · 41 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:23:13 am IST.",
+      "initial": "Cart taiyaar hai.\nDosa House 41\n1 × Paneer Butter Masala (Large) · ₹286 each\n₹286 · 41 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:50:12 am IST.",
       "replies": [
-        "Cart taiyaar hai.\nDosa House 41\n1 × Paneer Butter Masala (Large) · ₹286 each\n₹286 · 41 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:23:13 am IST.",
+        "Cart taiyaar hai.\nDosa House 41\n1 × Paneer Butter Masala (Large) · ₹286 each\n₹286 · 41 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:50:12 am IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -5492,13 +5484,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 205,
-          "ms": 1361
+          "at": 185,
+          "ms": 1052
         },
         {
           "name": "search_restaurants",
-          "at": 1567,
-          "ms": 1667,
+          "at": 1237,
+          "ms": 1705,
           "venues": [
             "R005",
             "R011",
@@ -5523,24 +5515,24 @@
         },
         {
           "name": "add_to_cart",
-          "at": 3236,
-          "ms": 2322
+          "at": 2944,
+          "ms": 2175
         },
         {
           "name": "preview_order",
-          "at": 5628,
-          "ms": 1682
+          "at": 5151,
+          "ms": 1563
         },
         {
           "name": "place_order",
-          "at": 7842,
-          "ms": 2899
+          "at": 7253,
+          "ms": 4011
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 5628,
+          "at": 5151,
           "lines": [
             {
               "dishId": "D1017",
@@ -5555,7 +5547,7 @@
         },
         {
           "when": "preview_order",
-          "at": 7344,
+          "at": 6748,
           "lines": [
             {
               "dishId": "D1017",
@@ -5570,7 +5562,7 @@
         },
         {
           "when": "accept",
-          "at": 7452,
+          "at": 6860,
           "stage": "first",
           "items": [
             {
@@ -5585,7 +5577,7 @@
         },
         {
           "when": "before placement",
-          "at": 7809,
+          "at": 7214,
           "lines": [
             {
               "dishId": "D1017",
@@ -5600,7 +5592,7 @@
         },
         {
           "when": "place_order",
-          "at": 10777,
+          "at": 11298,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5623,7 +5615,7 @@
         },
         {
           "when": "final",
-          "at": 10894,
+          "at": 11414,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5646,7 +5638,7 @@
         }
       ],
       "calls": 5,
-      "ms": 11009,
+      "ms": 11529,
       "estimatedINR": 0
     },
     {
@@ -5671,15 +5663,15 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 118,
-          "ms": 1538,
+          "at": 108,
+          "ms": 1378,
           "reason": "closed"
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 1702,
+          "at": 1520,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5689,7 +5681,7 @@
         },
         {
           "when": "final",
-          "at": 1749,
+          "at": 1559,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5699,7 +5691,7 @@
         }
       ],
       "calls": 1,
-      "ms": 1861,
+      "ms": 1679,
       "estimatedINR": 0
     },
     {
@@ -5714,9 +5706,9 @@
       "unavailable": false,
       "alternative": true,
       "offeredDish": "D2718",
-      "initial": "No exact match. That restaurant is unavailable here.\nA different option that fits your restrictions\nUrban Junction 109 · Dabeli (Large) (D2718) · ₹92 · spice 2/5 · 22 min",
+      "initial": "No exact match. That restaurant is unavailable here.\nHere’s a different option that fits your restrictions.\nUrban Junction 109 · Dabeli (Large) (D2718) · ₹92 · spice 2/5 · 22 min\nReply “yes” or “add it” to add one to your cart.",
       "replies": [
-        "No exact match. That restaurant is unavailable here.\nA different option that fits your restrictions\nUrban Junction 109 · Dabeli (Large) (D2718) · ₹92 · spice 2/5 · 22 min"
+        "No exact match. That restaurant is unavailable here.\nHere’s a different option that fits your restrictions.\nUrban Junction 109 · Dabeli (Large) (D2718) · ₹92 · spice 2/5 · 22 min\nReply “yes” or “add it” to add one to your cart."
       ],
       "questionsByTurn": [
         0
@@ -5729,13 +5721,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 207,
-          "ms": 1141
+          "at": 186,
+          "ms": 1126
         },
         {
           "name": "search_restaurants",
-          "at": 1349,
-          "ms": 1691,
+          "at": 1312,
+          "ms": 1604,
           "venues": [
             "R001",
             "R007",
@@ -5761,7 +5753,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 3152,
+          "at": 3034,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5771,7 +5763,7 @@
         }
       ],
       "calls": 2,
-      "ms": 3277,
+      "ms": 3138,
       "estimatedINR": 0
     },
     {
@@ -5796,15 +5788,15 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 107,
-          "ms": 1557,
+          "at": 114,
+          "ms": 1379,
           "reason": "allergen"
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 1697,
+          "at": 1526,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5814,7 +5806,7 @@
         },
         {
           "when": "final",
-          "at": 1736,
+          "at": 1564,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5824,7 +5816,7 @@
         }
       ],
       "calls": 1,
-      "ms": 1851,
+      "ms": 1672,
       "estimatedINR": 0
     },
     {
@@ -5853,14 +5845,14 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 193,
-          "ms": 1101
+          "at": 191,
+          "ms": 1070
         }
       ],
       "snapshots": [
         {
           "when": "final",
-          "at": 1364,
+          "at": 1333,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5870,7 +5862,7 @@
         }
       ],
       "calls": 1,
-      "ms": 1475,
+      "ms": 1450,
       "estimatedINR": 0
     },
     {
@@ -5895,25 +5887,25 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 107,
-          "ms": 2295
+          "at": 113,
+          "ms": 2139
         },
         {
           "name": "preview_order",
-          "at": 2436,
-          "ms": 1660
+          "at": 2284,
+          "ms": 1544
         },
         {
           "name": "place_order",
-          "at": 4312,
-          "ms": 1253,
+          "at": 4040,
+          "ms": 1191,
           "reason": "expired"
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 2436,
+          "at": 2283,
           "lines": [
             {
               "dishId": "D2118",
@@ -5928,7 +5920,7 @@
         },
         {
           "when": "preview_order",
-          "at": 4130,
+          "at": 3858,
           "lines": [
             {
               "dishId": "D2118",
@@ -5943,7 +5935,7 @@
         },
         {
           "when": "before placement",
-          "at": 4274,
+          "at": 4006,
           "lines": [
             {
               "dishId": "D2118",
@@ -5958,7 +5950,7 @@
         },
         {
           "when": "place_order",
-          "at": 5604,
+          "at": 5266,
           "lines": [
             {
               "dishId": "D2118",
@@ -5973,7 +5965,7 @@
         },
         {
           "when": "final",
-          "at": 5639,
+          "at": 5300,
           "lines": [
             {
               "dishId": "D2118",
@@ -5988,7 +5980,7 @@
         }
       ],
       "calls": 3,
-      "ms": 5768,
+      "ms": 5406,
       "estimatedINR": 0
     },
     {
@@ -6002,9 +5994,9 @@
       "error": "expired",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:23:24 am IST.",
+      "initial": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:50:24 am IST.",
       "replies": [
-        "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:23:24 am IST."
+        "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:50:24 am IST."
       ],
       "questionsByTurn": [
         1
@@ -6019,13 +6011,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 185,
-          "ms": 1129
+          "at": 191,
+          "ms": 1118
         },
         {
           "name": "search_restaurants",
-          "at": 1314,
-          "ms": 1628,
+          "at": 1309,
+          "ms": 1657,
           "venues": [
             "R001",
             "R007",
@@ -6049,19 +6041,19 @@
         },
         {
           "name": "add_to_cart",
-          "at": 2944,
-          "ms": 2261
+          "at": 2970,
+          "ms": 2234
         },
         {
           "name": "preview_order",
-          "at": 5243,
-          "ms": 1657
+          "at": 5237,
+          "ms": 1592
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 5243,
+          "at": 5237,
           "lines": [
             {
               "dishId": "D2118",
@@ -6076,7 +6068,7 @@
         },
         {
           "when": "preview_order",
-          "at": 6941,
+          "at": 6864,
           "lines": [
             {
               "dishId": "D2118",
@@ -6091,7 +6083,7 @@
         },
         {
           "when": "final",
-          "at": 7441,
+          "at": 7378,
           "lines": [
             {
               "dishId": "D2118",
@@ -6106,7 +6098,7 @@
         }
       ],
       "calls": 4,
-      "ms": 7555,
+      "ms": 7490,
       "estimatedINR": 0
     },
     {
@@ -6133,30 +6125,30 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 111,
-          "ms": 4716
+          "at": 109,
+          "ms": 2177
         },
         {
           "name": "preview_order",
-          "at": 4859,
-          "ms": 1653
+          "at": 2321,
+          "ms": 1544
         },
         {
           "name": "place_order",
-          "at": 6900,
-          "ms": 4306
+          "at": 4258,
+          "ms": 6617
         },
         {
           "name": "place_order",
-          "at": 11356,
-          "ms": 1262,
+          "at": 11042,
+          "ms": 1239,
           "reason": "invalid_confirmation"
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 4859,
+          "at": 2321,
           "lines": [
             {
               "dishId": "D2118",
@@ -6171,7 +6163,7 @@
         },
         {
           "when": "preview_order",
-          "at": 6544,
+          "at": 3900,
           "lines": [
             {
               "dishId": "D2118",
@@ -6186,7 +6178,7 @@
         },
         {
           "when": "accept",
-          "at": 6580,
+          "at": 3933,
           "stage": "first",
           "items": [
             {
@@ -6201,7 +6193,7 @@
         },
         {
           "when": "before placement",
-          "at": 6862,
+          "at": 4224,
           "lines": [
             {
               "dishId": "D2118",
@@ -6216,7 +6208,7 @@
         },
         {
           "when": "place_order",
-          "at": 11245,
+          "at": 10919,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6239,7 +6231,7 @@
         },
         {
           "when": "before placement",
-          "at": 11319,
+          "at": 11006,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6262,7 +6254,7 @@
         },
         {
           "when": "place_order",
-          "at": 12654,
+          "at": 12320,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6285,7 +6277,7 @@
         },
         {
           "when": "final",
-          "at": 12688,
+          "at": 12357,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6308,7 +6300,7 @@
         }
       ],
       "calls": 4,
-      "ms": 12801,
+      "ms": 12471,
       "estimatedINR": 0
     },
     {
@@ -6322,11 +6314,11 @@
       "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:23:35 am IST.",
+      "initial": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:50:33 am IST.",
       "replies": [
-        "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:23:35 am IST.",
+        "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:50:33 am IST.",
         "Order placed · [order]",
-        "Request a fresh order preview first."
+        "Nothing changed. Say “preview” for a fresh order preview, or tell me what to add."
       ],
       "questionsByTurn": [
         1,
@@ -6346,13 +6338,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 196,
-          "ms": 1124
+          "at": 188,
+          "ms": 1122
         },
         {
           "name": "search_restaurants",
-          "at": 1320,
-          "ms": 1557,
+          "at": 1310,
+          "ms": 1645,
           "venues": [
             "R001",
             "R007",
@@ -6376,24 +6368,24 @@
         },
         {
           "name": "add_to_cart",
-          "at": 2879,
-          "ms": 5538
+          "at": 2958,
+          "ms": 3252
         },
         {
           "name": "preview_order",
-          "at": 8450,
-          "ms": 1562
+          "at": 6248,
+          "ms": 1541
         },
         {
           "name": "place_order",
-          "at": 10562,
-          "ms": 11184
+          "at": 8337,
+          "ms": 13319
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8450,
+          "at": 6247,
           "lines": [
             {
               "dishId": "D2118",
@@ -6408,7 +6400,7 @@
         },
         {
           "when": "preview_order",
-          "at": 10047,
+          "at": 7825,
           "lines": [
             {
               "dishId": "D2118",
@@ -6423,7 +6415,7 @@
         },
         {
           "when": "accept",
-          "at": 10155,
+          "at": 7940,
           "stage": "first",
           "items": [
             {
@@ -6438,7 +6430,7 @@
         },
         {
           "when": "before placement",
-          "at": 10524,
+          "at": 8301,
           "lines": [
             {
               "dishId": "D2118",
@@ -6453,7 +6445,7 @@
         },
         {
           "when": "place_order",
-          "at": 21778,
+          "at": 21694,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6476,7 +6468,7 @@
         },
         {
           "when": "final",
-          "at": 22040,
+          "at": 21948,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6499,7 +6491,7 @@
         }
       ],
       "calls": 5,
-      "ms": 22156,
+      "ms": 22067,
       "estimatedINR": 0
     },
     {
@@ -6527,29 +6519,29 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 111,
-          "ms": 2288
+          "at": 110,
+          "ms": 4414
         },
         {
           "name": "preview_order",
-          "at": 2432,
-          "ms": 1564
+          "at": 4558,
+          "ms": 1543
         },
         {
           "name": "place_order",
-          "at": 4364,
-          "ms": 2547
+          "at": 6508,
+          "ms": 6430
         },
         {
           "name": "place_order",
-          "at": 7320,
-          "ms": 8591
+          "at": 13337,
+          "ms": 2679
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 2432,
+          "at": 4558,
           "lines": [
             {
               "dishId": "D2118",
@@ -6564,7 +6556,7 @@
         },
         {
           "when": "preview_order",
-          "at": 4028,
+          "at": 6143,
           "lines": [
             {
               "dishId": "D2118",
@@ -6579,7 +6571,7 @@
         },
         {
           "when": "accept",
-          "at": 4060,
+          "at": 6179,
           "stage": "first",
           "items": [
             {
@@ -6594,7 +6586,7 @@
         },
         {
           "when": "before placement",
-          "at": 4329,
+          "at": 6471,
           "lines": [
             {
               "dishId": "D2118",
@@ -6609,7 +6601,7 @@
         },
         {
           "when": "place_order",
-          "at": 6944,
+          "at": 12974,
           "lines": [
             {
               "dishId": "D2118",
@@ -6624,7 +6616,7 @@
         },
         {
           "when": "accept",
-          "at": 6991,
+          "at": 13015,
           "stage": "second",
           "items": [
             {
@@ -6639,7 +6631,7 @@
         },
         {
           "when": "before placement",
-          "at": 7286,
+          "at": 13304,
           "lines": [
             {
               "dishId": "D2118",
@@ -6654,7 +6646,7 @@
         },
         {
           "when": "place_order",
-          "at": 15949,
+          "at": 16052,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6677,7 +6669,7 @@
         },
         {
           "when": "final",
-          "at": 15981,
+          "at": 16093,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6700,7 +6692,7 @@
         }
       ],
       "calls": 4,
-      "ms": 16093,
+      "ms": 16202,
       "estimatedINR": 0
     },
     {
@@ -6714,10 +6706,10 @@
       "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nSweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:23:40 am IST.",
+      "initial": "Cart taiyaar hai.\nSweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:50:36 am IST.",
       "replies": [
-        "Cart taiyaar hai.\nSweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:23:40 am IST.",
-        "Sweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nAbove ₹2,000. Confirm again to place this order?\nValid until 1:23:40 am IST.",
+        "Cart taiyaar hai.\nSweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:50:36 am IST.",
+        "Sweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nAbove ₹2,000. Confirm again to place this order?\nValid until 1:50:36 am IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -6739,13 +6731,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 188,
-          "ms": 1073
+          "at": 190,
+          "ms": 1052
         },
         {
           "name": "search_restaurants",
-          "at": 1261,
-          "ms": 1602,
+          "at": 1242,
+          "ms": 1559,
           "venues": [
             "R001",
             "R007",
@@ -6769,29 +6761,29 @@
         },
         {
           "name": "add_to_cart",
-          "at": 2866,
-          "ms": 10783
+          "at": 2804,
+          "ms": 5961
         },
         {
           "name": "preview_order",
-          "at": 13685,
-          "ms": 1558
+          "at": 8799,
+          "ms": 1645
         },
         {
           "name": "place_order",
-          "at": 15761,
-          "ms": 2719
+          "at": 11007,
+          "ms": 7763
         },
         {
           "name": "place_order",
-          "at": 19042,
-          "ms": 5647
+          "at": 19313,
+          "ms": 5317
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 13685,
+          "at": 8799,
           "lines": [
             {
               "dishId": "D2118",
@@ -6806,7 +6798,7 @@
         },
         {
           "when": "preview_order",
-          "at": 15279,
+          "at": 10478,
           "lines": [
             {
               "dishId": "D2118",
@@ -6821,7 +6813,7 @@
         },
         {
           "when": "accept",
-          "at": 15385,
+          "at": 10590,
           "stage": "first",
           "items": [
             {
@@ -6836,7 +6828,7 @@
         },
         {
           "when": "before placement",
-          "at": 15727,
+          "at": 10969,
           "lines": [
             {
               "dishId": "D2118",
@@ -6851,7 +6843,7 @@
         },
         {
           "when": "place_order",
-          "at": 18517,
+          "at": 18808,
           "lines": [
             {
               "dishId": "D2118",
@@ -6866,7 +6858,7 @@
         },
         {
           "when": "accept",
-          "at": 18626,
+          "at": 18921,
           "stage": "second",
           "items": [
             {
@@ -6881,7 +6873,7 @@
         },
         {
           "when": "before placement",
-          "at": 19006,
+          "at": 19278,
           "lines": [
             {
               "dishId": "D2118",
@@ -6896,7 +6888,7 @@
         },
         {
           "when": "place_order",
-          "at": 24721,
+          "at": 24665,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6919,7 +6911,7 @@
         },
         {
           "when": "final",
-          "at": 24828,
+          "at": 24779,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6942,7 +6934,7 @@
         }
       ],
       "calls": 6,
-      "ms": 24935,
+      "ms": 24887,
       "estimatedINR": 0
     }
   ]

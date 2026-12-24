@@ -23,6 +23,8 @@ constraint violations. The 24 baseline misses are documented in docs/phase7-eval
 Phase 7.1 · Genie accuracy improvements · Complete
 36/40 original tasks, 16/16 extras, zero observed violations. 24/24 tests passed.
 Local changes await release. Four unexercised tasks remain in docs/evaluations.md.
+Phase 7.2 · Genie conversation follow-ups · Complete
+Delhi API and Edge replays passed. 27/27 tests passed. Site deployment pending.
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
@@ -203,3 +205,14 @@ types, 24/24 tests and production build. No open safety blockers. Three
 unavailable biryani targets and one unavailable budget-compatible dessert
 remain unsuccessful. Phase 8 release and deployment await a separate session.
 Evidence: implementation-plans/07-1-accuracy.md#completion-record
+
+2026-12-25 | Phase 7.2 | Genie conversation follow-ups complete
+Rechecked Phase 7.1 on 39bfa2e with 24 tests, build and all 56 evaluations.
+Added one-use suggestion references, natural cart replies, misspelled preview
+requests, related alternatives and mixed-restaurant guidance. Verified Delhi
+in Edge and with npm run test:conversation. No unintended orders.
+VERIFY_ATLAS=1 npm run check passed lint, types, 27/27 tests and build.
+Both evaluation runs passed 36/40 original and 16/16 supplemental cases,
+zero violations. Estimated ₹0.707703 combined. Same four unavailable targets.
+No open blockers. Release and deployment remain for Phase 8.
+Evidence: implementation-plans/07-2-conversation.md#completion-record

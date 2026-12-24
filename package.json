@@ -4,6 +4,7 @@
   "private": true,
   "engines": { "node": "24.x" },
   "scripts": {
+    "test:conversation": "tsx --conditions=react-server scripts/replay-conversation.ts",
     "eval": "tsx --conditions=react-server scripts/eval.ts",
     "dev": "next dev",
     "start": "next start",
