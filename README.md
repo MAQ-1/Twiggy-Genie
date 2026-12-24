@@ -1,12 +1,30 @@
 # Twiggy Genie
 
-[Live Twiggy Genie shell](https://twiggy-genie-ten-lyart.vercel.app/)
+[Live Twiggy Genie](https://twiggy-genie-ten-lyart.vercel.app/)
 
-The local app includes accounts, profile restrictions, eval tokens, catalogue search, menus and isolated MCP transport tests. Public MCP tools and ordering are pending. See the [phase tracker](implementation-plans/README.md) and [catalogue contract](docs/contract.md#catalogue-service).
+The app includes Genie chat, a live cart, accounts, restrictions, catalogue search and eight authenticated MCP tools for simulated orders. Production ordering was verified with MCP Inspector client modules. See the [phase tracker](implementation-plans/README.md) and [catalogue contract](docs/contract.md#catalogue-service).
+
+## Evaluations
+
+On 25 December 2026 IST, `npm run eval` with `openai/gpt-6-luna` passed **36/40 original tasks (90%)** and **16/16 supplemental cases** with zero observed constraint violations. Baseline cases averaged 3.575 tool calls, 7.51 seconds and an estimated ₹0.008465. The full 56-case run used an estimated ₹0.346852. Provider invoice totals are unknown.
+
+The [previous report](docs/phase7-evaluations.md) recorded 16/40. The four remaining misses involved unavailable dishes. Three requests could not reach checkout, and one had no compatible alternative under the price limit. Phase 7.1 tested the updated local agent against deployed tools. Site deployment remains pending.
+
+Run `npm run eval` with Node 24, Git, the extracted dataset, AICredits configuration and access to the seeded production Atlas database. This command incurs model charges and creates temporary accounts and simulated orders. It runs the local Genie code against the deployed [MCP endpoint](https://twiggy-genie-ten-lyart.vercel.app/mcp). Each case uses its own account. The runner inspects and removes its fixtures, leaving shared usage and expiring rate counters.
+
+The command writes [machine-readable results](docs/eval-results.json) after a complete run. Incomplete checkpoints stay in `docs/eval-results.partial.json`. See the [recorded per-case report](docs/evaluations.md) for scoring, missing targets, failed expectations, costs and latency. Run `npm run check` to reconcile the saved totals and test the scorer offline.
 
 ## Local development
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open http://localhost:3000. Run `npm run check` for lint, type generation, TypeScript, tests and production build. These commands require no database or model keys.
+
+## Genie
+
+Set `AICREDITS_MODEL=openai/gpt-6-luna` and a server-only `AICREDITS_API_KEY` in .env.local and the deployment environment. Genie checks the public AICredits model catalogue and reserves funds in Atlas before each inference. The shared ₹50 allowance includes failed requests with unknown usage. The account and MCP routes work independently of AICredits.
+
+Sign in and ask for a dish. Genie displays each tool step, the cart total and delivery estimate. The cart refreshes on focus and every five seconds while visible. To approve a displayed preview, reply with a fresh “yes” or “haan”. Any warning is included in that approval. Totals over ₹2,000 require a separate second reply. A different message ends the pending approval.
+
+The model interprets requests. Only the server selects tool calls and renders validated results. A turn has a 30-second deadline, at most eight distinct calls, one inference and no provider retries. Each account has 60 chat turns before model access stops. The shared aiAllowance record uses integer micro-rupees. The app adds 10% to catalogue prices, rounds up per token and reconciles reported token counts. Interrupted calls keep their full reservation. The ledger measures conservative usage in this app and cannot see unrelated spending on the same key.
 
 ## Accounts
 
@@ -20,11 +38,22 @@ For an isolated simulated account, POST JSON to /api/eval/token with Content-Typ
 {"diet":"veg","allergens":["nuts"],"city":"Mumbai","budget":500}
 ```
 
-Each successful request returns only `{"token":"…"}`. Keep it private. The bearer verifier is available to server code. The /mcp route follows in Phase 5.
+Each successful request returns only `{"token":"…"}`. Keep it private. Use the token only with the matching Twiggy environment.
+
+## MCP ordering
+
+Connect a Streamable HTTP client to `http://localhost:3000/mcp` locally. Set the private header `Authorization: Bearer <token>` for each request. Never include credentials in chat, URLs or committed client settings. The production endpoint is `https://twiggy-genie-ten-lyart.vercel.app/mcp`. Browser requests must come from the same origin.
+
+1. Use `search_restaurants` and `get_menu` for restaurant and dish IDs. Send stated restrictions immediately. For example, `view_cart` with `{"restrictions":{"allergens":["nuts"],"price":{"value":600,"inclusive":false}}}` excludes nuts and requires a total under ₹600. Search filters alone apply only to that search.
+2. Read `view_cart` for the current revision. Call `add_to_cart` with `{"edit":{"operation":"set","revision":0,"dishId":"D2114","quantity":2}}` for a fresh cart. Use the returned revision on each subsequent edit. Set replaces the quantity. Remove takes a dish ID or "all". Swap takes a dish ID, replacement ID and quantity.
+3. Send the latest revision to `preview_order`. Show the items, total, ETA, address and warnings. Signed-in users enter the confirmation ID in **Review checkout** and approve there. Call `place_order` with only that confirmation ID. Simulated eval clients instead include `evaluation` with the returned stage, explicit accept and acceptBudget decisions.
+4. Above ₹2,000, `confirm_again` requires another decision with the new confirmation ID. Both stages expire ten minutes after preview. For uncertain placement, use `track_order` with the original first confirmation ID as orderId. Use `cancel_order` only when requested before preparation starts at 45 seconds.
+
+Read tool data from `structuredContent.result`. On refusal, show its message and use its reason to decide what to do next. See the [consent and safety contract](docs/contract.md#checkout-consent-and-safety).
 
 ## Atlas and seed
 
-Copy `.env.example` to `.env.local`. Set the Atlas SRV URI and separate app and test database names. Configure the same server variables in Vercel for the intended environment. Keep credentials out of public variables and logs. AICredits key and model are optional. No model calls are made in this phase.
+Copy `.env.example` to `.env.local`. Set the Atlas SRV URI and separate app and test database names. Configure the same server variables in Vercel for the intended environment. Keep credentials out of public variables and logs. AICredits credentials are required for natural-language inference. Automated checks mock the provider.
 
 - `npm run db:check` pings Atlas and checks read access to both databases.
 - Extract the [organizer dataset](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) into `1797832421911-twiggy_genie_v1/twiggy_genie_v1/` so that the JSON files are directly inside that directory. The raw files are excluded from Git and deployment. Seed Atlas locally.

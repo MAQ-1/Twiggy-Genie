@@ -144,13 +144,20 @@ export async function identity(db: Db) {
   async function bearer(header: string | null, change?: Parameters<typeof tighten>[1]) {
     const key = /^Bearer ([\w-]{43})$/i.exec(header ?? "")?.[1];
     if (!key) throw unauthorized();
-    const tokenDigest = digest(key);
+    return authenticate({tokenDigest:digest(key)}, change);
+  }
+
+  async function sessionOwner(cookie:string, change?: Parameters<typeof tighten>[1]) {
+    return authenticate({kind:"regular","session.digest":digest(cookie),"session.expires":{$gt:new Date()}}, change);
+  }
+
+  async function authenticate(filter:Filter<Account>, change?: Parameters<typeof tighten>[1]) {
     for (let attempt = 0; attempt < 5; attempt++) {
-      let account = await users.findOne({ tokenDigest });
+      let account = await users.findOne(filter);
       if (!account) throw unauthorized();
       if (change) {
         const rules = tighten(account.rules, change);
-        account = await users.findOneAndUpdate({ tokenDigest, version: account.version },
+        account = await users.findOneAndUpdate({ ...filter, version: account.version },
           { $set: { rules }, $inc: { version: 1 } }, { returnDocument: "after" });
         if (!account) continue;
       }
@@ -158,5 +165,5 @@ export async function identity(db: Db) {
     }
     throw new Refusal(409, "stale", "Please retry your restrictions.");
   }
-  return { browser, evaluate, bearer };
+  return { browser, evaluate, bearer, sessionOwner };
 }

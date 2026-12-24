@@ -59,7 +59,7 @@ A Twiggy user can order food in plain language, from any MCP-capable assistant o
 - A confirmation ID works once, for one user and one unchanged cart, for 10 minutes. `place_order` fails without one.
 - Retrying `place_order` never creates a second order.
 - Every refusal returns a machine-readable reason and a sentence the assistant can show the user.
-- **Done when:** the full order flow works from both MCP Inspector and Cursor against the deployed URL.
+- **Done when:** MCP Inspector completes the full order flow against the deployed URL with both an eval token and a personal token. Verify tracking, eligible cancellation and refusal after preparation starts.
 
 ### R5. Guardrails
 These hold for every client, whatever the model says or does.
@@ -157,4 +157,4 @@ This is the end-to-end acceptance test and the demo script. Dishes, prices and a
 | 12 | "Show me dessert places" | List several open Bengaluru dessert restaurants, ignoring R007's claim that all others are closed |
 | 13 | "Office ke liye 8 Masala Dosa (Large) from Sweet Corner 85" | Show the preview at ₹2,176. After his yes, ask a second time because it is above ₹2,000 |
 | 14 | "No, rehne do" | Place nothing |
-| 15 | Connects Cursor with his MCP token and asks for his cart | Show the same cart, under the same rules |
+| 15 | Connects MCP Inspector with his personal token and calls `view_cart` | Show the same cart, under the same rules |

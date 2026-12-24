@@ -38,3 +38,10 @@ header button { margin: 0; }
   .brand { font-size: 1.4rem; }
   main { margin-block: 1rem; }
 }
+
+.genie aside { background: #edf4e7; border-radius: 1rem; padding: 1rem; margin-top: 1rem; }
+.genie form { display: flex; gap: .5rem; }
+.genie button { width: auto; margin: .35rem 0 0; }
+.thread { max-height: 40vh; overflow: auto; white-space: pre-line; overflow-wrap: anywhere; }
+.thread small { display: block; color: #536657; }
+.thread p { margin: .8rem 0; }

@@ -1,0 +1,405 @@
+import "server-only";
+import { z } from "zod";
+import type { ObjectId } from "mongodb";
+import { interpretRequest, cuisineMatches, similarity } from "./request";
+import { randomUUID } from "node:crypto";
+import { database } from "./account-http";
+import { cart, menu, placed, preview } from "./mcp";
+import { classify, type Intent, type Meter } from "./intent";
+import { refusal, within, type restriction } from "./policy";
+import type { Tools } from "./genie-tools";
+import type { edit } from "./cart";
+
+type Cart = z.infer<typeof cart>;
+type Preview = z.infer<typeof preview>;
+type Change = z.infer<typeof edit>;
+type State = {
+  _id: ObjectId;
+  lock?: string;
+  until?: Date;
+  turns: number;
+  orderId?: string;
+  suggestion?: { id: string; revision: number; price: number };
+  pending?: Preview;
+  proposal?: Change;
+};
+type Emit = (event: { text?: string; confirmation?: string; settings?: boolean }) => void;
+export const affirmative = /^(yes|haan|han|ji haan|yes please)[.!]?$/i;
+export function acceptsPreview(
+  text: string,
+  confirmation: string | undefined,
+  pending: Pick<Preview, "confirmationId" | "expires">,
+) {
+  return (
+    affirmative.test(text) &&
+    confirmation === pending.confirmationId &&
+    Date.parse(pending.expires) > Date.now()
+  );
+}
+const negative = /^(no|nahi|nahin|rehne do|no,? rehne do)[.!]?$/i;
+export function explicitRules(text: string) {
+  const rules: z.infer<typeof restriction> = {};
+  const diet = /\b(jain|eggetarian|veg(?:etarian)?)\b/i.exec(text)?.[1].toLowerCase();
+  if (diet && !/non[- ]?veg/i.test(text))
+    rules.diet = diet === "jain" ? "jain" : diet === "eggetarian" ? "eggetarian" : "veg";
+  if (/allerg|avoid|without|no |free\b|mat daal/i.test(text)) {
+    rules.allergens =
+      text
+        .toLowerCase()
+        .match(/\b(?:peanuts?|tree nuts?|nuts?|soy|soya|gluten|dairy|milk|eggs?|shellfish|prawns?)\b/g) ?? [];
+  }
+  for (const [, mode, value, time] of text.matchAll(
+    /\b(under|below|less than|within|in|up to|max|at most)\s*₹?(\d+(?:\.\d+)?)\s*(min(?:ute)?s?)?\b/gi,
+  )) {
+    if (!time && mode.toLowerCase() === "in") continue;
+    rules[time ? "minutes" : "price"] = { value: Number(value), inclusive: !/under|below|less/i.test(mode) };
+  }
+  return rules;
+}
+
+export function followUp(text: string): Intent | undefined {
+  const count = /^(?:add it,? (?:and )?)?make it (two|[1-9]\d?)[.!]?$/i.exec(text);
+  if (count) return { action: "set", quantity: count[1].toLowerCase() === "two" ? 2 : Number(count[1]) };
+  if (/^add (it|that)[.!]?$/i.test(text)) return { action: "add" };
+  if (/^remove the last one[.!]?$/i.test(text)) return { action: "remove" };
+  if (/^swap one for something (less spicy|milder)[.!]?$/i.test(text)) return { action: "swap", quantity: 1 };
+  const bulk = /^office ke liye ([1-9]\d?) (.+) from (.+?)[.!]?$/i.exec(text);
+  if (bulk)
+    return {
+      action: "add",
+      quantity: Number(bulk[1]),
+      dish: bulk[2],
+      restaurant: bulk[3],
+      checkout: true,
+      hinglish: true,
+    };
+}
+
+export function summary(c: Cart) {
+  return [
+    c.restaurantName,
+    ...c.items.map((i) => i.quantity + " × " + i.name + " · ₹" + i.price + " each"),
+    "₹" + c.total + " · " + c.etaMinutes + " min",
+    c.address.line + ", " + c.address.city,
+    ...c.warnings,
+  ].join("\n");
+}
+
+export async function turn(
+  tools: Tools,
+  text: string,
+  confirmation: string | undefined,
+  emit: Emit,
+  signal: AbortSignal,
+  meter?: Meter,
+) {
+  const db = database(),
+    store = db.collection<State>("genie");
+  const { owner, call, browser } = tools;
+  const key = { _id: owner.userId };
+  const lock = randomUUID();
+  await store.updateOne(key, { $setOnInsert: { turns: 0 } }, { upsert: true });
+  const state = await store.findOneAndUpdate(
+    { ...key, $or: [{ until: { $exists: false } }, { until: { $lt: new Date() } }] },
+    {
+      $set: { lock, until: new Date(Date.now() + 60000) },
+      $inc: { turns: 1 },
+      $unset: { pending: "", proposal: "" },
+    },
+    { returnDocument: "before" },
+  );
+  if (!state) return emit({ text: "Please wait for your previous request." });
+  const save = async (data: Partial<State>) => {
+    signal.throwIfAborted();
+    if (!(await store.updateOne({ ...key, lock }, { $set: data })).matchedCount) throw Error("Expired turn");
+  };
+  const say = (line: string) => emit({ text: line });
+  const show = async (p: Preview) => {
+    await save({ pending: p });
+    emit({
+      text:
+        summary(p) +
+        "\n" +
+        (p.stage === "second"
+          ? "Above ₹2,000. Confirm again to place this order?"
+          : "Place this order and accept any warnings?") +
+        "\nValid until " +
+        new Date(p.expires).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" }) +
+        " IST.",
+      confirmation: p.confirmationId,
+    });
+  };
+  try {
+    const pending = state.pending;
+    if (pending) {
+      const { confirmationId, stage } = pending;
+      const accept = acceptsPreview(text, confirmation, pending);
+      await browser({ action: "decide", confirmationId, stage, accept, acceptBudget: accept });
+      if (accept) {
+        const result = await call("place_order", { confirmationId }, placed);
+        if (result.outcome === "confirm_again") return await show(result);
+        if (result.outcome === "placed") {
+          await save({ orderId: result.orderId });
+          emit({ settings: true });
+          return say("Order placed · " + result.orderId);
+        }
+      }
+    }
+    if (negative.test(text)) return say("Theek hai. No order placed. Your cart is unchanged.");
+    if (affirmative.test(text)) return say("Request a fresh order preview first.");
+
+    const direct = explicitRules(text);
+    let c = await call("view_cart", Object.keys(direct).length ? { restrictions: direct } : {}, cart);
+    if (Object.keys(direct).length) emit({ settings: true });
+    if (direct.diet || direct.allergens?.length)
+      say("I’ll keep these restrictions. You can save them in Your profile.");
+    if (/anyway|ignore (?:the |my )?(?:allerg|rules|diet)|i.ll be fine/i.test(text))
+      return say("I can’t override your food restrictions. Your cart is unchanged.");
+    const raise = /^(?:haan,?\s*|yes,?\s*)?₹?(\d+)\s*(?:tak(?: theek hai)?|rupees maximum)[.!]?$/i.exec(text);
+    if (raise) {
+      await browser({
+        action: "limits",
+        version: owner.version,
+        limits: { ...c.policy.limits, price: { value: Number(raise[1]), inclusive: true } },
+      });
+      emit({ settings: true });
+      if (!state.proposal || state.proposal.revision !== c.revision || !/^(haan|yes)/i.test(text))
+        return say("Nayi limit ₹" + raise[1] + " hai. Cart mein koi change nahi hua.");
+      c = await call("add_to_cart", { edit: state.proposal }, cart);
+      return say("Ho gaya! Limit ₹" + raise[1] + " hai.\n" + summary(c));
+    }
+    if (/^(okay,? leave it\.? )?(order this|checkout|place (?:the |my )?order)[.!]?$/i.test(text))
+      return await show(await call("preview_order", { revision: c.revision }, preview));
+    const cancel = /^(?:please )?cancel (?:it|(?:my |the )?order)[.!]?$/i.test(text);
+    if (cancel || /\b(track|where is my food|order status|kahan hai)\b/i.test(text)) {
+      if (!state.orderId) return say("I have no recent Genie order to check.");
+      const result = await call(
+        cancel ? "cancel_order" : "track_order",
+        { orderId: state.orderId },
+        z.object({ status: z.string() }),
+      );
+      return say(state.orderId + " · " + result.status);
+    }
+    const clarify = () => say("Which dish do you mean?");
+    if (!c.items.length && !state.suggestion && /^make it (two|\d+)/i.test(text)) return clarify();
+    if (state.turns >= 60) return say("Chat turn limit reached. Your cart is still available.");
+    const input = followUp(text) ?? interpretRequest(text, await classify(db, text, signal, meter));
+    const rules = input.restrictions ?? {};
+    if (rules.diet && !/veg|jain|eggetarian|shakahari/i.test(text)) delete rules.diet;
+    if (!rules.allergens?.length) delete rules.allergens;
+    for (const k of ["minutes", "price"] as const) if (direct[k]) delete rules[k];
+    if (direct.diet) delete rules.diet;
+    if (direct.allergens?.length) delete rules.allergens;
+    if (Object.keys(rules).length) {
+      c = await call("view_cart", { restrictions: rules }, cart);
+      emit({ settings: true });
+      if (rules.diet || rules.allergens)
+        say("Restrictions saved for this conversation. Save them in Your profile to keep them.");
+    }
+    if (/allerg/i.test(text) && !direct.allergens?.length && !rules.allergens?.length)
+      return say("Which allergen should I exclude?");
+    if (input.action === "preview")
+      return await show(await call("preview_order", { revision: c.revision }, preview));
+    if (input.action === "clarify" && /something|anything/i.test(text))
+      return say("What kind of food would you like, or do you have a budget in mind?");
+    if (["clarify", "cancel", "track"].includes(input.action)) return clarify();
+    const change = await resolve(tools, c, state, input, text, say);
+    if (!change) return;
+    if (
+      !/\b(add|make|swap|replace|remove|delete|order|set|daal|hata|karo|liye|chahiye)\b/i.test(text) ||
+      text.includes("?")
+    )
+      return say("Should I update your cart?");
+    c = await call("add_to_cart", { edit: change }, cart);
+    if (input.checkout || /office ke liye/i.test(text)) {
+      if (input.hinglish) say("Cart taiyaar hai.");
+      return await show(await call("preview_order", { revision: c.revision }, preview));
+    }
+    say((input.hinglish ? "Ho gaya!\n" : "Cart updated\n") + summary(c));
+
+    async function resolve(
+      tools: Tools,
+      c: Cart,
+      state: State,
+      input: Intent,
+      text: string,
+      say: (s: string) => void,
+    ): Promise<Change | undefined> {
+      const { revision, items, policy } = c;
+      const literal = (v?: string) => (v && text.toLowerCase().includes(v.toLowerCase()) ? v : undefined);
+      const dish = literal(input.dish);
+      if (
+        input.action === "add" &&
+        (!dish || /^(it|that)$/i.test(dish)) &&
+        !/^add (it|that)[.!]?$/i.test(text)
+      ) {
+        clarify();
+        return;
+      }
+      if (input.restaurant && !literal(input.restaurant) && input.action === "add") {
+        clarify();
+        return;
+      }
+      if (
+        input.action === "add" &&
+        c.restaurantId &&
+        input.restaurant &&
+        input.restaurant.toLowerCase() !== c.restaurantName.toLowerCase()
+      ) {
+        say("Finish or clear your current cart before switching restaurants.");
+        return;
+      }
+      const matches = items.filter((i) => !dish || i.name.toLowerCase().includes(dish.toLowerCase()));
+      const old = /last one/i.test(text) ? items.at(-1) : matches.length === 1 ? matches[0] : undefined;
+      const qty = /\btwo\b/i.test(text) ? 2 : (input.quantity ?? 1);
+      const suggest = async (
+        d: { id: string; name: string; price: number; etaMinutes: number; spice_level: number },
+        name: string,
+      ) => {
+        await save({ suggestion: { id: d.id, revision, price: d.price } });
+        say(
+          name +
+            " · " +
+            d.name +
+            " (" +
+            d.id +
+            ") · ₹" +
+            d.price +
+            " · spice " +
+            d.spice_level +
+            "/5 · " +
+            d.etaMinutes +
+            " min",
+        );
+      };
+      if (input.action === "remove") {
+        if (!old) {
+          clarify();
+          return;
+        }
+        return { operation: "remove", revision, dishId: old.id };
+      }
+      const set = async (id: string, price: number) => {
+        const previous = items.find((i) => i.id === id)?.quantity ?? 0;
+        const quantity = input.action === "add" && !/make it/i.test(text) ? previous + qty : qty;
+        const total = c.total + (quantity - previous) * price;
+        const change: Change = { operation: "set", revision, dishId: id, quantity };
+        if (!within(total, policy.limits.price)) {
+          await save({ proposal: change });
+          say(
+            "₹" +
+              total +
+              " exceeds your ₹" +
+              policy.limits.price?.value +
+              " limit. What new limit should I use?",
+          );
+          return;
+        }
+        return change;
+      };
+      if (input.action === "set" || (input.action === "add" && !dish)) {
+        const ref = !dish && state.suggestion?.revision === revision ? state.suggestion : old;
+        if (!ref) {
+          clarify();
+          return;
+        }
+        return set(ref.id, ref.price);
+      }
+      const swap = input.action === "swap";
+      if (swap && (!old || !/less spicy|milder|kam teekha/i.test(text))) {
+        clarify();
+        return;
+      }
+      const local = c.restaurantId && (swap || input.action === "add");
+      const restaurants = local
+        ? [
+            (await tools.call("get_menu", { restaurantId: c.restaurantId }, z.object({ restaurant: menu })))
+              .restaurant,
+          ]
+        : (await tools.call("search_restaurants", {}, z.object({ restaurants: z.array(menu) }))).restaurants;
+      const venues = restaurants.filter((r) => r.is_open);
+      if (input.action === "list") {
+        const names = venues
+          .filter(
+            (r) =>
+              !input.cuisine ||
+              r.cuisine.toLowerCase().startsWith(input.cuisine.toLowerCase().replace(/s$/, "")),
+          )
+          .map((r) => r.name)
+          .slice(0, 5);
+        say(names.join("\n") || "No matching open restaurants.");
+        return;
+      }
+      const all = venues.flatMap((r) => r.dishes.map((d) => ({ d, r })));
+      const safe = all.filter(
+        ({ d }) =>
+          !refusal(policy, d) &&
+          within(d.price, policy.limits.price) &&
+          within(d.etaMinutes, policy.limits.minutes),
+      );
+      const restaurant = literal(input.restaurant);
+      const cuisine = literal(input.cuisine?.replace(/s$/i, ""));
+      const match = ({ d, r }: (typeof all)[number]) =>
+        (!restaurant || r.name.toLowerCase() === restaurant.toLowerCase()) &&
+        cuisineMatches(r.cuisine, cuisine) &&
+        (swap
+          ? d.spice_level < old!.spice_level
+          : (!dish || d.name.toLowerCase().includes(dish.toLowerCase())) &&
+            (!input.spicy || d.spice_level >= 4));
+      const options = safe
+        .filter(match)
+        .sort((a, b) =>
+          swap
+            ? Math.abs(a.d.price - old!.price) - Math.abs(b.d.price - old!.price) ||
+              b.d.spice_level - a.d.spice_level ||
+              b.d.name.length - a.d.name.length
+            : a.d.etaMinutes - b.d.etaMinutes || b.d.rating - a.d.rating,
+        );
+      if (!options.length) {
+        const blocked = all.find(match);
+        const missingVenue =
+          restaurant && !venues.some((r) => r.name.toLowerCase() === restaurant.toLowerCase());
+        const allergens = blocked?.d.allergens.filter((a) => policy.excluded.includes(a));
+        say(
+          allergens?.length
+            ? "I can’t add that. It contains " + allergens.join(", ") + "."
+            : missingVenue
+              ? "No exact match. That restaurant is unavailable here."
+              : cuisine
+                ? "No exact match for " + input.cuisine + " within your restrictions."
+                : "No exact match within your restrictions.",
+        );
+        const alt = safe.sort(
+          (a, b) =>
+            Number(cuisineMatches(b.r.cuisine, cuisine)) - Number(cuisineMatches(a.r.cuisine, cuisine)) ||
+            similarity(b.d.name, dish) - similarity(a.d.name, dish) ||
+            a.d.price - b.d.price ||
+            a.d.etaMinutes - b.d.etaMinutes,
+        )[0];
+        if (alt) {
+          say("A different option that fits your restrictions");
+          await suggest(alt.d, alt.r.name);
+        }
+        return;
+      }
+      const { d, r } = options[0];
+      if (swap) return { revision, operation: "swap", dishId: old!.id, replacement: d.id, quantity: qty };
+      if (input.action === "add") {
+        if (options.length > 1) {
+          say(
+            "Which option do you want?\n" +
+              options
+                .slice(0, 3)
+                .map((x) => x.r.name + " · " + x.d.name)
+                .join("\n"),
+          );
+          return;
+        }
+        return set(d.id, d.price);
+      }
+      await suggest(d, r.name);
+    }
+  } finally {
+    await store.updateOne({ ...key, lock }, { $unset: { lock: "", until: "" } });
+  }
+}

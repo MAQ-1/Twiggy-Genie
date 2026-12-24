@@ -10,9 +10,10 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [2. Catalogue and search](02-catalogue.md) | Day 1 · 3h | R2, R5, §7 | Complete | [Atlas seed and search checks](02-catalogue.md#completion-record) |
 | [3. Identity and restrictions](03-identity.md) | Day 1 · 3h | R1, R4, R5 | Complete | [Atlas identity and Edge checks](03-identity.md#completion-record) |
 | [4. Cart and checkout](04-checkout.md) | Day 2 · 4h | R3, R4, R5 | Complete | [Atlas checkout and consent checks](04-checkout.md#verification-record) |
-| [5. MCP integration](05-mcp.md) | Day 2 · 3h | R1, R3–R5 | Pending | — |
-| [6. Genie and live cart](06-genie.md) | Day 2 · 1h and Day 3 · 2h | R5, R6, §8 | Pending | — |
-| [7. Evaluations](07-evals.md) | Day 3 · 3h | R7, §§7–8 | Pending | — |
+| [5. MCP integration](05-mcp.md) | Day 2 · 3h | R1, R3–R5 | Complete | [Production MCP Inspector checks](05-mcp.md#production-verification) |
+| [6. Genie and live cart](06-genie.md) | Day 2 · 1h and Day 3 · 2h | R5, R6, §8 | Complete | [Production Genie and live cart](06-genie.md#verification-record) |
+| [7. Evaluations](07-evals.md) | Day 3 · 3h | R7, §§7–8 | Complete | [40 baseline and 16 supplemental cases](07-evals.md#completion-record) |
+| [7.1. Genie accuracy improvements](07-1-accuracy.md) | Before release | R5–R7 | Complete | [36/40 tasks and 16/16 extras](07-1-accuracy.md#completion-record) |
 | [8. Release and handoff](08-release.md) | Day 3 · 3h | R8 and final R1–R7 verification | Pending | — |
 | [9. Optional browser voice](09-voice.md) | After release only | §4 | Optional | — |
 

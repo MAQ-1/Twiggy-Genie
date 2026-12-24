@@ -7,10 +7,13 @@ import { identity, lifetime, Refusal } from "./identity";
 
 let client: MongoClient | undefined;
 let instance: ReturnType<typeof identity> | undefined;
-function service() {
+export function database() {
   const config = databaseConfig();
   client ??= new MongoClient(config.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-  return instance ??= identity(client.db(config.MONGODB_DB)).catch(error => {
+  return client.db(config.MONGODB_DB);
+}
+export function service() {
+  return instance ??= identity(database()).catch(error => {
     instance = undefined;
     throw error;
   });

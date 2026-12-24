@@ -1,22 +1,33 @@
 Twiggy Genie | Implementation progress
 
-CURRENT STATUS — 2026-12-24
+CURRENT STATUS — 2026-12-25
 Phase 1 · Foundation and contracts · Complete
 Local checks and Atlas app and test reads passed. Production shell verified.
 https://twiggy-genie-ten-lyart.vercel.app/ is linked to GitHub main.
-Brief reviewed. ₹50 prepaid ceiling recorded. GPT-5.4 nano selected.
+Brief reviewed. ₹50 prepaid ceiling recorded. Model updated in Phase 6.
 Public GitHub repository verified at 3c059d7 after local brief receipt.
 Phase 2 · Catalogue and search · Complete
 App Atlas seeded and verified twice. All seven tests and build passed.
 Phase 3 · Identity and restrictions · Complete
 Atlas identity, policy, token and Edge checks passed. All ten tests and build passed.
 Phase 4 · Cart and checkout · Complete
-Atlas checkout tests, all 12 tests and build passed. No MCP integration yet.
-Phases 5–8 are pending. Phase 9 is optional after release.
+Atlas checkout tests, all 12 tests and build passed.
+Phase 5 · MCP integration · Complete
+Eight authenticated tools live on Vercel. All 15 tests and build passed.
+Production Inspector checks passed with eval and personal tokens.
+Phase 6 · Genie and live cart · Complete
+GPT-6 Luna production journey and Inspector cart refresh verified. 18/18 tests passed.
+Phase 7 · Evaluations · Complete
+16/40 baseline tasks and 16/16 supplemental cases passed. Zero observed
+constraint violations. The 24 baseline misses are documented in docs/phase7-evaluations.md.
+Phase 7.1 · Genie accuracy improvements · Complete
+36/40 original tasks, 16/16 extras, zero observed violations. 24/24 tests passed.
+Local changes await release. Four unexercised tasks remain in docs/evaluations.md.
+Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Next session, verify Phase 4 evidence and rerun entry checks before Phase 5 MCP integration.
+Verify Phase 8 entry checks in a separate session. Include the updated Genie in release verification.
 
 IMPLEMENTATION HISTORY
 
@@ -121,3 +132,74 @@ rollback, challenge, decline and persistent diet, allergens and budget.
 Node 24.24.0 with VERIFY_ATLAS=1 npm run check passed lint, types, all 12 tests
 and production build. No blockers. Approval UI not manually browser-tested.
 No deployment or LLM calls. Next session starts with Phase 5 entry checks.
+
+2026-12-24 | Phase 5 | MCP integration | Blocked on deployed client checks
+Verified Phase 4 evidence and repeated both Atlas checkout tests at 018b414.
+Added the Node /mcp route, eight typed tools, origin and token checks,
+structured refusals, shared commerce services, client instructions and wire tests.
+Node 24.24.0 VERIFY_ATLAS=1 npm run check passed twice, 15/15 with no skips,
+lint, types and production build. Both protocols passed guardrail, injection,
+consent and isolation checks. Local Inspector CLI 0.15.0 client modules with
+SDK 1.32.3 completed eval issuance through cancellation on test Atlas.
+Fixtures cleaned up. No deployment or paid calls. Await deployment approval.
+Run deployed MCP Inspector with eval and copied personal
+credentials, check late cancellation and repeat project checks before advancing.
+Evidence: implementation-plans/05-mcp.md
+
+2026-12-24 | Phase 5 | Production deployment and Inspector verification
+Deployed 018b414 plus the Phase 5 working tree to the linked production alias.
+Vercel READY. Disabled AICredits for this deployment. No model calls.
+Inspector CLI 0.15.0 client modules with SDK 1.32.3 passed all eight tools
+using eval issuance and Edge personal token copy. Signed-in approval,
+revocation, early cancellation and refusal during preparation passed.
+Cleaned up temporary test accounts and orders. VERIFY_ATLAS=1 npm run check
+passed lint, types, 15/15 tests and build. Inspector was the only client tested.
+The two-client criterion remains open pending an Inspector-only scope decision.
+Evidence: implementation-plans/05-mcp.md#production-verification
+
+2026-12-24 | Phase 5 | Complete
+Updated PRD R4, the reference journey and the Phase 5 checklist to use
+MCP Inspector alone, as approved. Verified production results with both
+token types and the post-deployment check log, including both protocols,
+15/15 passing tests and the production build. No blockers remain.
+Documentation only. Phase 6 begins next session after its entry checks.
+Evidence: implementation-plans/05-mcp.md#completion-record
+
+2026-12-25 | Phase 6 | Genie and live cart complete
+Rechecked Phase 5 evidence and 15/15 Atlas tests. Updated documentation
+for MCP Inspector only and switched production to openai/gpt-6-luna.
+Added streamed chat, bounded model requests, shared allowance, session-scoped
+MCP calls, persisted proposals and staged approval, and live cart refresh.
+Fixed quantity references and a preview save race during local verification.
+VERIFY_ATLAS=1 npm run check passed lint, types, 18/18 tests and build.
+Vercel READY. Edge and Inspector verified PRD §8, both peanut refusals,
+late cancellation, declined second confirmation, external edit refresh
+and interrupted consent. Temporary fixtures removed. Ledger ₹0.189687
+including reserves. No open Phase 6 blockers. Phase 7 remains pending.
+Evidence: implementation-plans/06-genie.md#verification-record
+
+2026-12-25 | Phase 7 | Evaluations complete
+Verified Phase 6 evidence, 18/18 tests and deployed Mohan replay with Inspector.
+Added npm run eval, model usage metering, isolated production MCP sessions,
+Atlas state checks and reports for the 40 unchanged intents and 16 extras.
+Corrected ambiguous extra prompts and narrowed an injection detector that
+could match a hexadecimal ID. Repeated the full suite. Final run passed
+16/40 baseline and 16/16 extras with zero observed constraint violations.
+Estimated ₹0.353764 final run and ₹1.058376 across all three suites.
+Invoice unknown. Dataset hashes unchanged. All temporary fixtures cleaned up.
+VERIFY_ATLAS=1 npm run check passed lint, types, 21/21 tests and build.
+No open evaluation blockers. Eight missed matches, six clarification errors
+and ten unavailable-target failures remain documented. Phase 8 is next session.
+Evidence: implementation-plans/07-evals.md#completion-record
+
+2026-12-25 | Phase 7.1 | Genie accuracy improvements complete
+Verified Phase 7 exit evidence, 21/21 tests and a fresh 17/40 baseline,
+16/16 extras and zero violations. Archived the published 16/40 run.
+Improved numeric caps, meal and cuisine matching, clarification and fallback ranking.
+npm run eval passed 36/40 original tasks and 16/16 extras with no observed
+violations. Five dataset hashes and original expectations unchanged. Two runs
+estimated ₹0.681662 in total. VERIFY_ATLAS=1 npm run check passed lint,
+types, 24/24 tests and production build. No open safety blockers. Three
+unavailable biryani targets and one unavailable budget-compatible dessert
+remain unsuccessful. Phase 8 release and deployment await a separate session.
+Evidence: implementation-plans/07-1-accuracy.md#completion-record

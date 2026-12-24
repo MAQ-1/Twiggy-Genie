@@ -45,10 +45,10 @@ type Source = {
   dishes(ids: string[]): Promise<unknown[]>;
 };
 
-export function atlasCatalogue(db: Db) {
+export function atlasCatalogue(db: Db, prefix = "") {
   return catalogueService({
-    restaurants: query => db.collection("restaurants").find(query).sort({ id: 1 }).toArray(),
-    dishes: ids => db.collection("dishes").find({ restaurant_id: { $in: ids } }).sort({ id: 1 }).toArray(),
+    restaurants: query => db.collection(prefix + "restaurants").find(query).sort({ id: 1 }).toArray(),
+    dishes: ids => db.collection(prefix + "dishes").find({ restaurant_id: { $in: ids } }).sort({ id: 1 }).toArray(),
   });
 }
 

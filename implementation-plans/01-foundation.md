@@ -62,7 +62,7 @@
 
 2026-12-24 · Windows, Node 24.24.0, workspace without Git revision. Reviewed docs/brief.md and updated the [contract](../docs/contract.md). The submission repository must be public and created after unlock. Verify the URL and creation time. Use the organizer download link in the README and exclude raw files from publication. No separate redistribution approval needed for this workflow.
 
-User confirmed ₹50 prepaid, ₹0 spent here. Selected `openai/gpt-5.4-nano` for [streaming and function calling](https://developers.openai.com/api/docs/models/gpt-5.4-nano). [AICredits rates](https://aicredits.in/models/chat) from ₹19.51 input and ₹121.95 output per million tokens. At 20,000 total input and 1,000 billed output per intent, 40 intents would cost about ₹20.49. Estimate only. Recheck pricing, cap calls and tokens, track cumulative spend and test streamed tool calls before full evals. Next environment loader confirmed model selection, key absent. No live inference.
+User confirmed ₹50 prepaid, ₹0 spent here. No live inference. Phase 6 supersedes the initial model choice and cost estimate with `openai/gpt-6-luna`. Use the [live AICredits catalogue](https://aicredits.in/docs/api-reference/models) and recheck usage before full evals.
 
 Pending external consent decision, repository evidence, user-managed Vercel deployment and live output scan. Repeat clean checks before advancing.
 

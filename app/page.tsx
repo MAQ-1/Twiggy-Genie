@@ -1,5 +1,6 @@
 "use client";
 
+import Genie from "./genie";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Profile, Rules, effective } from "../server/policy";
 
@@ -155,6 +156,7 @@ export default function Home() {
       Twiggy cannot check for {account.policy.unsupported.join(", ")}. Ordering is paused until you clarify your allergens.
     </p>}
     <fieldset disabled={busy}>
+      {account && <Genie reload={()=>{void request("read").then(setAccount).catch(()=>setNotice("Reload to check your limits."));}} />}
       {account && <CheckoutReview />}
       <section>
         <h1>{account ? "Your profile" : signup ? "Create an account" : "Welcome back"}</h1>

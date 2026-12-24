@@ -11,7 +11,7 @@ Entry verification record (date, revision, result and evidence) — pending
 
 ## Implementation sequence
 
-1. Write README.md with public URL, local setup, environment variable names, Atlas seed, token acquisition and revocation, Inspector and Cursor instructions, eval command, results, model, date, costs, failures and known limits. Use placeholders throughout.
+1. Write README.md with public URL, local setup, environment variable names, Atlas seed, token acquisition and revocation, MCP Inspector instructions, eval command, results, model, date, costs, failures and known limits. Use placeholders throughout.
 
 2. Write ARCHITECTURE.md with component boundaries, collections and indexes, protocol compatibility, owner checks, policy persistence, confirmation and retry transitions, serverless lifecycle and the exact human-consent trust boundary. Explain what happens during provider outages.
 

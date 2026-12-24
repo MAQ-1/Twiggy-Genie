@@ -88,7 +88,7 @@ export async function quote(db: Db, session: ClientSession, account: Account, ca
       for (const item of items) {
         const reason = refusal(policy, item);
         if (reason) reject(reason, reason === "unsupported_allergen"
-          ? "Clarify unsupported allergens before ordering."
+          ? "Twiggy cannot check one or more allergens. Review unsupported allergens in view_cart before ordering."
           : "This dish conflicts with your restrictions. Choose a compatible dish.");
       }
     }
