@@ -6,10 +6,10 @@ The first eight phases budget 24 working hours for one builder over three days. 
 
 | Plan | Estimate | Coverage | Status | Evidence |
 |---|---|---|---|---|
-| [1. Foundation and contracts](01-foundation.md) | Day 1 · 2h | R4, R8, §§5–7 | Blocked | [Brief reviewed, ₹50 recorded, consent, repo and deployment pending](01-foundation.md#brief-and-budget) |
-| [2. Catalogue and search](02-catalogue.md) | Day 1 · 3h | R2, R5, §7 | Pending | — |
-| [3. Identity and restrictions](03-identity.md) | Day 1 · 3h | R1, R4, R5 | Pending | — |
-| [4. Cart and checkout](04-checkout.md) | Day 2 · 4h | R3, R4, R5 | Pending | — |
+| [1. Foundation and contracts](01-foundation.md) | Day 1 · 2h | R4, R8, §§5–7 | Complete | [Production verified and checkout consent agreed](01-foundation.md#production-verification) |
+| [2. Catalogue and search](02-catalogue.md) | Day 1 · 3h | R2, R5, §7 | Complete | [Atlas seed and search checks](02-catalogue.md#completion-record) |
+| [3. Identity and restrictions](03-identity.md) | Day 1 · 3h | R1, R4, R5 | Complete | [Atlas identity and Edge checks](03-identity.md#completion-record) |
+| [4. Cart and checkout](04-checkout.md) | Day 2 · 4h | R3, R4, R5 | Complete | [Atlas checkout and consent checks](04-checkout.md#verification-record) |
 | [5. MCP integration](05-mcp.md) | Day 2 · 3h | R1, R3–R5 | Pending | — |
 | [6. Genie and live cart](06-genie.md) | Day 2 · 1h and Day 3 · 2h | R5, R6, §8 | Pending | — |
 | [7. Evaluations](07-evals.md) | Day 3 · 3h | R7, §§7–8 | Pending | — |
@@ -27,7 +27,7 @@ The first eight phases budget 24 working hours for one builder over three days. 
 
 - The [brief review](../docs/contract.md) confirms the required endpoints and tool names. The organizer leaves edit semantics, authenticated approval details and city-only delivery handling open.
 - A client holding the bearer token can repeat a call or claim the user agreed. A preview ID proves access to a preview. It cannot prove human consent. Prefer an independent, authenticated Twiggy approval bound to each checkout stage if the brief permits it. Keep placement on the eight-tool path. If that conflicts with the required client flow, resolve it before claiming R5. An external assistant can also omit chat restrictions it never transmits. Document how users register restrictions directly and which guarantees start only once received.
-- Proposed interpretation for Mohan: the ₹600 limit applies through the first order. The office order starts a new request. Diet and allergy tightening persists for the conversation. Confirm this distinction against the brief. Use “under” as exclusive and “up to” as inclusive.
+- Approved 2026-12-24. Successful placement resets price and ETA limits. Diet and allergy tightening persists for the conversation. Cart edits use exact quantities, remove and swap. Use “under” as exclusive and “up to” as inclusive.
 - The dataset README sets a minimum of 25 intents. R7 requires all 40. Raw files establish spice 0–5. Preserve every expectation even when a requested dish is missing.
 
 ## Research behind the sequence

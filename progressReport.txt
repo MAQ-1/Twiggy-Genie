@@ -1,18 +1,22 @@
 Twiggy Genie | Implementation progress
 
 CURRENT STATUS — 2026-12-24
-Phase 1 · Foundation and contracts · Blocked
-Local checks and Atlas app and test reads passed. Vercel sign-in succeeded.
+Phase 1 · Foundation and contracts · Complete
+Local checks and Atlas app and test reads passed. Production shell verified.
+https://twiggy-genie-ten-lyart.vercel.app/ is linked to GitHub main.
 Brief reviewed. ₹50 prepaid ceiling recorded. GPT-5.4 nano selected.
-Phases 2–8 are pending. Phase 9 is optional after release.
+Public GitHub repository verified at 3c059d7 after local brief receipt.
+Phase 2 · Catalogue and search · Complete
+App Atlas seeded and verified twice. All seven tests and build passed.
+Phase 3 · Identity and restrictions · Complete
+Atlas identity, policy, token and Edge checks passed. All ten tests and build passed.
+Phase 4 · Cart and checkout · Complete
+Atlas checkout tests, all 12 tests and build passed. No MCP integration yet.
+Phases 5–8 are pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-1. Resolve external consent and verify public repository creation after unlock.
-2. User deploys the shell on Vercel. Check live browser output for secrets.
-3. Keep raw data out of Git and use the organizer download link.
-4. Repeat npm ci and npm run check. Record exit evidence in the plan and update
-   the tracker before starting Phase 2.
+Next session, verify Phase 4 evidence and rerun entry checks before Phase 5 MCP integration.
 
 IMPLEMENTATION HISTORY
 
@@ -55,3 +59,65 @@ Updated upload exclusions and verified Next loads the selected model.
 ₹50 ceiling, ₹0 spent here. No provider key or live model test.
 Await consent decision, repository timing and user deployment. Check the live
 URL and rerun exit checks before starting Phase 2.
+
+2026-12-24 | Phase 1 | GitHub verification | Blocked
+Confirmed public MAQ-1/Twiggy-Genie and matching local and remote main at
+3c059d7. Repository creation followed local brief receipt. No official unlock
+timestamp in the brief. Checked local history paths for environment files,
+brief and raw data. Only .env.example appeared. Updated plan and tracker.
+Await external consent decision and user deployment, then inspect the live
+shell and rerun exit checks. No code changes or remote writes.
+
+2026-12-24 | Phase 1 | Production verification | Blocked
+Added live URL and updated phase evidence. Vercel Ready, GitHub main linked.
+Homepage and six linked assets returned 200 and passed secret marker checks.
+Clean install, lint, types, four tests, build, local Atlas reads and catalogue
+dry run passed. No database writes or model calls. Resolve external checkout
+approval before advancing to Phase 2.
+
+2026-12-24 | Phase 1 | Complete
+Recorded signed-in approval for regular users and explicit MCP confirmation
+for isolated simulated eval accounts. Clean install, lint, types, four tests,
+build and Atlas reads passed. No remaining Phase 1 blockers.
+Phase 2 deferred by request. Initial importer edits withdrawn. Seed request
+interrupted without a result. Verify database state before any future seed.
+
+2026-12-24 | Phase 2 | Catalogue and search | Complete
+Rechecked Phase 1 including clean install, MCP traces, production shell and
+six assets, Atlas reads and dry run. Both catalogues were empty before seed.
+Added JSON and CSV validation, display allowlists, Atlas indexes, search,
+menus, address and fallback ETA, and direct guardrail tests. Seeded the app
+twice with exact readback. Source files and test database unchanged.
+Corrected a mixed-case test comparison. VERIFY_ATLAS=1 npm run check passed
+lint, types, 7/7 tests including raw and Atlas comparisons, and build.
+No blockers, deployment or paid calls. Next session covers Phase 3 identity
+and restrictions after entry checks. See implementation-plans/02-catalogue.md.
+
+2026-12-24 | Phase 3 | Identity and restrictions | Complete
+Rechecked Phase 2 dry-run counts and all seven tests with Atlas on Node 24.
+Added account screens, Argon2id, revocable sessions and personal tokens,
+isolated eval issuance, throttling and persistent versioned restrictions.
+Fixed logout returning to signup after the first Edge run. Repeated
+VERIFY_ATLAS=1 npm run check passed lint, types, 10/10 tests and build.
+Mobile-width Edge signup, edit, clipboard, regeneration, revoke, login,
+logout and log checks passed. Temporary test accounts removed.
+No Phase 3 blockers, deployment or model calls. See implementation-plans/03-identity.md.
+Next session covers Phase 4 after entry checks and the limit reset decision.
+
+2026-12-24 | Phase 4 | Cart and checkout | Blocked on decisions
+Verified Phase 3 evidence and reran all 10 entry tests and build with Node 24
+after the default Node 20 sandbox failed to launch tsx. Added revisioned carts,
+live checks, signed-in and eval consent, one-use previews, transactional placement,
+tracking and cancellation. Corrected a new test's approximate ETA assumption
+to use the catalogue formula. VERIFY_ATLAS=1 npm run check passed lint, types,
+12/12 tests including rollback and races, and production build. No deployment
+or model calls. New browser UI not manually exercised. See implementation-plans/04-checkout.md.
+Await limit reset and edit choices, then verify and close Phase 4.
+
+2026-12-24 | Phase 4 | Cart and checkout | Complete
+User approved exact quantities and reset of price and ETA limits on successful
+placement. Added transactional reset and verified replacement, policy version,
+rollback, challenge, decline and persistent diet, allergens and budget.
+Node 24.24.0 with VERIFY_ATLAS=1 npm run check passed lint, types, all 12 tests
+and production build. No blockers. Approval UI not manually browser-tested.
+No deployment or LLM calls. Next session starts with Phase 5 entry checks.

@@ -1,0 +1,129 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import test from "node:test";
+import { NextRequest } from "next/server";
+import { withDatabases } from "../scripts/database";
+import { handleAccount } from "../server/account-http";
+import { identity, Refusal } from "../server/identity";
+import { diet, effective, normalize, refusal, tighten, within, type Rules } from "../server/policy";
+import { dish } from "../server/catalogue";
+
+const base = { city: "Mumbai", diet: "nonveg", allergens: [], budget: 500 } as const;
+const profile = { ...base, allergens: ["milk"], addressLine: "Example street" };
+const empty: Rules = { diets: [], allergens: [], limits: {} };
+
+test("diet matrix, allergen exclusions, aliases and unknowns", () => {
+  const matrix = { veg: [true,false,false], jain: [false,false,false],
+    eggetarian: [true,true,false], nonveg: [true,true,true] };
+  const item = { veg_type: "veg", jain_friendly: true, allergens: [] } as const;
+  for (const choice of diet.options) {
+    const policy = effective({ ...profile, diet: choice }, empty);
+    for (const [i, veg_type] of (["veg","egg","nonveg"] as const).entries()) {
+      for (const jain_friendly of [true,false]) {
+        assert.equal(!refusal(policy, { veg_type, jain_friendly, allergens: [] }),
+          choice === "jain" ? jain_friendly : matrix[choice][i]);
+      }
+    }
+  }
+  for (const allergen of dish.shape.allergens.element.options) {
+    assert.equal(refusal(effective({ ...profile, allergens: [allergen] }, empty),
+      { ...item, allergens: [allergen] }), "allergen");
+  }
+  assert.deepEqual(normalize(["Nuts","peanut","tree nuts","Milk","prawns","sesame"]), {
+    excluded: ["peanut","tree_nut","dairy","shellfish"], unsupported: ["sesame"],
+  });
+  assert.equal(refusal(effective(profile, tighten(empty, { allergens: ["sesame"] })),
+    { ...item, allergens: [] }), "unsupported_allergen");
+});
+
+test("conversation rules intersect and limits only tighten", () => {
+  const strict = { value: 300, inclusive: false };
+  const inclusive = { value: 30, inclusive: true };
+  const rules = tighten(tighten(empty, { diet: "veg", allergens: ["nuts"], price: strict, minutes: inclusive }),
+    { diet: "jain", allergens: ["soy"], price: { ...strict, inclusive: true }, minutes: { ...inclusive, value: 60 } });
+  assert.deepEqual(rules.limits, { price: strict, minutes: inclusive });
+  assert.equal(within(300, rules.limits.price), false);
+  assert.equal(within(30, rules.limits.minutes), true);
+  assert.equal(within(30.01, rules.limits.minutes), false);
+  const policy = effective(profile, rules);
+  assert.deepEqual(policy.excluded, ["dairy","peanut","tree_nut","soy"]);
+  assert.equal(refusal(policy, { veg_type: "veg", jain_friendly: false, allergens: [] }), "diet");
+  assert.equal(refusal(policy, { veg_type: "egg", jain_friendly: true, allergens: [] }), "diet");
+});
+
+test("Atlas identity, browser boundary, revocation and durable policy", {
+  skip: process.env.VERIFY_ATLAS !== "1",
+}, async () => withDatabases(async (_, db) => {
+  const api = await identity(db);
+  const id = randomUUID();
+  const email = id + "@example.org";
+  const password = randomUUID();
+  const users = db.collection("accounts");
+  const created = [];
+  const origin = "https://twiggy.example";
+  async function post(data: object, cookie = "", mode: "browser" | "eval" = "browser", from = origin) {
+    const req = new NextRequest(origin + "/api", { method: "POST", body: JSON.stringify(data),
+      headers: { "Content-Type": "application/json", origin: from, cookie: "__Host-twiggy=" + cookie } });
+    return handleAccount(req, mode, async () => api);
+  }
+  try {
+    assert.equal((await post({ action: "read" })).status, 401);
+    assert.equal((await post({ action: "signup" }, "", "browser", "https://evil.example")).status, 403);
+    assert.equal((await post({ ...base, userId: id }, "", "eval")).status, 400);
+    const signup = await post({ action: "signup", email, password, profile });
+    assert.equal(signup.status, 200);
+    const cookie = signup.cookies.get("__Host-twiggy")!;
+    assert.ok(cookie.httpOnly && cookie.secure && cookie.sameSite === "strict");
+    const key = cookie.value;
+    const stored = await users.findOne({ email });
+    assert.ok(stored?.password.hash && stored.password.salt);
+    assert.ok(!JSON.stringify(stored).includes(password) && !JSON.stringify(stored).includes(key));
+    assert.ok(!JSON.stringify(await signup.json()).includes(password));
+    for (let i=0; i<2; i++) {
+      const response = await post(base, "", "eval");
+      const json = await response.json();
+      assert.deepEqual(Object.keys(json), ["token"]);
+      const principal = await api.bearer("Bearer " + json.token);
+      created.push(principal.userId);
+      assert.equal(principal.kind, "eval");
+      assert.equal((await post({ action: "profile", profile, version: 0 }, json.token)).status, 401);
+    }
+    assert.ok(!created[0].equals(created[1]));
+    assert.equal((await post({ action: "profile", profile, version: 0, userId: created[0] }, key)).status, 400);
+    assert.equal((await post({ action: "profile", profile: { ...profile, budget: 600 }, version: 0 }, key)).status, 200);
+    const issue = async () => (await (await post({ action: "issue" }, key)).json()).token;
+    const first = await issue();
+    const header = "Bearer " + first;
+    assert.ok(!JSON.stringify(await users.findOne({ email })).includes(first));
+    await assert.rejects(api.bearer(null), Refusal);
+    await assert.rejects(api.bearer("Bearer " + key), Refusal);
+    assert.equal((await post({ action: "read" }, first)).status, 401);
+    await Promise.all([api.bearer(header, { diet: "veg", allergens: ["nuts"] }),
+      api.bearer(header, { allergens: ["soy"], price: { value: 300, inclusive: false } })]);
+    const fresh = await identity(db);
+    const saved = await fresh.bearer(header);
+    assert.equal(saved.profile.budget, 600);
+    assert.equal(saved.version, 3);
+    assert.ok(saved.policy.diets.includes("veg"));
+    assert.deepEqual(new Set(saved.policy.excluded), new Set(["dairy","soy","peanut","tree_nut"]));
+    assert.equal(saved.policy.limits.price?.value, 300);
+    assert.equal((await post({ action: "limits", limits: {}, version: 1 }, key)).status, 409);
+    assert.equal((await post({ action: "limits", limits: {}, version: 3 }, key)).status, 200);
+    assert.deepEqual((await fresh.bearer(header)).policy.limits, {});
+    const second = "Bearer " + await issue();
+    await assert.rejects(fresh.bearer(header), Refusal);
+    assert.equal((await fresh.bearer(second)).kind, "regular");
+    await post({ action: "revoke" }, key);
+    await assert.rejects(fresh.bearer(second), Refusal);
+    await post({ action: "logout" }, key);
+    assert.equal((await post({ action: "read" }, key)).status, 401);
+    assert.equal((await post({ action: "login", email, password: randomUUID() })).status, 401);
+    const active = await post({ action: "login", email, password });
+    const activeCookie = active.cookies.get("__Host-twiggy")!.value;
+    await users.updateOne({ email }, { $set: { "session.expires": new Date(0) } });
+    assert.equal((await post({ action: "read" }, activeCookie)).status, 401);
+  } finally {
+    await users.deleteOne({ email });
+    await users.deleteMany({ _id: { $in: created }, kind: "eval" });
+  }
+}));

@@ -12,3 +12,7 @@
 # IN CASE OF CONFUSION OR UNSURITY 
 - ASk user and give him options between what to choose.
 - Do not pre-assume anything in case of confusion.
+
+
+# RULES
+- Do not implement more than 1 phase in a single sessions.

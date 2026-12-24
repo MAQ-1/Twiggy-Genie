@@ -1,0 +1,54 @@
+import "server-only";
+import { z } from "zod";
+
+// Midpoints of the v1 restaurant bounding boxes, used only without an address.
+export const centres = {
+  Bengaluru: { lat: 12.97146, lng: 77.5877 },
+  Mumbai: { lat: 19.07072, lng: 72.8796 },
+  Delhi: { lat: 28.61817, lng: 77.207675 },
+  Hyderabad: { lat: 17.39148, lng: 78.487025 },
+  Pune: { lat: 18.52122, lng: 73.86615 },
+  Chennai: { lat: 13.08131, lng: 80.282165 },
+};
+
+export const coordinates = z.object({
+  lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180),
+});
+export type Point = z.infer<typeof coordinates>;
+export const city = z.enum(Object.keys(centres) as (keyof typeof centres)[]);
+export const rating = z.number().min(0).max(5);
+export const spice = rating.int();
+export const vegType = z.enum(["veg", "egg", "nonveg"]);
+export const restaurantId = z.string().regex(/^R\d{3}$/);
+
+// Only audited words and dish variants can appear in display fields.
+const restaurantName = /^(Chaat|Dosa|Royal|Tadka|Sweet|Dragon|Tiffin|Desi|Spice|Urban|Masala|Green|Biryani|Grill|Coastal) (Hub|Express|Point|Corner|Junction|House|Cafe|Darbar|Kitchen|Co) [1-9]\d{0,2}$/;
+const dishes = new Set([
+  "Mysore Masala Dosa", "Chettinad Chicken", "Rava Upma", "Idli Sambar", "Medu Vada",
+  "Masala Dosa", "Lemon Rice", "Veg Manchurian", "Kung Pao Chicken", "Chilli Paneer",
+  "Schezwan Fried Rice", "Egg Fried Rice", "Veg Hakka Noodles", "Paneer Biryani",
+  "Egg Biryani", "Veg Dum Biryani", "Mutton Biryani", "Hyderabadi Chicken Biryani",
+  "Pav Bhaji", "Vada Pav", "Pani Puri", "Dabeli", "Bhel Puri", "Chicken Kathi Roll",
+  "Sprouts Chaat", "Paneer Tikka Salad", "Millet Khichdi", "Grilled Chicken Bowl",
+  "Quinoa Salad", "Rasmalai", "Fruit Custard", "Peanut Chikki", "Gulab Jamun",
+  "Chocolate Brownie", "Jeera Rice", "Chole Bhature", "Dal Makhani", "Aloo Paratha",
+  "Rogan Josh", "Butter Chicken", "Paneer Butter Masala", "Kadai Paneer",
+  "Veg Thali (Coastal)", "Fish Fry", "Crab Masala", "Prawn Curry",
+]);
+
+export const restaurant = coordinates.extend({
+  id: restaurantId, name: z.string().regex(restaurantName), city,
+  cuisine: z.enum(["South Indian", "Chinese", "Biryani", "Street Food", "Healthy",
+    "Desserts", "North Indian", "Seafood"]),
+  rating, open_hours: z.enum(["10:00-23:00", "18:00-02:00"]),
+  is_open: z.boolean(), price_band: z.int().min(1).max(4),
+});
+export const dish = z.object({
+  id: z.string().regex(/^D\d{4}$/), restaurant_id: restaurantId,
+  name: z.string().refine(name => dishes.has(name.replace(/ \((Large|Combo|Regular|Special)\)$/, ""))),
+  veg_type: vegType, jain_friendly: z.boolean(), spice_level: spice,
+  allergens: z.array(z.enum(["gluten", "tree_nut", "peanut", "soy", "dairy", "egg", "shellfish"])),
+  price: z.int().positive(), prep_minutes: z.int().positive(), rating,
+});
+export type Restaurant = z.infer<typeof restaurant>;
+export type Dish = z.infer<typeof dish>;

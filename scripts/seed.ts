@@ -1,11 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { z } from "zod";
+import { deepStrictEqual } from "node:assert";
+import { readCatalogue } from "./catalogue";
 import { reportFailure, withDatabases } from "./database";
-
-async function readDataset(name: string) {
-  const path = "1797832421911-twiggy_genie_v1/twiggy_genie_v1/" + name + ".json";
-  return JSON.parse(await readFile(path, "utf8")) as unknown;
-}
 
 async function seed() {
   const args = process.argv.slice(2);
@@ -14,20 +9,8 @@ async function seed() {
     process.exitCode = 1;
     return;
   }
-  const restaurantId = z.string().regex(/^R\d{3}$/);
-  const restaurants = z.array(z.looseObject({ id: restaurantId })).length(120)
-    .parse(await readDataset("restaurants"));
-  const dishes = z.array(z.looseObject({
-    id: z.string().regex(/^D\d{4}$/), restaurant_id: restaurantId,
-  })).length(3000).parse(await readDataset("dishes"));
-  const ids = new Set(restaurants.map(row => row.id));
-  const dishIds = new Set(dishes.map(row => row.id));
-  if (ids.size !== restaurants.length || dishIds.size !== dishes.length ||
-      !ids.has("R001") || !dishIds.has("D0001") ||
-      dishes.some(dish => !ids.has(dish.restaurant_id))) {
-    throw new Error("Invalid dataset IDs");
-  }
-  console.log("Validated 120 restaurant and 3000 dish IDs and references.");
+  const { restaurants, dishes } = await readCatalogue();
+  console.log("Validated JSON and CSV for 120 restaurants and 3000 dishes.");
   if (args.includes("--dry-run")) return;
 
   await withDatabases(async (app, test) => {
@@ -35,9 +18,15 @@ async function seed() {
     for (const [name, rows] of Object.entries({ restaurants, dishes })) {
       const collection = db.collection(name);
       await collection.createIndex({ id: 1 }, { unique: true });
+      if (name === "restaurants") await collection.createIndex({ city: 1, cuisine: 1, is_open: 1 });
+      else await collection.createIndex({ restaurant_id: 1 });
       await collection.bulkWrite(rows.map(row => ({
         replaceOne: { filter: { id: row.id }, replacement: row, upsert: true },
       })));
+    }
+    for (const [name, rows] of Object.entries({ restaurants, dishes })) {
+      const stored = await db.collection(name).find({}, { projection: { _id: 0, checkoutVersion: 0 } }).sort({ id: 1 }).toArray();
+      deepStrictEqual(stored, rows);
     }
     console.log(db === test ? "Seeded test database." : "Seeded app database.");
   });

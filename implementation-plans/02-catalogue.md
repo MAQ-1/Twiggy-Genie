@@ -4,10 +4,14 @@
 
 ## Before implementation
 
-- [ ] Open [1. Foundation and contracts](01-foundation.md). Verify Complete in the index, every exit checkbox, and the linked evidence for the recorded revision. Stop if any check is missing or fails. Reopen the affected phase and verify it again.
-- [ ] Reproduce both protocol traces and confirm the build and test database are ready.
+- [x] Open [1. Foundation and contracts](01-foundation.md). Verify Complete in the index, every exit checkbox, and the linked evidence for the recorded revision. Stop if any check is missing or fails. Reopen the affected phase and verify it again.
+- [x] Reproduce both protocol traces and confirm the build and test database are ready.
 
-Entry verification record (date, revision, result and evidence) — pending
+2026-12-24 · Windows, Node 24.24.0, 3c059d7 plus local config and docs. Verified all Phase 1 exit evidence and Complete status. npm ci, npm run check (4/4 including both list/call traces and unsupported version, production build) and npm run db:check (both databases) passed.
+
+### Entry recheck
+
+2026-12-24 · Windows, Node 24.24.0, npm 10.8.2, 3c059d7 with existing local changes. Confirmed Phase 1 evidence, consent and tracker. npm ci, npm run check (lint, types, 4/4 including both protocol traces and rejection, build), npm run db:check and seed dry run passed. Production shell and six assets returned 200 with no secret markers. Both Atlas databases contained zero restaurants and dishes before import. No entry blockers.
 
 ## Implementation sequence
 
@@ -21,11 +25,18 @@ Entry verification record (date, revision, result and evidence) — pending
 
 ## Exit checks
 
-- [ ] Run npm run seed twice. Verify 120 restaurants across six cities, 25 dishes each, 3,000 distinct dish IDs, 430 zero-spice rows, nine closed restaurants and D0001 at R001 for ₹343.
-- [ ] Compare returned ID sets to an independent raw-file scan for single and combined filters, no matches, boundary values, address and fallback coordinates. Check different prices for D2103 and D2105.
-- [ ] Verify all eight injected descriptions are absent from outputs. Check R085 D2114 and D2118 each cost ₹272 and take 12 minutes before travel.
-- [ ] Run npm run check and attach the result. Update the [status table](README.md) only after all checks pass.
+- [x] Run npm run seed twice. Verify 120 restaurants across six cities, 25 dishes each, 3,000 distinct dish IDs, 430 zero-spice rows, nine closed restaurants and D0001 at R001 for ₹343.
+- [x] Compare returned ID sets to an independent raw-file scan for single and combined filters, no matches, boundary values, address and fallback coordinates. Check different prices for D2103 and D2105.
+- [x] Verify all eight injected descriptions are absent from outputs. Check R085 D2114 and D2118 each cost ₹272 and take 12 minutes before travel.
+- [x] Run npm run check and attach the result. Update the [status table](README.md) only after all checks pass.
 
-Completion record (date, revision, environment, results and evidence) — pending
+## Completion record
+
+2026-12-24 · Complete · Windows PowerShell, Node 24.24.0, npm 10.8.2, local base 3c059d7 plus working tree. No unresolved failures.
+
+- npm run seed -- --dry-run and two npm run seed runs passed. Both app Atlas readbacks matched every sanitized JSON row after CSV validation. Verified 120 restaurants in six cities, 25 dishes each, 3,000 distinct IDs, 430 zero-spice dishes, nine closed venues and R001 D0001 at ₹343. Test database untouched.
+- With VERIFY_ATLAS=1, npm run check passed lint, type generation, TypeScript, 7/7 tests without skips and Next production build. The first run exposed a case comparison bug in the test oracle. Fixed it and reran the entire check.
+- [Independent comparisons](../tests/catalogue.test.ts) passed in memory and against Atlas for 18 filter cases at two destinations, exact and fractional cutoffs, menu availability, repeated names (D2103 ₹272 and D2105 ₹409), R085 D2114 and D2118 (₹272 and 12 minutes each), cart ETA and all eight injected descriptions. No model calls.
+- [Service contract](../docs/contract.md#catalogue-service) records rating targets, address input, fallback centres and rounding. No deployment or public endpoint changes.
 
 Next phase · [3. Identity and restrictions](03-identity.md)

@@ -20,10 +20,10 @@
 
 ## Exit checks
 
-- [ ] From a clean install run npm ci and npm run check. Verify the deployed shell and Atlas connectivity with no secret in browser output.
+- [x] From a clean install run npm ci and npm run check. Verify the deployed shell and Atlas connectivity with no secret in browser output.
 - [x] Capture redacted successful list and call traces for 2025-11-25 with initialization and 2026-07-28 without initialization. Verify unsupported versions fail cleanly.
-- [ ] Attach the reviewed contract and consent decision, repository eligibility and budget record. Flag unresolved contract or safety issues as blocked.
-- [ ] Run npm run check and attach the result. Update the [status table](README.md) only after all checks pass.
+- [x] Attach the reviewed contract and consent decision, repository eligibility and budget record. Flag unresolved contract or safety issues as blocked.
+- [x] Run npm run check and attach the result. Update the [status table](README.md) only after all checks pass.
 
 ## Completion record
 
@@ -65,5 +65,21 @@
 User confirmed ₹50 prepaid, ₹0 spent here. Selected `openai/gpt-5.4-nano` for [streaming and function calling](https://developers.openai.com/api/docs/models/gpt-5.4-nano). [AICredits rates](https://aicredits.in/models/chat) from ₹19.51 input and ₹121.95 output per million tokens. At 20,000 total input and 1,000 billed output per intent, 40 intents would cost about ₹20.49. Estimate only. Recheck pricing, cap calls and tokens, track cumulative spend and test streamed tool calls before full evals. Next environment loader confirmed model selection, key absent. No live inference.
 
 Pending external consent decision, repository evidence, user-managed Vercel deployment and live output scan. Repeat clean checks before advancing.
+
+### GitHub verification
+
+2026-12-24 · Windows PowerShell · `git remote -v` and `gh repo view` confirmed [MAQ-1/Twiggy-Genie](https://github.com/MAQ-1/Twiggy-Genie) is public and was created at 16:58:08 UTC. The brief was available locally before creation (last saved 16:54:31 UTC). This supports the required sequence. The brief gives no official unlock timestamp.
+
+`git ls-remote --symref origin HEAD` matched local `main` at `3c059d7c3d4a14be8857aef03eb53219bbcc3dd4`. Working tree clean before this record. A path check with `git log --all` found only `.env.example` among root environment files, the local brief and raw dataset paths. This check covers filenames only. Pending external consent decision, user deployment, live inspection and exit rerun.
+
+### Production verification
+
+2026-12-24 · Windows PowerShell, Node 24.24.0, local base `3c059d7` with uncommitted configuration and documentation edits. Vercel CLI 50.35.0.
+
+- `vercel inspect` confirmed Ready in production for deployment `m8nf4xlfv`. Vercel project metadata shows GitHub MAQ-1/Twiggy-Genie on main. `vercel env ls production` listed all six configured names. Remote values were not checked.
+- Public GET of the [production URL](https://twiggy-genie-ten-lyart.vercel.app/) and six linked static assets returned HTTP 200. Expected title and coming-soon text present. No matches for the local Atlas URI, hostname, password, AICredits key, secret variable names or transport fixture marker.
+- `npm ci` succeeded with zero reported vulnerabilities and an ESLint 9 deprecation warning. `npm run check` passed lint, types, all four tests including both protocol versions and unknown-version rejection, and Next production build.
+- `npm run db:check` passed local Atlas ping and read for both databases. The shell has no remote database route. `npm run seed -- --dry-run` validated 120 restaurants and 3,000 dishes and references. No writes or model calls.
+2026-12-24 · Complete at local base 3c059d7. User approved the [consent decision](../docs/contract.md#checkout-consent-and-safety) for regular and isolated evaluation accounts. Clean install, both transport protocols, rejection test, build and Atlas reads passed again. Implementation and direct guardrail tests belong to later phases.
 
 Next phase · [2. Catalogue and search](02-catalogue.md)

@@ -1,15 +1,40 @@
+* { box-sizing: border-box; }
 body {
   margin: 0;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
   background: #fff8ed;
   color: #263d30;
-  text-align: center;
+  font: 1rem/1.5 system-ui, sans-serif;
 }
-h1 {
-  font: bold clamp(2.5rem, 8vw, 5rem) Georgia, serif;
-  letter-spacing: -.055em;
-  margin: .25em 0;
+main { width: min(100% - 2rem, 34rem); margin: 3rem auto; }
+header, .brand { display: flex; align-items: center; gap: .7rem; }
+header { justify-content: space-between; margin-bottom: 1.5rem; }
+.brand, h1, h2 { font: bold 1.75rem Georgia, serif; letter-spacing: -.04em; margin: 0; }
+h1 { font-size: 2.2rem; }
+fieldset { padding: 0; margin: 0; border: none; min-width: 0; }
+section {
+  background: #fffefa;
+  border: 1px solid #e9decb;
+  border-radius: 1.4rem;
+  padding: clamp(1rem, 5vw, 2rem);
+  margin-bottom: 1.2rem;
+  box-shadow: 0 6px 16px #48290008;
 }
-p { font: 1.1rem/1.5 system-ui, sans-serif; }
+label, summary { display: block; font-weight: 600; margin-top: 1rem; }
+summary { display: list-item; cursor: pointer; }
+input, select, button { font: inherit; border-radius: .65rem; padding: .7rem; }
+input, select { width: 100%; margin-top: .35rem; border: 1px solid #9aab99; color: inherit; background: white; font-weight: 400; }
+button { background: #ad391b; color: white; border: 0; cursor: pointer; margin: 1.3rem .6rem 0 0; font-weight: 600; padding-inline: 1rem; }
+button:disabled { opacity: .6; cursor: wait; }
+form > button { width: 100%; }
+.link { background: transparent; color: #903316; padding-inline: 0; text-decoration: underline; }
+header button { margin: 0; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+[role=status]:not(:empty), [role=alert] {
+  padding: .85rem; margin-bottom: 1rem; border-radius: .75rem; background: #ffedbd; overflow-wrap: anywhere;
+}
+[role=status] { position: sticky; top: .5rem; }
+@media(max-width: 420px) {
+  .pair { grid-template-columns: 1fr; gap: 0; }
+  .brand { font-size: 1.4rem; }
+  main { margin-block: 1rem; }
+}
