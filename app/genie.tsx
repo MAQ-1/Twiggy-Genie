@@ -1,48 +1,61 @@
 "use client";
+import { useState, useRef, useEffect } from "react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Clock3,
+  Flame,
+  House,
+  IceCreamBowl,
+  Leaf,
+  MapPin,
+  ShoppingBag,
+  Sparkles,
+  UserRound,
+  Utensils,
+  Truck,
+  CheckCircle2,
+} from "lucide-react";
+import { GenieMark, Panel } from "./ui";
+import { Cuisines, Picks, Explore, Meal, Restaurant, type Cart, type Actions } from "./discovery";
+import type { Profile } from "../server/policy";
+import type { Discovery } from "./page";
+import { Basket, Checkout, Tracking, type Review } from "./orders";
+import { stream, type Update } from "./stream";
 import { Reply } from "./reply";
-import { GenieMark, Icon, Panel } from "./ui";
-import { Inspiration, Menus, type Venues } from "./discovery";
-import { useEffect, useRef, useState } from "react";
-import type { z } from "zod";
-import type { cart } from "../server/mcp";
 
-type Cart = z.infer<typeof cart>;
-type Update = {
-  mine?: boolean;
-  time?: number;
-  text?: string;
-  error?: string;
-  step?: string;
-  cart?: Cart;
-  confirmation?: string;
-  suggestion?: string;
-  settings?: boolean;
+type View = "Home" | "Explore" | "Genie" | "Orders";
+type Props = {
+  reload: () => void;
+  open: (signup?: boolean) => void;
+  profile?: Profile;
+  cities: string[];
+  data: Discovery;
+  loading: boolean;
+  refreshMenus: () => void;
+  draft: string;
+  setDraft: (s: string) => void;
 };
-async function stream(input: object, receive: (event: Update) => void) {
-  const response = await fetch("/api/genie", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-    signal: AbortSignal.timeout(35000),
-  });
-  if (!response.ok || !response.body) throw Error();
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  let pending = "";
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    const lines = (pending + value).split("\n");
-    pending = lines.pop()!;
-    for (const line of lines) receive(JSON.parse(line));
-  }
-}
-export default function Genie({ reload, open, city, menus, refreshMenus, draft, setDraft }: {
-  reload: () => void; open: (signup?: boolean) => void; city?: string;
-  menus?: Venues; refreshMenus: () => void; draft: string; setDraft: (text: string) => void;
-}) {
-  const [exploring, setExploring] = useState(true);
-  const [panel, setPanel] = useState<"menus" | "cart">();
-  const input = useRef<HTMLInputElement>(null);
+export default function Genie({
+  reload,
+  open,
+  profile,
+  cities,
+  data,
+  loading,
+  refreshMenus,
+  draft,
+  setDraft,
+}: Props) {
+  const city = profile?.city,
+    menus = data?.venues;
+  const [view, setView] = useState<View>("Home");
+  const [panel, setPanel] = useState<"cart" | "location" | "review">();
+  const [selected, select] = useState<string>();
+  const [cuisine, filter] = useState("");
+  const [order, track] = useState<string>();
+  const [quote, review] = useState<Review>();
+  const [notice, notify] = useState("");
   const [current, setCurrent] = useState<Cart>();
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,7 +67,7 @@ export default function Genie({ reload, open, city, menus, refreshMenus, draft, 
   useEffect(() => {
     const el = end.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages]);
+  }, [messages, view, current?.items.length]);
   useEffect(() => {
     if (!city) return;
     let sequence = 0;
@@ -93,144 +106,434 @@ export default function Genie({ reload, open, city, menus, refreshMenus, draft, 
       window.removeEventListener("offline", offline);
       document.removeEventListener("visibilitychange", read);
     };
-  }, [city]);
+  }, [city, profile]);
 
-  async function send(text: string) {
-    if (!text.trim() || busy) return;
-    setPanel(undefined);
-    if (!city) {
-      if (!draft) setDraft(text);
-      open();
-      return;
+  const locked = busy || loading || (!!city && (stale || !current));
+  const count = current?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
+  const close = () => setPanel(undefined);
+  function go(next: View, id?: string) {
+    close();
+    if (next === "Orders" && !city) return open();
+    if (next === "Orders") {
+      track(id);
+      refreshMenus();
     }
-    if (text === draft) setDraft("");
-    setExploring(false);
+    if (next === "Explore") {
+      select(id);
+      if (!id) filter("");
+    }
+    setView(next);
     window.scrollTo(0, 0);
+  }
+  function browse(c: string) {
+    go("Explore");
+    filter(c);
+  }
+  function showCart() {
+    if (!city) return open();
+    setPanel("cart");
+  }
+  async function change(id: string, n: number) {
+    if (!city) return open();
+    if (locked || !current) return;
+    if (n === 1 && !current.items.some(i=>i.id===id) && suggestion && messages.some((m) => m.suggestion === suggestion && m.dishId === id))
+      return send("add it");
     setBusy(true);
+    notify("");
     setConfirmation(undefined);
     setSuggestion(undefined);
-    setMessages((lines) => [...lines, { text, mine: true }]);
+    review(undefined);
     try {
-      await stream({ text, confirmation, suggestion }, (update) => {
-        if (update.suggestion) setSuggestion(update.suggestion);
-        if (update.settings) reload();
-        if (update.confirmation) setConfirmation(update.confirmation);
-        if (update.step || update.error || update.text) {
-          const message = { ...update, time: Date.now() };
-          setMessages((lines) => [...lines, message]);
-        }
-      });
+      await stream(
+        {
+          edit: {
+            dishId: id,
+            revision: current.revision,
+            ...(n ? { operation: "set", quantity: n } : { operation: "remove" }),
+          },
+        },
+        (event) => {
+          if (event.error) notify(event.error);
+          if (event.cart) {
+            setCurrent(event.cart);
+            setStale(false);
+          }
+        },
+      );
     } catch {
-      setMessages((lines) => [...lines, { error: "Connection lost. Check the cart before retrying." }]);
+      notify("Connection lost. Check your cart before retrying.");
     } finally {
       setBusy(false);
       refresh.current();
     }
   }
-  const chatting = !exploring;
-  function toggleView() {
-    setExploring(!exploring);
-    if (exploring) requestAnimationFrame(() => {
-      if (end.current) end.current.scrollTop = end.current.scrollHeight;
-    });
+  async function send(text: string) {
+    if (!text.trim() || busy) return;
+    if (!city) {
+      setDraft(text);
+      open();
+      return;
+    }
+    if (text === draft) setDraft("");
+    go("Genie");
+    setBusy(true);
+    notify("");
+    setConfirmation(undefined);
+    setSuggestion(undefined);
+    review(undefined);
+    setMessages((lines) => [...lines, { text, mine: true }]);
+    const activities = new Map<number, Update>();
+    try {
+      await stream({ text, confirmation, suggestion }, (update) => {
+        if (update.settings) reload();
+        if (update.cart)
+          setCurrent((prev) => (prev && prev.revision > update.cart!.revision ? prev : update.cart));
+        if (update.suggestion) setSuggestion(update.suggestion);
+        if (update.confirmation) setConfirmation(update.confirmation);
+        if (update.review) {
+          review(update.review);
+          setPanel("review");
+        }
+        if (update.activity) {
+          const prev = activities.get(update.activity.id);
+          activities.set(update.activity.id, update);
+          setMessages((lines) => (prev ? lines.map((l) => (l === prev ? update : l)) : [...lines, update]));
+        } else if (update.error || update.text || update.choices) {
+          const line = { ...update, time: Date.now() };
+          setMessages((lines) => [...lines, line]);
+        }
+      });
+    } catch {
+      setMessages((lines) => [...lines, { error: "Connection lost. Check your cart before retrying." }]);
+    } finally {
+      setBusy(false);
+      refresh.current();
+    }
   }
-  const close = () => setPanel(undefined);
-  function browse() {
-    if (!city) return open();
-    refreshMenus();
-    setPanel("menus");
-  }
-  const composer = <form className="composer" onSubmit={event => { event.preventDefault(); void send(draft); }}>
-    <input name="text" ref={input} value={draft} onChange={e=>setDraft(e.target.value)}
-      aria-label="Message Genie" placeholder={chatting ? "Message Genie…" : "Try “Find me a spicy dosa”…"}
-      maxLength={400} required autoComplete="off"/>
-    <div className="row">
-      <button type="button" className="plain" onClick={()=>open()}><Icon name="sliders"/>Preferences</button>
-      <button className="send" disabled={busy} aria-label="Send">{busy ? "…" : <Icon name="send"/>}</button>
+  const actions: Actions = { cart: current, locked, change, menu: (id) => go("Explore", id), ask: send };
+  const basket = (
+    <Basket
+      actions={actions}
+      menus={menus}
+      budget={profile?.budget ?? 0}
+      browse={() => browse("")}
+      review={() => send("preview")}
+    />
+  );
+  const composer = (
+    <form
+      className="composer"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send(draft);
+      }}
+    >
+      <GenieMark />
+      <input
+        aria-label="Message Genie"
+        name="text"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        maxLength={400}
+        autoComplete="off"
+        required
+        placeholder={view === "Home" ? "What are you craving today?" : "Message Genie…"}
+      />
+      <button className="send" aria-label="Send" disabled={busy || loading}>
+        <ArrowUpRight />
+      </button>
+    </form>
+  );
+  const prompts = (
+    <div className="chips prompts">
+      <button onClick={() => send("Suggest spicy food under ₹300")}>
+        <Flame />
+        Spicy under ₹300
+      </button>
+      <button onClick={() => send("Suggest a Jain dinner")}>
+        <Leaf />
+        Jain dinner
+      </button>
+      <button onClick={() => send("Suggest something sweet")}>
+        <IceCreamBowl />
+        Something sweet
+      </button>
+      <button onClick={() => send("Suggest a meal within 30 minutes")}>
+        <Clock3 />
+        In 30 min
+      </button>
     </div>
-  </form>;
-  const cart = <aside aria-live="polite">
-    {stale && <p role="alert">Disconnected · cart may be out of date</p>}
-    {current ? <>
-      <h3>{current.restaurantName || "Your cart is empty."}</h3>
-      {current.items.map(i => <div key={i.id} className="row dish">
-        <span>{i.quantity} × {i.name}</span><strong>₹{i.price * i.quantity}</strong>
-      </div>)}
-      {current.items.length > 0 ? <>
-        <div className="row"><strong>Total</strong><strong>₹{current.total}</strong></div>
-        <p>{current.etaMinutes} min · {current.address.line}, {current.address.city}</p>
-        {current.warnings.map(w=><p role="alert" key={w}>{w}</p>)}
-        <button disabled={busy || stale} onClick={()=>send("preview")}>Review order</button>
-        <button className="link" disabled={busy || stale} onClick={()=>{
-          if (window.confirm("Remove " + current.items.at(-1)?.name + " from your cart?")) void send("remove the last one");
-        }}>Remove last item</button>
-        <button className="link" disabled={busy} onClick={()=>{
-          close();
-          if (!draft) setDraft("Change the quantity of ");
-          requestAnimationFrame(()=>input.current?.focus());
-        }}>Edit with Genie</button>
-      </> : <button onClick={browse}>Browse restaurants</button>}
-    </> : "Checking cart…"}
-  </aside>;
-  return <>
-    <a href="#main" className="skip">Skip to Genie</a>
-    <header><div className="wrap row">
-      <button className="brand" aria-label="Explore cuisines" onClick={()=>setExploring(true)}><GenieMark/>Twiggy Genie</button>
-      <nav>
-        {city && <button className="plain location" onClick={()=>open()}><Icon name="pin"/>{city}</button>}
-        <button className="plain" aria-label="Restaurants" disabled={busy} onClick={browse}><Icon name="menu"/><span>Restaurants</span></button>
-        {city ? <>
-          <button className="plain" aria-label="Track order" disabled={busy} onClick={()=>send("Track order")}><Icon name="clock"/><span>Track order</span></button>
-          <button className="dark" aria-label="Cart" title="Open cart" onClick={()=>setPanel("cart")}><Icon name="bag"/>{stale ? "!" : current ? "₹"+current.total : "…"}</button>
-          <button className="plain" aria-label="Your profile" onClick={()=>open()}><Icon name="person"/></button>
-        </> : <>
-          <button className="plain" onClick={()=>open()}>Log in</button>
-          <button className="dark" onClick={()=>open(true)}>Sign up</button>
-        </>}
-      </nav>
-    </div></header>
-    <main id="main" className={"genie wrap" + (chatting ? " chatting" : "")}>
-      {!chatting ? <>
-        <section className="intro">
-          <GenieMark/>
-          <h1>What are you craving?</h1>
-          <p>I’m Genie, your food assistant. Tell me what you’re in the mood for.</p>
-          {composer}
-          {messages.length > 0 && <button className="link" onClick={toggleView}>Return to chat <Icon name="arrow"/></button>}
-          <div className="prompts">
-            <button className="outline" onClick={()=>send("Suggest something spicy")}><Icon name="flame"/>Spicy</button>
-            <button className="outline" onClick={()=>send("Suggest a healthy meal")}><Icon name="leaf"/>Healthy</button>
-            <button className="outline" onClick={()=>send("Suggest a meal under 30 minutes")}><Icon name="clock"/>Under 30 min</button>
-          </div>
-        </section>
-        <Inspiration ask={send}/>
-      </> : <>
-        <div className="conversation">
-          <div className="thread" ref={end} role="log" aria-label="Conversation with Genie">
-            <h1><GenieMark/>Ask Genie</h1>
-            {messages.map((line,i)=> line.step ? <small key={i}>{line.step}</small> :
-              <div key={i} className={line.mine ? "mine" : line.suggestion || line.confirmation ? "offer" : "reply"}>
-                {line.mine ? <p>{line.text}</p> : line.error ? <p role="alert">{line.error}</p> :
-                  <Reply text={line.text ?? ""} offer={line.suggestion} review={line.confirmation} time={line.time}/>}
-                {line.suggestion && suggestion === line.suggestion && line.text?.includes("Reply “yes”") &&
-                  <button disabled={busy} onClick={()=>send("add it")}>Add to cart</button>}
-                {line.confirmation && confirmation === line.confirmation && <>
-                  <button disabled={busy} onClick={()=>send("yes")}>Confirm and accept warnings</button>
-                  <button className="link" disabled={busy} onClick={()=>send("no")}>Decline</button>
-                </>}
-                {i === messages.length - 1 && !line.mine && (line.text?.startsWith("Order placed · ") ||
-                  /^[a-f0-9-]{36} · (PLACED|ACCEPTED|PREPARING|OUT_FOR_DELIVERY)$/.test(line.text ?? "")) &&
-                  <button disabled={busy} onClick={()=>send("Track order")}>{line.text?.startsWith("Order placed") ? "Track order" : "Refresh status"}</button>}
-              </div>)}
-            {busy && <small>Genie is checking…</small>}
-          </div>
-          {composer}
+  );
+  const status = (
+    <>
+      {stale && <p role="alert">Disconnected · Cart may be out of date</p>}
+      {notice && (
+        <p role="alert">
+          {notice}
+          <button className="link" onClick={() => notify("")}>
+            Dismiss
+          </button>
+        </p>
+      )}
+    </>
+  );
+  const empty = loading ? (
+    <div className="skeleton">Loading menus…</div>
+  ) : (
+    <p>
+      Couldn’t load the catalogue.{" "}
+      <button className="link" onClick={refreshMenus}>
+        Reload
+      </button>
+    </p>
+  );
+  const price = stale ? "!" : current ? "₹" + current.total : "";
+  return (
+    <>
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
+      <header>
+        <div className="wrap bar">
+          <button className="brand" onClick={() => go("Home")}>
+            <GenieMark />
+            Twiggy Genie
+          </button>
+          <button className="location" onClick={() => (city ? open() : setPanel("location"))}>
+            <MapPin />
+            {city ?? data?.city ?? "City"}
+            <ChevronDown />
+          </button>
+          <nav>
+            {(["Home", "Explore", "Genie", "Orders"] as const).map((v, i) => {
+              const Symbol = [House, Utensils, Sparkles, Truck][i];
+              return (
+                <button key={v} aria-current={v === view ? "page" : undefined} onClick={() => go(v)}>
+                  <Symbol />
+                  {v}
+                </button>
+              );
+            })}
+          </nav>
+          <button className="bag" aria-label="Cart" onClick={showCart}>
+            <ShoppingBag />
+            {count}
+            {price && <span>{price}</span>}
+          </button>
+          {city ? (
+            <button className="profile" aria-label="Your profile" onClick={() => open()}>
+              <UserRound />
+            </button>
+          ) : (
+            <>
+              <button className="plain login" onClick={() => open()}>
+                Log in
+              </button>
+              <button className="signup" onClick={() => open(true)}>
+                Sign up
+              </button>
+            </>
+          )}
         </div>
-        <section className="side"><h2>Your cart</h2>{cart}</section>
-      </>}
-    </main>
-    {panel && <Panel title={panel === "cart" ? "Your cart" : "Restaurants in " + city} close={close}>
-      {panel === "cart" ? cart : <Menus menus={menus} ask={send} retry={refreshMenus}/>}
-    </Panel>}
-  </>;
+      </header>
+      <main className={"wrap " + (view === "Genie" ? "chatting" : "")} id="main">
+        {!panel && status}
+        {view === "Home" && (
+          <>
+            <div className="hero">
+              <div>
+                <h1>
+                  Good food. <br />
+                  Just ask Genie.
+                </h1>
+                <p>Find local favourites that fit your taste, time and budget.</p>
+                {composer}
+                {prompts}
+              </div>
+            </div>
+            <Cuisines browse={browse} />
+            {menus ? (
+              <Picks menus={menus} actions={actions} budget={profile?.budget} browse={browse} />
+            ) : (
+              empty
+            )}
+            <p>
+              Photos illustrate cuisines.
+              {!city && " Delivery times use the city centre. Sign in for personalised results."}
+            </p>
+          </>
+        )}
+        {view === "Explore" &&
+          (menus ? (
+            <>
+              <div hidden={!!selected}>
+                <Explore
+                  key={cuisine}
+                  initial={cuisine}
+                  menus={menus}
+                  actions={actions}
+                  back={() => go("Home")}
+                />
+              </div>
+              {selected && (
+                <Explore
+                  key={selected}
+                  initial=""
+                  selected={selected}
+                  menus={menus}
+                  actions={actions}
+                  back={() => select(undefined)}
+                />
+              )}
+            </>
+          ) : (
+            empty
+          ))}
+        {view === "Orders" && (data ? <Tracking orders={data.orders} initial={order} /> : empty)}
+        {view === "Genie" && (
+          <div className="workspace">
+            <div className="conversation">
+              <div className="thread" ref={end} role="log" aria-label="Conversation with Genie">
+                <h2>
+                  <GenieMark />
+                  Ask Genie
+                </h2>
+                {!messages.length && (
+                  <>
+                    <p>Tell me what you’d like to eat, or start with a suggestion.</p>
+                    {prompts}
+                  </>
+                )}
+                {messages.map((line, i) => {
+                  const a = line.activity;
+                  if (a)
+                    return (
+                      <details key={i} className="activity">
+                        <summary>
+                          {a.state === "Completed" && <CheckCircle2 />}
+                          {a.label} · {a.state}
+                        </summary>
+                        <small>
+                          {a.name} {a.duration !== undefined && " · " + a.duration + " ms"} {a.result}
+                        </small>
+                        {a.state === "Completed" && ["preview_order", "add_to_cart"].includes(a.name) && (
+                          <small>Diet and declared allergens verified</small>
+                        )}
+                      </details>
+                    );
+                  if (line.mine)
+                    return (
+                      <p key={i} className="mine">
+                        {line.text}
+                      </p>
+                    );
+                  const choices = line.choices ?? (line.dishId ? [line.dishId] : []);
+                  const cards = choices.map((id) => {
+                    const r = menus?.find((v) => v.id === id || v.dishes.some((d) => d.id === id));
+                    const d = r?.dishes.find((d) => d.id === id);
+                    return r ? (
+                      d ? (
+                        <Meal key={id} r={r} d={d} actions={actions} />
+                      ) : (
+                        <Restaurant key={id} r={r} actions={actions} />
+                      )
+                    ) : null;
+                  });
+                  const tracking = line.text?.match(/^(?:Order placed · )?([a-f0-9-]{36})(?: · [A-Z_]+)?$/);
+                  return (
+                    <div className="reply" key={i}>
+                      <GenieMark />
+                      <div>
+                        {line.error ? (
+                          <p role="alert">{line.error}</p>
+                        ) : line.dishId && cards[0] ? (
+                          <>
+                            <div>{cards}</div>
+                            {line.suggestion === suggestion && <p>{line.text?.split("\n")[1]}</p>}
+                          </>
+                        ) : (
+                          <>
+                            {line.text && (
+                              <Reply
+                                text={line.text}
+                                offer={line.suggestion}
+                                review={line.confirmation}
+                                time={line.time}
+                              />
+                            )}
+                            {cards}
+                          </>
+                        )}
+                        {line.confirmation && line.confirmation === confirmation && quote && (
+                          <button onClick={() => setPanel("review")}>Review confirmation</button>
+                        )}
+                        {tracking && <button onClick={() => go("Orders", tracking[1])}>Track order</button>}
+                      </div>
+                    </div>
+                  );
+                })}
+                {busy && <small role="status">Genie is checking…</small>}
+              </div>
+              {!!messages.length && (
+                <div className="chips quick">
+                  {count > 0 && (
+                    <button disabled={busy} onClick={() => send("Make it two")}>
+                      Make it two
+                    </button>
+                  )}
+                  <button disabled={busy} onClick={() => send("Suggest something less spicy")}>
+                    Less spicy
+                  </button>
+                  <button disabled={busy} onClick={() => send("Suggest something under ₹300")}>
+                    Under ₹300
+                  </button>
+                  <button onClick={() => open()}>Preferences</button>
+                </div>
+              )}
+              {composer}
+            </div>
+            <div className="side">
+              <h2>Your cart</h2>
+              {city ? basket : <button onClick={() => open()}>Log in to order</button>}
+            </div>
+          </div>
+        )}
+      </main>
+      {count > 0 && (
+        <button className="mobileCart" onClick={showCart}>
+          <ShoppingBag />
+          {count} · View cart <strong>{price}</strong>
+        </button>
+      )}
+      {panel === "cart" && (
+        <Panel title="Your cart" close={close}>
+          {status}
+          {basket}
+        </Panel>
+      )}
+      {panel === "review" && quote && (
+        <Panel title="Review your order" close={close}>
+          <Checkout
+            key={quote.confirmationId}
+            quote={quote}
+            current={current}
+            budget={profile?.budget ?? 0}
+            busy={busy || stale}
+            send={send}
+            edit={()=>{setConfirmation(undefined);review(undefined);showCart()}}
+          />
+        </Panel>
+      )}
+      {panel === "location" && (
+        <Panel title="Delivery city" close={close}>
+          <p>Estimates use the city centre until you sign in.</p>
+          {cities.map((c) => (
+            <a key={c} href={"?city=" + c}>
+              {c}
+            </a>
+          ))}
+        </Panel>
+      )}
+    </>
+  );
 }

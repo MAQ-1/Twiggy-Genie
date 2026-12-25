@@ -25,3 +25,17 @@
 - Restaurant menus use authenticated MCP search and existing diet, allergen, price and ETA checks. [Photography](../docs/food-photography.md) illustrates cuisines. Cart refresh remains automatic. Tracking shows server status on request. Verification used browser viewports, with no physical device test.
 
 Next phase · [8. Release and handoff](08-release.md). Verify this phase alongside the evaluation evidence before release.
+
+## Food-first redesign
+
+Reopened 2026-12-25 IST on b9471a1. Verified 7.2 evidence on Windows Node 24.24.0 after excluding installed skill scripts from lint. VERIFY_ATLAS=1 npm run check passed including 27 tests and build. npm run test:conversation and Edge replay passed with zero orders. npm run eval repeated 36/40 and 16/16 with zero violations, estimated INR 0.372515. Retained published results. Live tracking is confined to the tracking screen with on-demand chat updates.
+
+### Redesign exit checks
+
+2026-12-25 IST · b9471a1 plus local changes · Windows, Node 24.24.0, headless Edge and Atlas.
+
+- Reused authenticated NDJSON and eight MCP tools. Added revision-bound cart controls, structured recommendations, preview details, execution events and owner-scoped recent orders. Guest browsing uses the public catalogue fields and city centre. Ratings stand in for unavailable popularity counts. Photos illustrate cuisines. The catalogue has no individual dish photos or prose descriptions.
+- VERIFY_ATLAS=1 npm run check passed lint, type checking, 27/27 tests and production build. npm run test:conversation passed without inference, including stale edits, streamed tool states, unavailable swaps and zero orders. The paid evaluation above is entry evidence, before changes to Genie follow-ups.
+- Edge production replay used temporary accounts. Zero horizontal overflow at 320, 390, 768 and 1440 on home, with menu, profile, conversation, cart, review and tracking checks at 390 and recommendations at 1366. Verified combined filters, closed menus, peanut exclusions, add and quantity edits, navigation and cancellation after live transition to Accepted.
+- First replay found an outstanding suggestion after button add. Routed acceptance through the existing suggestion workflow. Final replay verified no order before consent, a confirmed INR 100 order and a separate INR 2500 order only after two confirmations. Fixtures cleaned up.
+- No deployment or physical keyboard/device testing. Recheck evaluations and production in Phase 8.

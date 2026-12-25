@@ -17,8 +17,22 @@ const steps = {
 
 // Pass a request-local credential to the same HTTP adapter mounted at /mcp.
 // Its resolver rechecks the browser session and never rotates personal tokens.
-export async function genieTools(cookie: string, emit: (step: string) => void, signal: AbortSignal,
-  transport?: (request: Request) => Promise<Response>) {
+export type Activity = {
+  id: number;
+  name: keyof typeof steps;
+  label: string;
+  state: "Pending" | "Running" | "Completed" | "Failed";
+  duration?: number;
+  result?: string;
+};
+export async function genieTools(
+  cookie: string,
+  emit: (step: string) => void,
+  signal: AbortSignal,
+  transport?: (request: Request) => Promise<Response>,
+  report?: (activity: Activity) => void,
+  cartUpdated?: (result: unknown) => void,
+) {
   const deps = dependencies();
   const api = await deps.auth;
   const owner = await api.sessionOwner(cookie);
@@ -34,41 +48,73 @@ export async function genieTools(cookie: string, emit: (step: string) => void, s
     const key = JSON.stringify([name, args]);
     if (seen.size >= 8 || seen.has(key)) throw Error("Tool limit");
     seen.add(key);
+    const info = { id: seen.size, name, label: steps[name] };
+    report?.({ ...info, state: "Pending" });
     emit(steps[name]);
-    const version = "2026-07-28";
-    const method = "tools/call";
-    const response = await (transport ?? ((request: Request) => handleMcp(request, connect)))(
-      new Request("https://twiggy.local/mcp", {
-        method: "POST",
-        signal,
-        headers: {
-          authorization,
-          "content-type": "application/json",
-          accept: "application/json, text/event-stream",
-          "mcp-protocol-version": version,
-          "mcp-method": method,
-          "mcp-name": name,
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: seen.size,
-          method,
-          params: {
-            name,
-            arguments: args,
-            _meta: {
-              "io.modelcontextprotocol/protocolVersion": version,
-              "io.modelcontextprotocol/clientCapabilities": {},
-            },
+    const start = performance.now();
+    try {
+      report?.({ ...info, state: "Running" });
+      const version = "2026-07-28";
+      const method = "tools/call";
+      const response = await (transport ?? ((request: Request) => handleMcp(request, connect)))(
+        new Request("https://twiggy.local/mcp", {
+          method: "POST",
+          signal,
+          headers: {
+            authorization,
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+            "mcp-protocol-version": version,
+            "mcp-method": method,
+            "mcp-name": name,
           },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: seen.size,
+            method,
+            params: {
+              name,
+              arguments: args,
+              _meta: {
+                "io.modelcontextprotocol/protocolVersion": version,
+                "io.modelcontextprotocol/clientCapabilities": {},
+              },
+            },
+          }),
         }),
-      }),
-    );
-    const raw = await response.text();
-    const result = JSON.parse(raw.startsWith("event:") ? raw.split("data: ")[1] : raw).result
-      ?.structuredContent?.result;
-    if (result?.reason) throw new Refusal(409, result.reason, result.message);
-    return schema.parse(result);
+      );
+      const raw = await response.text();
+      const result = JSON.parse(raw.startsWith("event:") ? raw.split("data: ")[1] : raw).result
+        ?.structuredContent?.result;
+      if (result?.reason) throw new Refusal(409, result.reason, result.message);
+      const parsed = schema.parse(result);
+      if (name === "add_to_cart") cartUpdated?.(parsed);
+      const summary =
+        name === "search_restaurants"
+          ? result.restaurants.length + " restaurants"
+          : name === "get_menu"
+            ? result.restaurant.dishes.length + " dishes"
+            : name === "track_order" || name === "cancel_order"
+              ? result.status
+              : name === "place_order"
+                ? result.outcome
+                : result.items.length + " dishes · ₹" + result.total;
+      report?.({
+        ...info,
+        state: "Completed",
+        duration: Math.round(performance.now() - start),
+        result: summary,
+      });
+      return parsed;
+    } catch (error) {
+      report?.({
+        ...info,
+        state: "Failed",
+        duration: Math.round(performance.now() - start),
+        result: error instanceof Refusal ? error.reason : "Unavailable",
+      });
+      throw error;
+    }
   }
   return { owner, call, browser: (input: object) => api.browser(input, cookie, "genie") };
 }

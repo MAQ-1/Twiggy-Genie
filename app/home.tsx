@@ -14,15 +14,15 @@ type Account = {
   hasToken: boolean;
   version: number;
 };
-const cities = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
+export const cities = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
 const diets = { veg: "Vegetarian", jain: "Jain", eggetarian: "Eggetarian", nonveg: "Non-vegetarian" };
 
-function ProfileFields({ value }: { value?: Profile }) {
+function ProfileFields({ value,city }: { value?: Profile;city?:string }) {
   return <>
     <label>Delivery address<input name="addressLine" required maxLength={300}
       autoComplete="street-address" defaultValue={value?.addressLine} /></label>
     <div className="pair">
-      <label>City<select name="city" defaultValue={value?.city}>
+      <label>City<select name="city" defaultValue={value?.city??city}>
         {cities.map(city => <option key={city}>{city}</option>)}
       </select></label>
       <label>Diet<select name="diet" defaultValue={value?.diet}>
@@ -37,8 +37,8 @@ function ProfileFields({ value }: { value?: Profile }) {
         <label>Longitude<input name="lng" type="number" step="any" min="-180" max="180" defaultValue={value?.address?.lng} /></label>
       </div>
     </details>
-    <label>Allergens, separated by commas<input name="allergens" placeholder="Nuts, milk…"
-      defaultValue={value?.allergens.join(", ")} /></label>
+    <label className="allergens">Allergens, separated by commas<input name="allergens" placeholder="Nuts, milk…"
+      defaultValue={value?.allergens.join(", ").replaceAll("_"," ")} /></label>
     <small>We check dairy, gluten, soy, peanuts, tree nuts, eggs and shellfish.</small>
     <label>Default budget (₹)<input name="budget" type="number" min="0" required defaultValue={value?.budget} /></label>
   </>;
@@ -172,8 +172,9 @@ export default function Home({ discovery }: { discovery: Discovery }) {
       Twiggy cannot check for {account.policy.unsupported.join(", ")}. Ordering is paused until you clarify your allergens.
       <button className="link" onClick={()=>open()}>Edit restrictions</button>
     </p>}
-    <Genie draft={draft} setDraft={setDraft} key={account ? "member" : "guest"} city={account?.profile.city}
-      menus={account && account.version === discovery?.version && account.profile.city === discovery.city ? discovery.venues : undefined}
+    <Genie draft={draft} setDraft={setDraft} key={account ? "member" : "guest"} profile={account?.profile} cities={cities}
+      data={account ? account.version===discovery?.version && account.profile.city===discovery.city ? discovery:null : discovery?.version===undefined ? discovery:null}
+      loading={busy}
       refreshMenus={() => router.refresh()} open={open}
       reload={()=>{router.refresh(); void request("read").then(setAccount).catch(()=>setNotice("Reload to check your limits."));}} />
     {panel && <Panel title={account ? "Your profile" : signup ? "Create an account" : "Welcome back"} close={close}>
@@ -188,22 +189,23 @@ export default function Home({ discovery }: { discovery: Discovery }) {
               autoComplete={signup ? "new-password" : "current-password"} required /></label>
             {signup && <small>Use at least 12 characters.</small>}
           </>}
-          {(account || signup) && <ProfileFields value={account?.profile} />}
+          {(account || signup) && <ProfileFields value={account?.profile} city={discovery?.city} />}
           <button>{account ? "Save profile" : signup ? "Create account" : "Log in"}</button>
         </form>
         {!account && <button className="link" onClick={() => { setSignup(!signup); setNotice(""); }}>
           {signup ? "Already registered? Log in" : "New to Twiggy? Create account"}</button>}
       </section>
       {account && <>
+        {!!discovery?.orders.length&&<details><summary>Recent orders</summary>{discovery.orders.map(o=><p key={o.id}>{o.name} · ₹{o.total} · {new Date(o.placed).toLocaleDateString()}<small>{o.items.map(i=>i.quantity+" × "+i.name).join(", ")}</small></p>)}</details>}
         <section>
           <h2>Ordering restrictions</h2>
           <p>Every dish must satisfy {account.policy.diets.map(d => diets[d]).join(" and ")} rules.
-            {account.policy.excluded.length > 0 && " Excludes " + account.policy.excluded.join(", ") + "."}</p>
+            {account.policy.excluded.length > 0 && " Excludes " + account.policy.excluded.join(", ").replaceAll("_"," ") + "."}</p>
           {!!account.rules.allergens.length && <form key={"chat"+account.version} onSubmit={event => {
             event.preventDefault();
             void send("clarify", { version: account.version, allergens: split(new FormData(event.currentTarget).get("chat")) });
           }}>
-            <label>Additional conversation allergens<input name="chat" defaultValue={account.rules.allergens.join(", ")} /></label>
+            <label>Additional conversation allergens<input name="chat" defaultValue={account.rules.allergens.join(", ").replaceAll("_"," ")} /></label>
             <button>Update conversation allergens</button>
           </form>}
           <form key={account.version} onSubmit={event => {

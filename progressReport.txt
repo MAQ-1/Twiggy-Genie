@@ -25,12 +25,12 @@ Phase 7.1 · Genie accuracy improvements · Complete
 Local changes await release. Four unexercised tasks remain in docs/evaluations.md.
 Phase 7.2 · Genie conversation follow-ups · Complete
 Delhi API and Edge replays passed. 27/27 tests passed. Production verification pending.
-Phase 7.3 · Frontend polish · Complete and pushed to GitHub main at ea794b6
+Phase 7.3 · Food-first redesign · Complete · Prepared for GitHub main
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Verify Phase 7.3 and evaluation evidence, then confirm the Vercel deployment during Phase 8.
+Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
 
@@ -238,3 +238,16 @@ Evidence: implementation-plans/07-3-frontend.md#completion-record
 Verified that GitHub main advanced from a8da9e9 to ea794b6.
 The local skills commit 2c7e1d0 stayed on ui-polish.
 Vercel deployment and production checks remain unverified. Phase 8 is pending.
+
+2026-12-25 | Phase 7.3 | Food-first redesign | Complete locally
+Reopened frontend polish. Rechecked Phase 7.2 evidence, Atlas, Edge and Delhi replay.
+Entry evaluation repeated 36/40 and 16/16 with zero violations. Published results unchanged.
+Added guest discovery, filters, dietary warnings, menu and cart controls, Genie activity,
+structured checkout, recent orders and live tracking with chat updates on request.
+Fixed font imports and stale offer handling after button adds. Project lint excludes installed skills.
+Final VERIFY_ATLAS=1 npm run check passed lint, types, 27 tests and build. Expanded no-model
+replay and Edge checks passed including closed venues, allergies, cancellation, zero overflow
+at tested widths and explicit second confirmation for ₹2,500. Removed test fixtures.
+No open blockers. Physical device checks and production verification remain outstanding.
+Phase 8 next. No deployment or push this session.
+Evidence: implementation-plans/07-3-frontend.md#food-first-redesign

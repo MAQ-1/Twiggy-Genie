@@ -21,7 +21,7 @@ async function main() {
   );
   const { userId: owner } = await api.sessionOwner(cookie!);
   let suggestion: string | undefined, confirmation: string | undefined;
-  async function send(text: string) {
+  async function events(input:object) {
     const r = await POST(
       new NextRequest("https://test.local/api/genie", {
         method: "POST",
@@ -30,7 +30,7 @@ async function main() {
           "content-type": "application/json",
           cookie: "__Host-twiggy=" + cookie,
         },
-        body: JSON.stringify({ text, suggestion, confirmation }),
+        body: JSON.stringify(input),
       }),
     );
     assert.equal(r.status, 200);
@@ -38,6 +38,15 @@ async function main() {
       .trim()
       .split("\n")
       .map((x) => JSON.parse(x));
+    for(const {activity} of lines){
+      if(!activity)continue;
+      assert(!JSON.stringify(activity).includes(cookie!));
+      if(activity.state==="Completed")assert(activity.duration>=0);
+    }
+    return lines;
+  }
+  async function send(text:string){
+    const lines=await events({text,suggestion,confirmation});
     suggestion = lines.find((x) => x.suggestion)?.suggestion;
     confirmation = lines.find((x) => x.confirmation)?.confirmation;
     const answer = lines
@@ -88,6 +97,16 @@ async function main() {
     assert(confirmation);
     await send("no");
     await send("yes");
+    const current=(await events({cart:true})).find(e=>e.cart).cart;
+    const edit={operation:"set",dishId:current.items[0].id,quantity:3,revision:current.revision};
+    const changed=await events({edit});
+    assert.deepEqual(changed.filter(e=>e.activity).map(e=>e.activity.state),["Pending","Running","Completed"]);
+    assert.equal(changed.find(e=>e.cart).cart.items[0].quantity,3);
+    const stale=await events({edit});
+    assert(stale.some(e=>e.activity?.state==="Failed"));
+    assert.equal((await cart())[0].quantity,3);
+    await send("replace chicken kathi roll with dosa");
+    assert.equal((await cart())[0].dishId,edit.dishId);
     assert.equal(await db.collection("orders").countDocuments({ owner }), 0);
     console.log("Delhi conversation passed. Verified cart, interrupted preview, stale replies and zero orders.");
   } finally {

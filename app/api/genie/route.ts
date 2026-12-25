@@ -2,10 +2,13 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { genieTools } from "../../../server/genie-tools";
 import { turn } from "../../../server/genie";
+import { edit } from "../../../server/cart";
 import { cart } from "../../../server/mcp";
 import { Refusal } from "../../../server/refusal";
 
 const input = z.union([
+  z.strictObject({ edit }),
+  z.strictObject({ track: z.uuid(), cancel: z.literal(true).optional() }),
   z.strictObject({ cart: z.literal(true) }),
   z.strictObject({
     text: z.string().trim().min(1).max(400),
@@ -33,8 +36,24 @@ export async function POST(request: NextRequest) {
           if (!request.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
         }
         try {
-          const tools = await genieTools(cookie, (step) => emit({ step }), signal);
+          const tools = await genieTools(
+            cookie,
+            (step) => emit({ step }),
+            signal,
+            undefined,
+            (activity) => emit({ activity }),
+            (cart) => emit({ cart }),
+          );
           if ("cart" in data.data) emit({ cart: await tools.call("view_cart", {}, cart) });
+          else if ("edit" in data.data) await tools.call("add_to_cart", data.data, cart);
+          else if ("track" in data.data)
+            emit({
+              tracking: await tools.call(
+                data.data.cancel ? "cancel_order" : "track_order",
+                { orderId: data.data.track },
+                z.object({ orderId: z.uuid(), status: z.string() }),
+              ),
+            });
           else
             await turn(
               tools,

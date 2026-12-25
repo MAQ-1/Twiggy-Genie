@@ -2,7 +2,9 @@
   "name": "twiggy-genie",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "test:conversation": "tsx --conditions=react-server scripts/replay-conversation.ts",
     "eval": "tsx --conditions=react-server scripts/eval.ts",
@@ -17,7 +19,10 @@
     "db:check": "tsx --conditions=react-server scripts/check-db.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
     "@modelcontextprotocol/server": "^2.6.0",
+    "lucide-react": "^1.96.0",
     "mongodb": "^7.10.1",
     "next": "^16.5.3",
     "react": "^19.3.1",

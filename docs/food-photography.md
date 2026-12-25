@@ -10,3 +10,5 @@ These illustrative Unsplash photos are cropped to 700 × 520 and served locally 
 - [Seafood](https://images.unsplash.com/photo-1559847844-5315695dadae) — `public/food/7.webp`
 - [Biryani](https://images.unsplash.com/photo-1589302168068-964664d93dc0) — `public/food/8.webp`
 - [Desserts](https://images.unsplash.com/photo-1607920591413-4ec007e70023) — `public/food/11.webp`
+
+The home hero uses an original generated illustration of a meal with paneer, rice and naan, stored in `public/food/feast.webp`. All images are illustrative. Restaurant names, menus, constraints, ratings, prices and delivery times come from the catalogue.
