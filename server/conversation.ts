@@ -17,12 +17,16 @@ export function wantsPreview(text: string) {
 
 export type Suggestion = {
   id: string;
+  name?: string;
+  etaMinutes?: number;
   revision: number;
   price: number;
   venue: string;
   restaurantId: string;
   key: string;
   expires: number;
+  // Set once another message has come between, so a bare "ok" may answer that instead.
+  carried?: boolean;
 };
 
 export function currentSuggestion(

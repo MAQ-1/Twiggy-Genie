@@ -1,12 +1,16 @@
 import "server-only";
-import { restaurant } from "./catalogue";
+import { dishesIn, restaurant, restaurantIn, withoutDishNames, withoutRestaurants } from "./catalogue";
+import { maxQuantity } from "./cart";
 import type { Intent } from "./intent";
+import { describesOnly, wantsSweet } from "./replies";
 
 const cuisineNames = restaurant.shape.cuisine.options;
 const vague =
   /^(?:(?:i want|suggest|recommend|get me|order)\s+)?(?:something|anything)(?:\s+(?:nice|good|tasty|delicious|yummy))?[.!?]*$/i;
 const meal = /\b(?:breakfast|lunch|dinner|snack|meal|food|khana)\b/i;
 const dietary = /\b(?:jain|veg(?:etarian)?|eggetarian|gluten[ -]free|dairy[ -]free|vegan)\b/i;
+const asking =
+  /^\s*(?:\d|one\b|two\b|three\b|ek\b|do\b|teen\b)|\b(?:add|order|get|give|want|need|put|take|have|go with|chahiye|liye|bhej|daalo?|dal|de ?do|lo|karo|kar ?do|kar ?dijiye)\b/i;
 const edits = /\b(?:add|remove|swap|replace|delete|set|daal|hata|checkout|liye)\b/i;
 
 // Write 1,500 as 1500 and hours as minutes, so one number pattern reads every limit.
@@ -37,8 +41,36 @@ export function measure(prefix: string | undefined, digits: string, suffix = "")
   return { unit: "none", value } as const;
 }
 
+// How many the user asked for, when that is more or fewer than anyone can order.
+export function impossibleCount(text: string) {
+  const count = /\b(?:add|order|get|make it|want|need)\s+(-?\d+)(?!\s*(?:₹|\/-|rs|inr|rupees?|m(?:in|\b)|%|\d))/i.exec(withoutRestaurants(text));
+  const value = count ? Number(count[1]) : 1;
+  return value < 0 || value > maxQuantity ? value : undefined;
+}
+
 export function interpretRequest(text: string, model: Intent): Intent {
   const input = { ...model };
+  // The text decides which restaurant, how many dishes and which verb. Models drop or invent these.
+  input.restaurant = restaurantIn(text) ?? model.restaurant;
+  text = withoutRestaurants(text);
+  const named = dishesIn(text);
+  if (input.action === "add" && named.length > 1) input.dish = named[0];
+  const removal = /^(?:cart se )?(?:(?:ek|do|teen|\d+) )?(.+?) hata(?:o| ?do)[.!]?$/i.exec(text.trim());
+  if (removal && !/^(?:ek|isko|ise|yeh|ye|last(?: wala)?|limit|budget)$/i.test(removal[1]))
+    return { action: "remove", dish: removal[1] };
+  if (/^(?:please )?(?:don['’]?t|do not|never) (?:add|remove|delete|clear|cancel|order)\b/i.test(text))
+    input.action = "clarify";
+  else if (["add", "set"].includes(input.action) && /\b(?:remove|delete|hata(?:o| ?do)?)\b/i.test(text) && !/\badd\b/i.test(text))
+    input.action = "remove";
+  else if (input.action === "add" && /^(?:please )?make (?:the |my )?(?!it\b)/i.test(text)) input.action = "set";
+  // Naming a dish without asking for it is a search. "Preview" plus a dish means the dish.
+  if (input.action === "add" && !asking.test(text)) input.action = "suggest";
+  if (input.action === "preview" && /\b(?:something|anything|kuch)\b/i.test(text)) input.action = "suggest";
+  if (input.action === "preview" && input.dish && !/\b(?:preview|check ?out|order|bill)\b/i.test(text)) input.action = "add";
+  const mild = /\b(?:not|non|less|no|kam|nahin?)[ -](?:too |very |so |zyada )?(?:spicy|teekha|tikha)\b/i.test(text);
+  if (mild) delete input.spicy;
+  else if (/\b(?:spicy|teekha|tikha)\b/i.test(text)) input.spicy = true;
+  if (input.checkout && !/\b(?:check ?out|order|place|liye)\b/i.test(text)) delete input.checkout;
 
   // Match numeric tokens, so a price like 350 cannot authorize a zero-minute limit.
   if (input.restrictions) {
@@ -47,7 +79,7 @@ export function interpretRequest(text: string, model: Intent): Intent {
     const numbers = [...plain(text).matchAll(new RegExp(amount, "gi"))].map((m) => measure(m[1], m[2], m[3]));
     for (const key of ["price", "minutes"] as const) {
       const limit = input.restrictions[key];
-      if (limit && !numbers.some((n) => (n.unit === key || n.unit === "none") && n.value === limit.value))
+      if (limit && (!limit.value || !numbers.some((n) => (n.unit === key || n.unit === "none") && n.value === limit.value)))
         delete input.restrictions[key];
     }
   }
@@ -55,7 +87,13 @@ export function interpretRequest(text: string, model: Intent): Intent {
   const cuisine = cuisineNames.find((name) =>
     new RegExp("\\b" + name.replace(/s$/, "") + "s?\\b", "i").test(text),
   );
-  if (cuisine) input.cuisine = cuisine;
+  const sweet = wantsSweet(withoutDishNames(text));
+  if (input.dish && describesOnly(input.dish)) delete input.dish;
+  if (cuisine || sweet) input.cuisine = cuisine ?? "Desserts";
+  else if (!input.cuisine || !text.toLowerCase().includes(input.cuisine.toLowerCase().replace(/s$/, "")))
+    delete input.cuisine;
+  if (sweet && !input.dish && ["add", "clarify", "list", "preview", "set"].includes(input.action))
+    return { ...input, action: "suggest" };
   if (edits.test(text) || ["track", "cancel", "preview", "remove", "set", "swap"].includes(input.action))
     return input;
 

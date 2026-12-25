@@ -28,11 +28,13 @@ Delhi API and Edge replays passed. 27/27 tests passed. Production verification p
 Phase 7.3 · Food-first redesign · Complete · Prepared for GitHub main
 Phase 7.4 · Review fixes · Complete
 Sessions 1 to 3, chat safety, MCP and frontend, complete on ui-polish. 58/58 tests passed.
+Phase 7.5 · Genie understanding · Complete
+Sessions 1 to 3 complete locally. 84/84 tests passed. Benchmark record in temp/tests/record.md.
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Phase 8, release and handoff. Start with ARCHITECTURE.md.
+Choose the production model. Then Phase 8, release and handoff. Start with ARCHITECTURE.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -296,3 +298,54 @@ docs/eval-results.json was changed at 20:19 IST by an evaluation started elsewhe
 Left as is, and docs/evaluations.md not updated. Not committed or deployed.
 No blockers. Phase 8, release, is next.
 Evidence: implementation-plans/07-4-review-fixes.md#session-3-record
+
+2026-12-25 | Outside the phases | Genie behaviour benchmark | Measured, nothing fixed
+Added temp/tests/cases.ts and benchmark.ts, kept out of npm test. It runs only with
+--run, has a spending cap and uses the test database with temporary accounts.
+Seeded the test database catalogue with npm run seed -- --test.
+Two passes made 565 GPT-6 Luna calls for about ₹6.40, recorded in the test ledger only.
+Final pass, two repeats: 150 of 250 cases reliable, 7 mixed, 93 failing. 61 of 62 cases
+that skip the model passed. No unapproved orders and no restricted dish in a cart.
+Main causes: the model sees only the latest message, so short follow-ups get "Which dish
+do you mean?". "from Sweet Corner 85" can set a ₹85 limit and never adds the dish. "make
+it 0" sets a ₹0 limit. "remove the limit" emptied the cart once in three tries. "main anda
+nahi khata" is not recorded.
+Lint, types and npm test passed, 36 passed and 5 Atlas tests skipped. No app code changed.
+Not committed. Next: decide which findings to fix before Phase 8.
+Evidence: temp/tests/results.json
+
+2026-12-25 | Phase 7.5 | Genie understanding session 1, misread messages | Complete locally
+Rechecked 49edb70 on Node 24.24.0 with lint, types, 58/58 Atlas tests, build and replay.
+User approved lifting price and time limits in chat, vegan as vegetarian without dairy or
+egg, and keeping guardrails in code instead of a second model.
+Fixed restaurant numbers read as prices, zero limits, a limit request emptying the cart,
+missed Hinglish, meat and vegan restrictions, questions changing the diet, cancelling,
+clearing the cart and silent loss of a second dish. Blank model fields are ignored.
+VERIFY_ATLAS=1 checks passed lint, types, 70/70 tests, build and Delhi replay.
+Same 65 benchmark cases: GPT-5.4 Nano 30 to 54, GPT-6 Luna 35 to 56, no regressions.
+Benchmark spend so far about ₹9.43, in the test ledger only. Temporary accounts removed.
+The local model is now openai/gpt-5.4-nano, set by the user. Production is unchanged.
+Not run: npm run eval, browser checks and the other benchmark groups. Not committed or
+deployed. No blockers. Session 2 is next.
+Evidence: implementation-plans/07-5-understanding.md#session-1-record
+
+2026-12-25 | Phase 7.5 | Genie understanding sessions 2 and 3 | Complete locally
+Short replies, cart questions, bare limits and comparisons now work without the model.
+Dish questions are answered from catalogue tags. The model sees the cart, the current
+suggestion and the last search, and can't add a dish that isn't typed or listed there.
+VERIFY_ATLAS=1 checks passed lint, types, 81/81 tests, build and Delhi replay.
+Original 250 benchmark cases: GPT-6 Luna 150 to 249, GPT-5.4 Nano 245. No unapproved orders.
+User approved ₹5 more. Spent about ₹4.45, about ₹13.88 in total, in the test ledger only.
+Finding: 18 simultaneous orders at one restaurant took up to 16.7 s. None lost or repeated.
+Not run: npm run eval, browser checks, MCP Inspector. Not committed or deployed.
+No blockers. Choose the production model, then Phase 8.
+Evidence: implementation-plans/07-5-understanding.md#session-2-and-3-record
+
+2026-12-25 | Phase 7.5 | Fixes after the user's own test | Complete locally
+Suggestions now last through questions and a refresh. "Add that dish" works without the model.
+Sweet cravings only get desserts. A bare "ok" after another message asks before adding.
+VERIFY_ATLAS=1 checks passed lint, types, 84/84 tests, build and Delhi replay. Edge check passed.
+Not rerun: benchmark cases that need a model. Not committed or deployed, so production is unchanged.
+Test ledger reads ₹45.53 but about ₹14.6 was spent. Blocked calls in free checks booked the rest.
+Next: commit and deploy when the user approves, and choose the production model.
+Evidence: implementation-plans/07-5-understanding.md#session-4-record-fixes-after-the-users-own-test

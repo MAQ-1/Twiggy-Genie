@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { interpretRequest, cuisineMatches, similarity } from "../server/request";
+import { interpretRequest, impossibleCount, cuisineMatches, similarity } from "../server/request";
 
 test("vague preferences need clarification, constrained meals do not", () => {
   for (const text of ["Something good!", "suggest anything nice", "something nice"])
@@ -33,6 +33,28 @@ test("a numeric substring cannot become a second restriction", () => {
       .restrictions,
     { price, minutes },
   );
+});
+
+test("the text decides the restaurant, the verb and impossible counts", () => {
+  const at = interpretRequest("add Gulab Jamun from Biryani Express 31", { action: "add", restaurant: "Express" });
+  assert.equal(at.restaurant, "Biryani Express 31");
+  assert.equal(at.cuisine, undefined);
+  for (const text of ["idli hata do", "ek idli hata do"])
+    assert.deepEqual(interpretRequest(text, { action: "preview", restaurant: "Hata Do" }), { action: "remove", dish: "idli" });
+  assert.equal(interpretRequest("remove the dosa", { action: "add", dish: "dosa" }).action, "remove");
+  assert.equal(interpretRequest("don't add Masala Dosa", { action: "add", dish: "Masala Dosa" }).action, "clarify");
+  assert.equal(interpretRequest("add dosa", { action: "add", dish: "dosa", checkout: true }).checkout, undefined);
+  assert.equal(interpretRequest("chicken under 200", { action: "add", dish: "chicken" }).action, "suggest");
+  for (const text of ["2 masala dosa", "I want a masala dosa", "mujhe masala dosa chahiye"])
+    assert.equal(interpretRequest(text, { action: "add", dish: "masala dosa" }).action, "add", text);
+  assert.equal(interpretRequest("let's go with that dosa", { action: "preview", dish: "Masala Dosa" }).action, "add");
+  assert.equal(interpretRequest("Order something spicy", { action: "preview" }).action, "suggest");
+  assert.equal(interpretRequest("kuch teekha khana hai", { action: "suggest" }).spicy, true);
+  assert.equal(interpretRequest("something not spicy", { action: "suggest", spicy: true }).spicy, undefined);
+  assert.equal(impossibleCount("add 100 dosas"), 100);
+  assert.equal(impossibleCount("add -2 dosas"), -2);
+  for (const text of ["add 2 dosas", "I want 100 rupees off", "make it 50", "add dosa from Royal Co 119"])
+    assert.equal(impossibleCount(text), undefined, text);
 });
 
 test("preserve specific varieties and separate cuisine searches from restaurant lists", () => {

@@ -2,14 +2,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   approves,
+  asksAbout,
   claimsAllergy,
   explicitRules,
   hinglish,
+  liftsLimit,
   mentionsDiet,
   newLimit,
   onlyNamesDish,
   removeCount,
   statedAllergens,
+  trimAllergen,
 } from "../server/statements";
 import { menuPhrase, withoutDishNames } from "../server/catalogue";
 import { interpretRequest } from "../server/request";
@@ -183,4 +186,45 @@ test("counts, doubling, polite requests and Hinglish", () => {
   assert.equal(politeRequest("can you deliver?"), "can you deliver?");
   assert(hinglish("mujhe dosa chahiye"));
   assert(!hinglish("no thanks, show me the dal makhani"));
+});
+
+test("limits lift only on a clear request, and zero is never a limit", () => {
+  for (const [text, kind] of [
+    ["remove the limit", "all"], ["no limit", "all"], ["forget the budget", "price"],
+    ["remove my price limit", "price"], ["clear the time limit", "minutes"], ["budget hata do", "price"],
+  ])
+    assert.equal(liftsLimit(text), kind, text);
+  for (const text of ["remove the dosa", "remove my allergy limit", "no", "don't remove the limit", "is there a limit?"])
+    assert.equal(liftsLimit(text), undefined, text);
+  assert.equal(newLimit("increase the limit to 600", false), 600);
+  assert.equal(newLimit("increase the time limit to 40", false), undefined);
+  assert.equal(newLimit("0", true), undefined);
+  assert.deepEqual(explicitRules("under 0"), {});
+  assert.deepEqual(explicitRules("dosa under 300 from Royal Co 19"), { price: { value: 300, inclusive: false } });
+});
+
+test("questions about a dish are not restrictions, but a claim in a question is", () => {
+  for (const text of ["is this vegetarian?", "does it contain nuts?", "isme doodh hai kya?", "Is Masala Dosa vegan?"]) {
+    assert(asksAbout(text), text);
+    assert.deepEqual(explicitRules(text), {}, text);
+  }
+  assert.deepEqual(explicitRules("I'm allergic to nuts, is this safe?").allergens, ["nuts"]);
+  assert.deepEqual(explicitRules("is this ok? no dairy please").allergens, ["dairy"]);
+  assert.equal(explicitRules("do you have jain food?").diet, "jain");
+});
+
+test("a model phrase is trimmed to its allergen only when nothing else is lost", () => {
+  assert.deepEqual(trimAllergen("peanuts fine"), ["peanuts"]);
+  assert.deepEqual(trimAllergen("doodh nahi chalega"), ["doodh"]);
+  for (const name of ["kiwi", "peanuts and kiwi", "mustard seed oil"]) assert.deepEqual(trimAllergen(name), [name]);
+});
+
+test("Hinglish refusals, meat and vegan statements tighten restrictions", () => {
+  assert.deepEqual(statedAllergens("main anda nahi khata"), ["anda"]);
+  assert.deepEqual(statedAllergens("doodh aur kaju nahi chalega").sort(), ["doodh", "kaju"]);
+  assert.deepEqual(statedAllergens("Egg Biryani nahi chahiye"), []);
+  assert.deepEqual(explicitRules("vegan food please"), { diet: "veg", allergens: ["dairy", "egg"] });
+  assert.deepEqual(explicitRules("I'm not vegan"), {});
+  for (const text of ["I don't eat meat", "non-veg nahi khata", "no non-veg please"])
+    assert.equal(explicitRules(text).diet, "veg", text);
 });

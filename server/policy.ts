@@ -24,13 +24,13 @@ export const profile = evalProfile.extend({
 export type Profile = z.infer<typeof evalProfile> & Partial<z.infer<typeof profile>>;
 
 const words: Record<Allergen, string> = {
-  peanut: "nut peanut groundnut mungfali",
+  peanut: "nut peanut groundnut mungfali moongfali mungphali moongphali",
   tree_nut: "nut tree_nut cashew almond walnut pistachio hazelnut pecan kaju badam akhrot pista",
-  dairy: "milk paneer cheese ghee butter curd lactose",
-  egg: "egg",
+  dairy: "milk paneer cheese ghee butter curd lactose doodh dahi",
+  egg: "egg anda ande",
   gluten: "wheat maida",
   soy: "soya soybean tofu",
-  shellfish: "prawn shrimp crab lobster seafood",
+  shellfish: "prawn shrimp crab lobster seafood jhinga jheenga",
 };
 const aliases = new Map<string, Allergen[]>();
 for (const allergen of Object.keys(words) as Allergen[])

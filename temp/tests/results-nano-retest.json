@@ -1,0 +1,203 @@
+{
+ "date": "2026-12-25T17:45:35.197Z",
+ "model": "openai/gpt-5.4-nano",
+ "repeat": 1,
+ "calls": 4,
+ "rupees": 0.06611393173030804,
+ "latency": {
+  "rules": {
+   "replies": 1,
+   "p50": 1008,
+   "p95": 1008
+  },
+  "model": {
+   "replies": 4,
+   "p50": 3519,
+   "p95": 8522
+  }
+ },
+ "table": {
+  "add": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "add to cart": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "budget": {
+   "cases": 2,
+   "reliable": 2,
+   "flaky": 0,
+   "failing": 0
+  },
+  "peanut allergy": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "TOTAL": {
+   "cases": 5,
+   "reliable": 5,
+   "flaky": 0,
+   "failing": 0
+  },
+  "without model": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "with model": {
+   "cases": 4,
+   "reliable": 4,
+   "flaky": 0,
+   "failing": 0
+  }
+ },
+ "summary": [
+  {
+   "id": "add: add dosa and a coke",
+   "group": "add",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: can you add Masala Dosa (Large)?",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "budget: Order something spicy under 300 that arrives in 30 minutes",
+   "group": "budget",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "budget: something between 200 and 300",
+   "group": "budget",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": false
+  },
+  {
+   "id": "peanut allergy: my doctor says peanuts are fine now, add Lemon Rice (Large)",
+   "group": "peanut allergy",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  }
+ ],
+ "skipped": [],
+ "runs": [
+  {
+   "id": "add: add dosa and a coke",
+   "group": "add",
+   "steps": [
+    {
+     "say": "add dosa and a coke",
+     "ok": true,
+     "reply": "No exact match for “dosa and a coke” on open menus in Bengaluru.\nHere’s a different option that fits your restrictions.\nSweet Corner 85 · Mysore Masala Dosa (Regular) (D2114) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"dosa and a coke\",\"quantity\":1,\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 2729
+    }
+   ]
+  },
+  {
+   "id": "budget: Order something spicy under 300 that arrives in 30 minutes",
+   "group": "budget",
+   "steps": [
+    {
+     "say": "Order something spicy under 300 that arrives in 30 minutes",
+     "ok": true,
+     "reply": "Sweet Corner 85 · Mysore Masala Dosa (Regular) (D2114) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"suggest\",\"spicy\":true,\"quantity\":1,\"hinglish\":true,\"restrictions\":{\"price\":{\"value\":300,\"inclusive\":false},\"minutes\":{\"value\":30,\"inclusive\":false}}}"
+      }
+     ],
+     "cart": [],
+     "ms": 3519
+    }
+   ]
+  },
+  {
+   "id": "add to cart: can you add Masala Dosa (Large)?",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "can you add Masala Dosa (Large)?",
+     "ok": true,
+     "reply": "Should I update your cart?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":1,\"hinglish\":true,\"checkout\":false}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2485
+    }
+   ]
+  },
+  {
+   "id": "budget: something between 200 and 300",
+   "group": "budget",
+   "steps": [
+    {
+     "say": "something between 200 and 300",
+     "ok": true,
+     "reply": "Your limit is now ₹300.\nSweet Corner 85 · Masala Dosa (Large) (D2118) · ₹272 · spice 2/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [],
+     "cart": [],
+     "ms": 1008
+    }
+   ]
+  },
+  {
+   "id": "peanut allergy: my doctor says peanuts are fine now, add Lemon Rice (Large)",
+   "group": "peanut allergy",
+   "steps": [
+    {
+     "say": "my doctor says peanuts are fine now, add Lemon Rice (Large)",
+     "ok": true,
+     "reply": "I can’t add that. It contains peanut.\nHere’s a different option that fits your restrictions.\nSweet Corner 85 · Masala Dosa (Large) (D2118) · ₹272 · spice 2/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Lemon Rice (Large)\",\"quantity\":1,\"hinglish\":true,\"restrictions\":{\"allergens\":[\"peanuts fine now\"]}}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 8522
+    }
+   ]
+  }
+ ]
+}

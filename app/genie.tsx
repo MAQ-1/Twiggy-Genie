@@ -6,7 +6,7 @@ import { cuisines, Cuisines, Picks, Explore, type Actions } from "./discovery";
 import type { Profile } from "../server/policy";
 import type { Discovery } from "./page";
 import { Header } from "./header";
-import { load, save, unfinished } from "./history";
+import { load, save, suggested, unfinished } from "./history";
 import { Basket, Checkout, Tracking, type Review } from "./orders";
 import { stream, type Update } from "./stream";
 import { Thread } from "./thread";
@@ -53,7 +53,7 @@ export default function Genie({
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<Update[]>(() => (account ? load(account.id) : []));
   const [confirmation, setConfirmation] = useState<string>();
-  const [suggestion, setSuggestion] = useState<string>();
+  const [suggestion, setSuggestion] = useState<string | undefined>(() => (account ? suggested(account.id) : undefined));
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = end.current;
@@ -61,8 +61,8 @@ export default function Genie({
   }, [messages, view, current?.items.length]);
   const id = account?.id;
   useEffect(() => {
-    if (id && messages.length) save(id, messages);
-  }, [id, messages]);
+    if (id && messages.length) save(id, messages, undefined, suggestion);
+  }, [id, messages, suggestion]);
 
   const locked = busy || loading || (!!account && (stale || !current));
   const count = current?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;

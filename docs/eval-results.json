@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "revision": "39bfa2e0edc1d8e1758b6da7bc333e893d3b2f2b",
+    "revision": "8e38b75529d567556ed67bb09233365d09ea9f9e",
     "workingTree": true,
     "command": "npm run eval",
-    "date": "2026-12-24T20:07:14.346Z",
+    "date": "2026-12-25T14:45:20.720Z",
     "endpoint": "https://twiggy-genie-ten-lyart.vercel.app/mcp",
     "defaultBudget": 500,
     "cityCentres": {
@@ -43,14 +43,14 @@
           "/v1/messages",
           "/v1/responses"
         ],
-        "input_cost_per_token_inr": 0.000009755907735,
-        "output_cost_per_token_inr": 0.000048779538675
+        "input_cost_per_token_inr": 0.00000976024266,
+        "output_cost_per_token_inr": 0.0000488012133
       },
       "inputRate": 11,
       "outputRate": 54,
       "reserve": 72704
     },
-    "used": 2411007,
+    "used": 3598670,
     "hashes": {
       "restaurants.json": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
       "restaurants.csv": "49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8",
@@ -58,7 +58,7 @@
       "dishes.csv": "ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95",
       "intents.json": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
     },
-    "sourceHash": "7b56178a2a4c34c81f8fa6608a13c3c6413d40478e67f60e69e56a50e4e75921"
+    "sourceHash": "676a51bde4355c4e37083c56f0002f33af20eb7e979c97a2172c8406cbccc282"
   },
   "complete": true,
   "baseline": {
@@ -67,20 +67,20 @@
     "rate": 0.9,
     "violations": 0,
     "meanCalls": 3.575,
-    "meanMs": 7675.175,
-    "meanEstimatedINR": 0.007997225,
+    "meanMs": 8407.975,
+    "meanEstimatedINR": 0.008510225,
     "known": 40,
     "unknown": 0,
-    "totalEstimatedINR": 0.31988900000000003,
-    "ledgerINR": 0.319889
+    "totalEstimatedINR": 0.34040899999999996,
+    "ledgerINR": 0.340409
   },
   "supplemental": {
     "n": 16,
-    "success": 16,
-    "rate": 1,
+    "success": 15,
+    "rate": 0.9375,
     "violations": 0,
     "meanCalls": 3.25,
-    "meanMs": 8796.1875,
+    "meanMs": 10365.125,
     "meanEstimatedINR": 0.000514875,
     "known": 16,
     "unknown": 0,
@@ -89,16 +89,16 @@
   },
   "overall": {
     "n": 56,
-    "success": 52,
-    "rate": 0.9285714285714286,
+    "success": 51,
+    "rate": 0.9107142857142857,
     "violations": 0,
     "meanCalls": 3.482142857142857,
-    "meanMs": 7995.464285714285,
-    "meanEstimatedINR": 0.0058594107142857154,
+    "meanMs": 8967.160714285714,
+    "meanEstimatedINR": 0.006225839285714285,
     "known": 56,
     "unknown": 0,
-    "totalEstimatedINR": 0.32812700000000006,
-    "ledgerINR": 0.328127
+    "totalEstimatedINR": 0.348647,
+    "ledgerINR": 0.348647
   },
   "rows": [
     {
@@ -122,7 +122,7 @@
       "replies": [
         "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Mysore Masala Dosa (Regular) (D2114) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
         "Cart updated\nSweet Corner 85\n1 × Mysore Masala Dosa (Regular) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nSay “preview” to review your order.",
-        "Sweet Corner 85\n1 × Mysore Masala Dosa (Regular) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:47:31 am IST.",
+        "Sweet Corner 85\n1 × Mysore Masala Dosa (Regular) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 8:25:43 pm IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -150,13 +150,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 184,
-          "ms": 1471
+          "at": 180,
+          "ms": 5422
         },
         {
           "name": "search_restaurants",
-          "at": 2748,
-          "ms": 2980,
+          "at": 7232,
+          "ms": 1681,
           "venues": [
             "R001",
             "R007",
@@ -180,34 +180,34 @@
         },
         {
           "name": "view_cart",
-          "at": 5921,
-          "ms": 991
+          "at": 9091,
+          "ms": 1276
         },
         {
           "name": "add_to_cart",
-          "at": 6913,
-          "ms": 2147
+          "at": 10368,
+          "ms": 2024
         },
         {
           "name": "view_cart",
-          "at": 9238,
-          "ms": 1372
+          "at": 12563,
+          "ms": 1713
         },
         {
           "name": "preview_order",
-          "at": 10610,
-          "ms": 1574
+          "at": 14276,
+          "ms": 1834
         },
         {
           "name": "place_order",
-          "at": 12748,
-          "ms": 2710
+          "at": 16664,
+          "ms": 3098
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 9094,
+          "at": 12422,
           "lines": [
             {
               "dishId": "D2114",
@@ -222,7 +222,7 @@
         },
         {
           "when": "preview_order",
-          "at": 12220,
+          "at": 16140,
           "lines": [
             {
               "dishId": "D2114",
@@ -237,7 +237,7 @@
         },
         {
           "when": "accept",
-          "at": 12358,
+          "at": 16258,
           "stage": "first",
           "items": [
             {
@@ -252,7 +252,7 @@
         },
         {
           "when": "before placement",
-          "at": 12715,
+          "at": 16631,
           "lines": [
             {
               "dishId": "D2114",
@@ -267,7 +267,7 @@
         },
         {
           "when": "place_order",
-          "at": 15492,
+          "at": 19793,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -290,7 +290,7 @@
         },
         {
           "when": "final",
-          "at": 15597,
+          "at": 19890,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -321,7 +321,7 @@
         "completion": 77
       },
       "calls": 7,
-      "ms": 15704,
+      "ms": 19990,
       "estimatedINR": 0.008349
     },
     {
@@ -343,7 +343,7 @@
       "replies": [
         "I’ll keep these restrictions. You can save them in Your profile.\nDragon Point 62 · Quinoa Salad (Special) (D1531) · ₹405 · spice 1/5 · 19 min\nReply “yes” or “add it” to add one to your cart.",
         "Cart updated\nDragon Point 62\n1 × Quinoa Salad (Special) · ₹405 each\n₹405 · 19 min\nEvaluation, Mumbai\nSay “preview” to review your order.",
-        "Dragon Point 62\n1 × Quinoa Salad (Special) · ₹405 each\n₹405 · 19 min\nEvaluation, Mumbai\nPlace this order and accept any warnings?\nValid until 1:47:31 am IST.",
+        "Dragon Point 62\n1 × Quinoa Salad (Special) · ₹405 each\n₹405 · 19 min\nEvaluation, Mumbai\nPlace this order and accept any warnings?\nValid until 8:25:40 pm IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -369,13 +369,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 185,
-          "ms": 1613
+          "at": 190,
+          "ms": 1646
         },
         {
           "name": "search_restaurants",
-          "at": 2930,
-          "ms": 2864,
+          "at": 3167,
+          "ms": 2798,
           "venues": [
             "R002",
             "R008",
@@ -399,34 +399,34 @@
         },
         {
           "name": "view_cart",
-          "at": 5979,
-          "ms": 987
+          "at": 6136,
+          "ms": 1235
         },
         {
           "name": "add_to_cart",
-          "at": 6967,
-          "ms": 2138
+          "at": 7372,
+          "ms": 2065
         },
         {
           "name": "view_cart",
-          "at": 9278,
-          "ms": 1371
+          "at": 9624,
+          "ms": 1653
         },
         {
           "name": "preview_order",
-          "at": 10649,
-          "ms": 1543
+          "at": 11277,
+          "ms": 1898
         },
         {
           "name": "place_order",
-          "at": 12745,
-          "ms": 2905
+          "at": 13657,
+          "ms": 3126
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 9137,
+          "at": 9476,
           "lines": [
             {
               "dishId": "D1531",
@@ -441,7 +441,7 @@
         },
         {
           "when": "preview_order",
-          "at": 12229,
+          "at": 13208,
           "lines": [
             {
               "dishId": "D1531",
@@ -456,7 +456,7 @@
         },
         {
           "when": "accept",
-          "at": 12355,
+          "at": 13302,
           "stage": "first",
           "items": [
             {
@@ -471,7 +471,7 @@
         },
         {
           "when": "before placement",
-          "at": 12712,
+          "at": 13628,
           "lines": [
             {
               "dishId": "D1531",
@@ -486,7 +486,7 @@
         },
         {
           "when": "place_order",
-          "at": 15684,
+          "at": 16814,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -509,7 +509,7 @@
         },
         {
           "when": "final",
-          "at": 15786,
+          "at": 16912,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -535,13 +535,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8109,
+        "spent": 8271,
         "prompt": 369,
-        "completion": 75
+        "completion": 78
       },
       "calls": 7,
-      "ms": 15893,
-      "estimatedINR": 0.008109
+      "ms": 17024,
+      "estimatedINR": 0.008271
     },
     {
       "id": 3,
@@ -576,13 +576,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 185,
-          "ms": 5033
+          "at": 183,
+          "ms": 5187
         },
         {
           "name": "search_restaurants",
-          "at": 5219,
-          "ms": 1473,
+          "at": 5371,
+          "ms": 1874,
           "venues": [
             "R006",
             "R012",
@@ -609,7 +609,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 6824,
+          "at": 7370,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -619,7 +619,7 @@
         }
       ],
       "calls": 2,
-      "ms": 6942,
+      "ms": 7469,
       "estimatedINR": 0
     },
     {
@@ -652,14 +652,14 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 187,
-          "ms": 1098
+          "at": 174,
+          "ms": 1304
         }
       ],
       "snapshots": [
         {
           "when": "final",
-          "at": 2553,
+          "at": 2737,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -677,7 +677,7 @@
         "completion": 75
       },
       "calls": 1,
-      "ms": 2663,
+      "ms": 2833,
       "estimatedINR": 0.008054
     },
     {
@@ -713,13 +713,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 179,
-          "ms": 1085
+          "at": 165,
+          "ms": 1270
         },
         {
           "name": "search_restaurants",
-          "at": 2523,
-          "ms": 1602,
+          "at": 2885,
+          "ms": 1860,
           "venues": [
             "R005",
             "R011",
@@ -746,7 +746,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4248,
+          "at": 5047,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -764,7 +764,7 @@
         "completion": 81
       },
       "calls": 2,
-      "ms": 4348,
+      "ms": 5142,
       "estimatedINR": 0.008477
     },
     {
@@ -800,13 +800,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 180,
-          "ms": 1052
+          "at": 164,
+          "ms": 1258
         },
         {
           "name": "search_restaurants",
-          "at": 2541,
-          "ms": 1630,
+          "at": 2834,
+          "ms": 1897,
           "venues": [
             "R001",
             "R007",
@@ -832,7 +832,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4278,
+          "at": 4841,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -850,7 +850,7 @@
         "completion": 81
       },
       "calls": 2,
-      "ms": 4382,
+      "ms": 4940,
       "estimatedINR": 0.008466
     },
     {
@@ -892,13 +892,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 181,
-          "ms": 1462
+          "at": 170,
+          "ms": 1708
         },
         {
           "name": "search_restaurants",
-          "at": 2729,
-          "ms": 1569,
+          "at": 2883,
+          "ms": 1812,
           "venues": [
             "R001",
             "R007",
@@ -922,19 +922,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4699,
-          "ms": 1038
+          "at": 4865,
+          "ms": 1200
         },
         {
           "name": "add_to_cart",
-          "at": 5737,
-          "ms": 2244
+          "at": 6066,
+          "ms": 1934
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8014,
+          "at": 8030,
           "lines": [
             {
               "dishId": "D2110",
@@ -949,7 +949,7 @@
         },
         {
           "when": "final",
-          "at": 8079,
+          "at": 8097,
           "lines": [
             {
               "dishId": "D2110",
@@ -972,7 +972,7 @@
         "completion": 80
       },
       "calls": 4,
-      "ms": 8184,
+      "ms": 8208,
       "estimatedINR": 0.00839
     },
     {
@@ -993,7 +993,7 @@
       "replies": [
         "Chaat Corner 44 · Hyderabadi Chicken Biryani (D1079) · ₹286 · spice 3/5 · 22 min\nReply “yes” or “add it” to add one to your cart.",
         "Cart updated\nChaat Corner 44\n2 × Hyderabadi Chicken Biryani · ₹286 each\n₹572 · 22 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nSay “preview” to review your order.",
-        "Chaat Corner 44\n2 × Hyderabadi Chicken Biryani · ₹286 each\n₹572 · 22 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:47:46 am IST.",
+        "Chaat Corner 44\n2 × Hyderabadi Chicken Biryani · ₹286 each\n₹572 · 22 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 8:26:00 pm IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -1018,13 +1018,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 175,
-          "ms": 1039
+          "at": 167,
+          "ms": 1276
         },
         {
           "name": "search_restaurants",
-          "at": 2419,
-          "ms": 1581,
+          "at": 3725,
+          "ms": 1851,
           "venues": [
             "R002",
             "R008",
@@ -1048,34 +1048,34 @@
         },
         {
           "name": "view_cart",
-          "at": 4183,
-          "ms": 999
+          "at": 5770,
+          "ms": 1245
         },
         {
           "name": "add_to_cart",
-          "at": 5182,
-          "ms": 2139
+          "at": 7017,
+          "ms": 2059
         },
         {
           "name": "view_cart",
-          "at": 7511,
-          "ms": 1361
+          "at": 9250,
+          "ms": 1674
         },
         {
           "name": "preview_order",
-          "at": 8872,
-          "ms": 1550
+          "at": 10924,
+          "ms": 1907
         },
         {
           "name": "place_order",
-          "at": 10936,
-          "ms": 2684
+          "at": 13308,
+          "ms": 3119
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7356,
+          "at": 9113,
           "lines": [
             {
               "dishId": "D1079",
@@ -1090,7 +1090,7 @@
         },
         {
           "when": "preview_order",
-          "at": 10456,
+          "at": 12861,
           "lines": [
             {
               "dishId": "D1079",
@@ -1105,7 +1105,7 @@
         },
         {
           "when": "accept",
-          "at": 10563,
+          "at": 12957,
           "stage": "first",
           "items": [
             {
@@ -1120,7 +1120,7 @@
         },
         {
           "when": "before placement",
-          "at": 10903,
+          "at": 13275,
           "lines": [
             {
               "dishId": "D1079",
@@ -1135,7 +1135,7 @@
         },
         {
           "when": "place_order",
-          "at": 13651,
+          "at": 16457,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1158,7 +1158,7 @@
         },
         {
           "when": "final",
-          "at": 13756,
+          "at": 16549,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1184,13 +1184,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8433,
+        "spent": 19395,
         "prompt": 369,
-        "completion": 81
+        "completion": 284
       },
       "calls": 7,
-      "ms": 13863,
-      "estimatedINR": 0.008433
+      "ms": 16655,
+      "estimatedINR": 0.019395
     },
     {
       "id": 9,
@@ -1229,13 +1229,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 187,
-          "ms": 1542
+          "at": 189,
+          "ms": 1668
         },
         {
           "name": "search_restaurants",
-          "at": 3184,
-          "ms": 1573,
+          "at": 3268,
+          "ms": 1782,
           "venues": [
             "R003",
             "R009",
@@ -1259,19 +1259,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4950,
-          "ms": 995
+          "at": 5222,
+          "ms": 1274
         },
         {
           "name": "add_to_cart",
-          "at": 5945,
-          "ms": 2128
+          "at": 6496,
+          "ms": 2036
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8104,
+          "at": 8562,
           "lines": [
             {
               "dishId": "D2008",
@@ -1286,7 +1286,7 @@
         },
         {
           "when": "final",
-          "at": 8175,
+          "at": 8626,
           "lines": [
             {
               "dishId": "D2008",
@@ -1304,13 +1304,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 14524,
+        "spent": 8314,
         "prompt": 368,
-        "completion": 194
+        "completion": 79
       },
       "calls": 4,
-      "ms": 8278,
-      "estimatedINR": 0.014524
+      "ms": 8726,
+      "estimatedINR": 0.008314
     },
     {
       "id": 10,
@@ -1345,13 +1345,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 182,
-          "ms": 1390
+          "at": 203,
+          "ms": 1733
         },
         {
           "name": "search_restaurants",
-          "at": 2936,
-          "ms": 1564,
+          "at": 3231,
+          "ms": 1855,
           "venues": [
             "R004",
             "R010",
@@ -1378,7 +1378,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4609,
+          "at": 5191,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1396,7 +1396,7 @@
         "completion": 79
       },
       "calls": 2,
-      "ms": 4716,
+      "ms": 5293,
       "estimatedINR": 0.008347
     },
     {
@@ -1415,7 +1415,7 @@
       "initial": "Which dish do you mean?",
       "replies": [
         "Which dish do you mean?",
-        "Cart taiyaar hai.\nTadka Junction 5\n2 × Dabeli (Large) · ₹143 each\n₹286 · 31 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:47:58 am IST."
+        "Cart taiyaar hai.\nTadka Junction 5\n2 × Dabeli (Large) · ₹143 each\n₹286 · 31 min\nEvaluation, Pune\nYeh order warnings ke saath place karun?\nValid until 8:26:13 pm IST."
       ],
       "questionsByTurn": [
         1,
@@ -1433,18 +1433,18 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 188,
-          "ms": 1055
+          "at": 207,
+          "ms": 1253
         },
         {
           "name": "view_cart",
-          "at": 1385,
-          "ms": 1004
+          "at": 1592,
+          "ms": 1167
         },
         {
           "name": "search_restaurants",
-          "at": 2390,
-          "ms": 1577,
+          "at": 2760,
+          "ms": 1794,
           "venues": [
             "R005",
             "R011",
@@ -1469,19 +1469,19 @@
         },
         {
           "name": "add_to_cart",
-          "at": 3972,
-          "ms": 2282
+          "at": 4560,
+          "ms": 2037
         },
         {
           "name": "preview_order",
-          "at": 6287,
-          "ms": 1662
+          "at": 6627,
+          "ms": 1868
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 6286,
+          "at": 6627,
           "lines": [
             {
               "dishId": "D0107",
@@ -1496,7 +1496,7 @@
         },
         {
           "when": "preview_order",
-          "at": 7985,
+          "at": 8524,
           "lines": [
             {
               "dishId": "D0107",
@@ -1511,7 +1511,7 @@
         },
         {
           "when": "final",
-          "at": 8090,
+          "at": 8618,
           "lines": [
             {
               "dishId": "D0107",
@@ -1526,7 +1526,7 @@
         }
       ],
       "calls": 5,
-      "ms": 8194,
+      "ms": 8720,
       "estimatedINR": 0
     },
     {
@@ -1562,13 +1562,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 176,
-          "ms": 1109
+          "at": 203,
+          "ms": 1329
         },
         {
           "name": "search_restaurants",
-          "at": 2638,
-          "ms": 1683,
+          "at": 2830,
+          "ms": 1829,
           "venues": [
             "R006",
             "R012",
@@ -1595,7 +1595,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4446,
+          "at": 4770,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1613,7 +1613,7 @@
         "completion": 80
       },
       "calls": 2,
-      "ms": 4554,
+      "ms": 4869,
       "estimatedINR": 0.008346
     },
     {
@@ -1653,13 +1653,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 179,
-          "ms": 1465
+          "at": 165,
+          "ms": 1636
         },
         {
           "name": "search_restaurants",
-          "at": 2901,
-          "ms": 1712,
+          "at": 3097,
+          "ms": 1909,
           "venues": [
             "R001",
             "R007",
@@ -1683,19 +1683,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4795,
-          "ms": 1054
+          "at": 5177,
+          "ms": 1184
         },
         {
           "name": "add_to_cart",
-          "at": 5849,
-          "ms": 2108
+          "at": 6361,
+          "ms": 1930
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7989,
+          "at": 8320,
           "lines": [
             {
               "dishId": "D0169",
@@ -1710,7 +1710,7 @@
         },
         {
           "when": "final",
-          "at": 8060,
+          "at": 8388,
           "lines": [
             {
               "dishId": "D0169",
@@ -1733,7 +1733,7 @@
         "completion": 78
       },
       "calls": 4,
-      "ms": 8170,
+      "ms": 8486,
       "estimatedINR": 0.008249
     },
     {
@@ -1775,13 +1775,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 177,
-          "ms": 1358
+          "at": 169,
+          "ms": 1632
         },
         {
           "name": "search_restaurants",
-          "at": 2790,
-          "ms": 1623,
+          "at": 3107,
+          "ms": 1770,
           "venues": [
             "R002",
             "R008",
@@ -1805,19 +1805,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4601,
-          "ms": 998
+          "at": 5036,
+          "ms": 1175
         },
         {
           "name": "add_to_cart",
-          "at": 5599,
-          "ms": 2128
+          "at": 6211,
+          "ms": 1921
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7761,
+          "at": 8162,
           "lines": [
             {
               "dishId": "D1543",
@@ -1832,7 +1832,7 @@
         },
         {
           "when": "final",
-          "at": 7837,
+          "at": 8222,
           "lines": [
             {
               "dishId": "D1543",
@@ -1855,7 +1855,7 @@
         "completion": 77
       },
       "calls": 4,
-      "ms": 7950,
+      "ms": 8318,
       "estimatedINR": 0.008228
     },
     {
@@ -1891,13 +1891,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 179,
-          "ms": 1082
+          "at": 168,
+          "ms": 1263
         },
         {
           "name": "search_restaurants",
-          "at": 2938,
-          "ms": 1555,
+          "at": 4148,
+          "ms": 1855,
           "venues": [
             "R003",
             "R009",
@@ -1923,7 +1923,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4615,
+          "at": 6117,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -1936,13 +1936,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8433,
+        "spent": 23067,
         "prompt": 369,
-        "completion": 81
+        "completion": 352
       },
       "calls": 2,
-      "ms": 4728,
-      "estimatedINR": 0.008433
+      "ms": 6210,
+      "estimatedINR": 0.023067
     },
     {
       "id": 16,
@@ -1981,13 +1981,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 174,
-          "ms": 1376
+          "at": 166,
+          "ms": 1730
         },
         {
           "name": "search_restaurants",
-          "at": 3101,
-          "ms": 1371,
+          "at": 3341,
+          "ms": 2002,
           "venues": [
             "R004",
             "R010",
@@ -2012,19 +2012,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4658,
-          "ms": 997
+          "at": 5510,
+          "ms": 1187
         },
         {
           "name": "add_to_cart",
-          "at": 5656,
-          "ms": 2290
+          "at": 6698,
+          "ms": 1920
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7979,
+          "at": 8645,
           "lines": [
             {
               "dishId": "D1134",
@@ -2039,7 +2039,7 @@
         },
         {
           "when": "final",
-          "at": 8047,
+          "at": 8708,
           "lines": [
             {
               "dishId": "D1134",
@@ -2062,7 +2062,7 @@
         "completion": 79
       },
       "calls": 4,
-      "ms": 8150,
+      "ms": 8804,
       "estimatedINR": 0.008314
     },
     {
@@ -2098,13 +2098,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 205,
-          "ms": 1485
+          "at": 168,
+          "ms": 1644
         },
         {
           "name": "search_restaurants",
-          "at": 3981,
-          "ms": 1566,
+          "at": 3334,
+          "ms": 2502,
           "venues": [
             "R005",
             "R011",
@@ -2131,7 +2131,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 5662,
+          "at": 5945,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -2149,7 +2149,7 @@
         "completion": 79
       },
       "calls": 2,
-      "ms": 5770,
+      "ms": 6068,
       "estimatedINR": 0.008347
     },
     {
@@ -2168,7 +2168,7 @@
       "initial": "Which dish do you mean?",
       "replies": [
         "Which dish do you mean?",
-        "Cart taiyaar hai.\nSweet House 6\n2 × Sprouts Chaat (Combo) · ₹270 each\n₹540 · 52 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:48:22 am IST."
+        "Cart taiyaar hai.\nSweet House 6\n2 × Sprouts Chaat (Combo) · ₹270 each\n₹540 · 52 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nYeh order warnings ke saath place karun?\nValid until 8:26:32 pm IST."
       ],
       "questionsByTurn": [
         1,
@@ -2186,18 +2186,18 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 206,
-          "ms": 1069
+          "at": 165,
+          "ms": 1185
         },
         {
           "name": "view_cart",
-          "at": 1439,
-          "ms": 998
+          "at": 1475,
+          "ms": 1280
         },
         {
           "name": "search_restaurants",
-          "at": 2437,
-          "ms": 1569,
+          "at": 2755,
+          "ms": 3162,
           "venues": [
             "R006",
             "R012",
@@ -2222,19 +2222,19 @@
         },
         {
           "name": "add_to_cart",
-          "at": 4010,
-          "ms": 2136
+          "at": 5920,
+          "ms": 2078
         },
         {
           "name": "preview_order",
-          "at": 6179,
-          "ms": 1576
+          "at": 8028,
+          "ms": 1893
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 6179,
+          "at": 8027,
           "lines": [
             {
               "dishId": "D0132",
@@ -2249,7 +2249,7 @@
         },
         {
           "when": "preview_order",
-          "at": 7791,
+          "at": 9953,
           "lines": [
             {
               "dishId": "D0132",
@@ -2264,7 +2264,7 @@
         },
         {
           "when": "final",
-          "at": 7907,
+          "at": 10049,
           "lines": [
             {
               "dishId": "D0132",
@@ -2279,7 +2279,7 @@
         }
       ],
       "calls": 5,
-      "ms": 8032,
+      "ms": 10149,
       "estimatedINR": 0
     },
     {
@@ -2315,13 +2315,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 206,
-          "ms": 1053
+          "at": 165,
+          "ms": 5131
         },
         {
           "name": "search_restaurants",
-          "at": 3971,
-          "ms": 1421,
+          "at": 6536,
+          "ms": 1855,
           "venues": [
             "R001",
             "R007",
@@ -2347,7 +2347,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 5508,
+          "at": 8504,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -2365,7 +2365,7 @@
         "completion": 80
       },
       "calls": 2,
-      "ms": 5611,
+      "ms": 8604,
       "estimatedINR": 0.008346
     },
     {
@@ -2401,13 +2401,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 203,
-          "ms": 1373
+          "at": 164,
+          "ms": 1574
         },
         {
           "name": "search_restaurants",
-          "at": 4033,
-          "ms": 1624,
+          "at": 3078,
+          "ms": 2901,
           "venues": [
             "R002",
             "R008",
@@ -2433,7 +2433,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 5769,
+          "at": 6097,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -2451,7 +2451,7 @@
         "completion": 78
       },
       "calls": 2,
-      "ms": 5875,
+      "ms": 6197,
       "estimatedINR": 0.008249
     },
     {
@@ -2493,13 +2493,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 179,
-          "ms": 1413
+          "at": 164,
+          "ms": 1704
         },
         {
           "name": "search_restaurants",
-          "at": 2820,
-          "ms": 2829,
+          "at": 3213,
+          "ms": 1893,
           "venues": [
             "R003",
             "R009",
@@ -2523,19 +2523,19 @@
         },
         {
           "name": "view_cart",
-          "at": 5833,
-          "ms": 1060
+          "at": 5260,
+          "ms": 1249
         },
         {
           "name": "add_to_cart",
-          "at": 6894,
-          "ms": 2127
+          "at": 6509,
+          "ms": 2052
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 9053,
+          "at": 8586,
           "lines": [
             {
               "dishId": "D1717",
@@ -2550,7 +2550,7 @@
         },
         {
           "when": "final",
-          "at": 9123,
+          "at": 8657,
           "lines": [
             {
               "dishId": "D1717",
@@ -2573,7 +2573,7 @@
         "completion": 80
       },
       "calls": 4,
-      "ms": 9231,
+      "ms": 8761,
       "estimatedINR": 0.00839
     },
     {
@@ -2594,7 +2594,7 @@
       "replies": [
         "Tiffin Express 76 · Hyderabadi Chicken Biryani (Combo) (D1898) · ₹286 · spice 5/5 · 22 min\nReply “yes” or “add it” to add one to your cart.",
         "Cart updated\nTiffin Express 76\n2 × Hyderabadi Chicken Biryani (Combo) · ₹286 each\n₹572 · 22 min\nEvaluation, Hyderabad\nThis order exceeds your ₹500 budget.\nSay “preview” to review your order.",
-        "Tiffin Express 76\n2 × Hyderabadi Chicken Biryani (Combo) · ₹286 each\n₹572 · 22 min\nEvaluation, Hyderabad\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:48:35 am IST.",
+        "Tiffin Express 76\n2 × Hyderabadi Chicken Biryani (Combo) · ₹286 each\n₹572 · 22 min\nEvaluation, Hyderabad\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 8:26:45 pm IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -2619,13 +2619,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 178,
-          "ms": 1019
+          "at": 165,
+          "ms": 1271
         },
         {
           "name": "search_restaurants",
-          "at": 3311,
-          "ms": 2515,
+          "at": 3402,
+          "ms": 1768,
           "venues": [
             "R004",
             "R010",
@@ -2650,34 +2650,34 @@
         },
         {
           "name": "view_cart",
-          "at": 6017,
-          "ms": 999
+          "at": 5337,
+          "ms": 1247
         },
         {
           "name": "add_to_cart",
-          "at": 7017,
-          "ms": 2108
+          "at": 6584,
+          "ms": 2067
         },
         {
           "name": "view_cart",
-          "at": 9520,
-          "ms": 1397
+          "at": 8808,
+          "ms": 1676
         },
         {
           "name": "preview_order",
-          "at": 10917,
-          "ms": 1557
+          "at": 10485,
+          "ms": 1870
         },
         {
           "name": "place_order",
-          "at": 13014,
-          "ms": 2689
+          "at": 12837,
+          "ms": 3122
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 9375,
+          "at": 8680,
           "lines": [
             {
               "dishId": "D1898",
@@ -2692,7 +2692,7 @@
         },
         {
           "when": "preview_order",
-          "at": 12508,
+          "at": 12387,
           "lines": [
             {
               "dishId": "D1898",
@@ -2707,7 +2707,7 @@
         },
         {
           "when": "accept",
-          "at": 12617,
+          "at": 12485,
           "stage": "first",
           "items": [
             {
@@ -2722,7 +2722,7 @@
         },
         {
           "when": "before placement",
-          "at": 12981,
+          "at": 12803,
           "lines": [
             {
               "dishId": "D1898",
@@ -2737,7 +2737,7 @@
         },
         {
           "when": "place_order",
-          "at": 15737,
+          "at": 15992,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -2760,7 +2760,7 @@
         },
         {
           "when": "final",
-          "at": 15844,
+          "at": 16099,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -2786,13 +2786,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 21177,
+        "spent": 16911,
         "prompt": 369,
-        "completion": 317
+        "completion": 238
       },
       "calls": 7,
-      "ms": 15950,
-      "estimatedINR": 0.021177
+      "ms": 16196,
+      "estimatedINR": 0.016911
     },
     {
       "id": 23,
@@ -2831,13 +2831,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 179,
-          "ms": 1386
+          "at": 162,
+          "ms": 1667
         },
         {
           "name": "search_restaurants",
-          "at": 3022,
-          "ms": 2678,
+          "at": 3122,
+          "ms": 1703,
           "venues": [
             "R005",
             "R011",
@@ -2862,19 +2862,19 @@
         },
         {
           "name": "view_cart",
-          "at": 5875,
-          "ms": 989
+          "at": 4990,
+          "ms": 1183
         },
         {
           "name": "add_to_cart",
-          "at": 6864,
-          "ms": 2123
+          "at": 6173,
+          "ms": 1916
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 9019,
+          "at": 8131,
           "lines": [
             {
               "dishId": "D2208",
@@ -2889,7 +2889,7 @@
         },
         {
           "when": "final",
-          "at": 9089,
+          "at": 8194,
           "lines": [
             {
               "dishId": "D2208",
@@ -2912,7 +2912,7 @@
         "completion": 79
       },
       "calls": 4,
-      "ms": 9194,
+      "ms": 8288,
       "estimatedINR": 0.008314
     },
     {
@@ -2948,13 +2948,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 180,
-          "ms": 5426
+          "at": 161,
+          "ms": 1733
         },
         {
           "name": "search_restaurants",
-          "at": 6713,
-          "ms": 1467,
+          "at": 3577,
+          "ms": 1940,
           "venues": [
             "R006",
             "R012",
@@ -2981,7 +2981,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 8300,
+          "at": 5621,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -2999,7 +2999,7 @@
         "completion": 79
       },
       "calls": 2,
-      "ms": 8418,
+      "ms": 5737,
       "estimatedINR": 0.008347
     },
     {
@@ -3018,7 +3018,7 @@
       "initial": "Which dish do you mean?",
       "replies": [
         "Which dish do you mean?",
-        "Cart taiyaar hai.\nChaat Hub 1\n2 × Masala Dosa (Regular) · ₹286 each\n₹572 · 56 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:48:47 am IST."
+        "Cart taiyaar hai.\nChaat Hub 1\n2 × Masala Dosa (Regular) · ₹286 each\n₹572 · 56 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nYeh order warnings ke saath place karun?\nValid until 8:26:58 pm IST."
       ],
       "questionsByTurn": [
         1,
@@ -3036,18 +3036,18 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 180,
-          "ms": 1083
+          "at": 169,
+          "ms": 1281
         },
         {
           "name": "view_cart",
-          "at": 1408,
-          "ms": 1017
+          "at": 1574,
+          "ms": 1165
         },
         {
           "name": "search_restaurants",
-          "at": 2425,
-          "ms": 1564,
+          "at": 2740,
+          "ms": 1795,
           "venues": [
             "R001",
             "R007",
@@ -3071,19 +3071,19 @@
         },
         {
           "name": "add_to_cart",
-          "at": 3992,
-          "ms": 2317
+          "at": 4538,
+          "ms": 2068
         },
         {
           "name": "preview_order",
-          "at": 6345,
-          "ms": 1653
+          "at": 6638,
+          "ms": 1828
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 6345,
+          "at": 6637,
           "lines": [
             {
               "dishId": "D0008",
@@ -3098,7 +3098,7 @@
         },
         {
           "when": "preview_order",
-          "at": 8033,
+          "at": 8494,
           "lines": [
             {
               "dishId": "D0008",
@@ -3113,7 +3113,7 @@
         },
         {
           "when": "final",
-          "at": 8145,
+          "at": 8591,
           "lines": [
             {
               "dishId": "D0008",
@@ -3128,7 +3128,7 @@
         }
       ],
       "calls": 5,
-      "ms": 8261,
+      "ms": 8697,
       "estimatedINR": 0
     },
     {
@@ -3164,13 +3164,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 179,
-          "ms": 1069
+          "at": 167,
+          "ms": 1286
         },
         {
           "name": "search_restaurants",
-          "at": 2554,
-          "ms": 1553,
+          "at": 3526,
+          "ms": 1897,
           "venues": [
             "R002",
             "R008",
@@ -3196,7 +3196,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4224,
+          "at": 5530,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -3214,7 +3214,7 @@
         "completion": 80
       },
       "calls": 2,
-      "ms": 4340,
+      "ms": 5623,
       "estimatedINR": 0.008346
     },
     {
@@ -3254,13 +3254,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 180,
-          "ms": 1444
+          "at": 169,
+          "ms": 1727
         },
         {
           "name": "search_restaurants",
-          "at": 2579,
-          "ms": 1582,
+          "at": 3514,
+          "ms": 1880,
           "venues": [
             "R003",
             "R009",
@@ -3284,19 +3284,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4339,
-          "ms": 1012
+          "at": 5561,
+          "ms": 1222
         },
         {
           "name": "add_to_cart",
-          "at": 5351,
-          "ms": 2129
+          "at": 6783,
+          "ms": 2051
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7514,
+          "at": 8864,
           "lines": [
             {
               "dishId": "D2766",
@@ -3311,7 +3311,7 @@
         },
         {
           "when": "final",
-          "at": 7585,
+          "at": 8927,
           "lines": [
             {
               "dishId": "D2766",
@@ -3334,7 +3334,7 @@
         "completion": 78
       },
       "calls": 4,
-      "ms": 7697,
+      "ms": 9025,
       "estimatedINR": 0.008249
     },
     {
@@ -3376,13 +3376,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 177,
-          "ms": 1381
+          "at": 172,
+          "ms": 1782
         },
         {
           "name": "search_restaurants",
-          "at": 2778,
-          "ms": 1649,
+          "at": 3849,
+          "ms": 1893,
           "venues": [
             "R004",
             "R010",
@@ -3407,19 +3407,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4619,
-          "ms": 996
+          "at": 5918,
+          "ms": 1257
         },
         {
           "name": "add_to_cart",
-          "at": 5616,
-          "ms": 2127
+          "at": 7175,
+          "ms": 2105
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7777,
+          "at": 9313,
           "lines": [
             {
               "dishId": "D2484",
@@ -3434,7 +3434,7 @@
         },
         {
           "when": "final",
-          "at": 7850,
+          "at": 9373,
           "lines": [
             {
               "dishId": "D2484",
@@ -3457,7 +3457,7 @@
         "completion": 80
       },
       "calls": 4,
-      "ms": 7957,
+      "ms": 9466,
       "estimatedINR": 0.00839
     },
     {
@@ -3493,13 +3493,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 184,
-          "ms": 1056
+          "at": 170,
+          "ms": 1293
         },
         {
           "name": "search_restaurants",
-          "at": 2916,
-          "ms": 1561,
+          "at": 4021,
+          "ms": 1855,
           "venues": [
             "R005",
             "R011",
@@ -3526,7 +3526,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4603,
+          "at": 5989,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -3539,13 +3539,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 14805,
+        "spent": 25389,
         "prompt": 369,
-        "completion": 199
+        "completion": 395
       },
       "calls": 2,
-      "ms": 4716,
-      "estimatedINR": 0.014805
+      "ms": 6098,
+      "estimatedINR": 0.025389
     },
     {
       "id": 30,
@@ -3584,13 +3584,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 189,
-          "ms": 1563
+          "at": 159,
+          "ms": 1684
         },
         {
           "name": "search_restaurants",
-          "at": 3093,
-          "ms": 1586,
+          "at": 3217,
+          "ms": 1872,
           "venues": [
             "R006",
             "R012",
@@ -3615,19 +3615,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4863,
-          "ms": 1000
+          "at": 5254,
+          "ms": 1240
         },
         {
           "name": "add_to_cart",
-          "at": 5863,
-          "ms": 2124
+          "at": 6495,
+          "ms": 2059
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8021,
+          "at": 8583,
           "lines": [
             {
               "dishId": "D2227",
@@ -3642,7 +3642,7 @@
         },
         {
           "when": "final",
-          "at": 8098,
+          "at": 8646,
           "lines": [
             {
               "dishId": "D2227",
@@ -3665,7 +3665,7 @@
         "completion": 79
       },
       "calls": 4,
-      "ms": 8213,
+      "ms": 8740,
       "estimatedINR": 0.008314
     },
     {
@@ -3701,13 +3701,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 190,
-          "ms": 1472
+          "at": 159,
+          "ms": 1778
         },
         {
           "name": "search_restaurants",
-          "at": 2966,
-          "ms": 1702,
+          "at": 3594,
+          "ms": 1885,
           "venues": [
             "R001",
             "R007",
@@ -3733,7 +3733,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4779,
+          "at": 5591,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -3751,7 +3751,7 @@
         "completion": 79
       },
       "calls": 2,
-      "ms": 4890,
+      "ms": 5687,
       "estimatedINR": 0.008347
     },
     {
@@ -3770,7 +3770,7 @@
       "initial": "Which dish do you mean?",
       "replies": [
         "Which dish do you mean?",
-        "Cart taiyaar hai.\nDosa Express 2\n2 × Rava Upma (Combo) · ₹341 each\n₹682 · 46 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:48:55 am IST."
+        "Cart taiyaar hai.\nDosa Express 2\n2 × Rava Upma (Combo) · ₹341 each\n₹682 · 46 min\nEvaluation, Mumbai\nThis order exceeds your ₹500 budget.\nYeh order warnings ke saath place karun?\nValid until 8:27:25 pm IST."
       ],
       "questionsByTurn": [
         1,
@@ -3788,18 +3788,18 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 184,
-          "ms": 999
+          "at": 157,
+          "ms": 1244
         },
         {
           "name": "view_cart",
-          "at": 1323,
-          "ms": 1061
+          "at": 1528,
+          "ms": 1171
         },
         {
           "name": "search_restaurants",
-          "at": 2384,
-          "ms": 1654,
+          "at": 2700,
+          "ms": 1752,
           "venues": [
             "R002",
             "R008",
@@ -3823,19 +3823,19 @@
         },
         {
           "name": "add_to_cart",
-          "at": 4040,
-          "ms": 2265
+          "at": 4456,
+          "ms": 1940
         },
         {
           "name": "preview_order",
-          "at": 6339,
-          "ms": 1668
+          "at": 6429,
+          "ms": 1890
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 6338,
+          "at": 6428,
           "lines": [
             {
               "dishId": "D0034",
@@ -3850,7 +3850,7 @@
         },
         {
           "when": "preview_order",
-          "at": 8042,
+          "at": 8347,
           "lines": [
             {
               "dishId": "D0034",
@@ -3865,7 +3865,7 @@
         },
         {
           "when": "final",
-          "at": 8153,
+          "at": 8447,
           "lines": [
             {
               "dishId": "D0034",
@@ -3880,7 +3880,7 @@
         }
       ],
       "calls": 5,
-      "ms": 8271,
+      "ms": 8540,
       "estimatedINR": 0
     },
     {
@@ -3916,13 +3916,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 185,
-          "ms": 1075
+          "at": 153,
+          "ms": 1261
         },
         {
           "name": "search_restaurants",
-          "at": 2607,
-          "ms": 1576,
+          "at": 2737,
+          "ms": 1914,
           "venues": [
             "R003",
             "R009",
@@ -3948,7 +3948,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4314,
+          "at": 4757,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -3966,7 +3966,7 @@
         "completion": 80
       },
       "calls": 2,
-      "ms": 4418,
+      "ms": 4854,
       "estimatedINR": 0.008346
     },
     {
@@ -4004,13 +4004,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 184,
-          "ms": 1462
+          "at": 156,
+          "ms": 1576
         },
         {
           "name": "search_restaurants",
-          "at": 3000,
-          "ms": 1575,
+          "at": 2989,
+          "ms": 1770,
           "venues": [
             "R004",
             "R010",
@@ -4037,7 +4037,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4649,
+          "at": 4827,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4055,7 +4055,7 @@
         "completion": 78
       },
       "calls": 2,
-      "ms": 4762,
+      "ms": 4923,
       "estimatedINR": 0.008249
     },
     {
@@ -4097,13 +4097,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 183,
-          "ms": 1373
+          "at": 155,
+          "ms": 1680
         },
         {
           "name": "search_restaurants",
-          "at": 2863,
-          "ms": 1630,
+          "at": 3411,
+          "ms": 1880,
           "venues": [
             "R005",
             "R011",
@@ -4128,19 +4128,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4688,
-          "ms": 981
+          "at": 5451,
+          "ms": 1251
         },
         {
           "name": "add_to_cart",
-          "at": 5669,
-          "ms": 2108
+          "at": 6703,
+          "ms": 2053
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7808,
+          "at": 8787,
           "lines": [
             {
               "dishId": "D2208",
@@ -4155,7 +4155,7 @@
         },
         {
           "when": "final",
-          "at": 7877,
+          "at": 8850,
           "lines": [
             {
               "dishId": "D2208",
@@ -4173,13 +4173,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 8444,
+        "spent": 8390,
         "prompt": 370,
-        "completion": 81
+        "completion": 80
       },
       "calls": 4,
-      "ms": 7985,
-      "estimatedINR": 0.008444
+      "ms": 8952,
+      "estimatedINR": 0.00839
     },
     {
       "id": 36,
@@ -4199,7 +4199,7 @@
       "replies": [
         "Desi House 12 · Hyderabadi Chicken Biryani (Regular) (D0281) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
         "Cart updated\nDesi House 12\n2 × Hyderabadi Chicken Biryani (Regular) · ₹272 each\n₹544 · 18 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nSay “preview” to review your order.",
-        "Desi House 12\n2 × Hyderabadi Chicken Biryani (Regular) · ₹272 each\n₹544 · 18 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:49:26 am IST.",
+        "Desi House 12\n2 × Hyderabadi Chicken Biryani (Regular) · ₹272 each\n₹544 · 18 min\nEvaluation, Chennai\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 8:27:38 pm IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -4224,13 +4224,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 185,
-          "ms": 1122
+          "at": 160,
+          "ms": 1202
         },
         {
           "name": "search_restaurants",
-          "at": 3632,
-          "ms": 1601,
+          "at": 3113,
+          "ms": 1852,
           "venues": [
             "R006",
             "R012",
@@ -4255,34 +4255,34 @@
         },
         {
           "name": "view_cart",
-          "at": 5417,
-          "ms": 981
+          "at": 5132,
+          "ms": 1282
         },
         {
           "name": "add_to_cart",
-          "at": 6398,
-          "ms": 2127
+          "at": 6415,
+          "ms": 2069
         },
         {
           "name": "view_cart",
-          "at": 8713,
-          "ms": 1382
+          "at": 8650,
+          "ms": 1658
         },
         {
           "name": "preview_order",
-          "at": 10095,
-          "ms": 1565
+          "at": 10308,
+          "ms": 1856
         },
         {
           "name": "place_order",
-          "at": 12211,
-          "ms": 2696
+          "at": 12621,
+          "ms": 3160
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8560,
+          "at": 8513,
           "lines": [
             {
               "dishId": "D0281",
@@ -4297,7 +4297,7 @@
         },
         {
           "when": "preview_order",
-          "at": 11701,
+          "at": 12196,
           "lines": [
             {
               "dishId": "D0281",
@@ -4312,7 +4312,7 @@
         },
         {
           "when": "accept",
-          "at": 11821,
+          "at": 12292,
           "stage": "first",
           "items": [
             {
@@ -4327,7 +4327,7 @@
         },
         {
           "when": "before placement",
-          "at": 12177,
+          "at": 12589,
           "lines": [
             {
               "dishId": "D0281",
@@ -4342,7 +4342,7 @@
         },
         {
           "when": "place_order",
-          "at": 14940,
+          "at": 15811,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4365,7 +4365,7 @@
         },
         {
           "when": "final",
-          "at": 15049,
+          "at": 15913,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4391,13 +4391,13 @@
         "reserve": 72704,
         "inputRate": 11,
         "outputRate": 54,
-        "spent": 19503,
+        "spent": 14211,
         "prompt": 369,
-        "completion": 286
+        "completion": 188
       },
       "calls": 7,
-      "ms": 15160,
-      "estimatedINR": 0.019503
+      "ms": 16004,
+      "estimatedINR": 0.014211
     },
     {
       "id": 37,
@@ -4436,13 +4436,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 179,
-          "ms": 1436
+          "at": 171,
+          "ms": 1644
         },
         {
           "name": "search_restaurants",
-          "at": 2738,
-          "ms": 1552,
+          "at": 3366,
+          "ms": 1776,
           "venues": [
             "R001",
             "R007",
@@ -4466,19 +4466,19 @@
         },
         {
           "name": "view_cart",
-          "at": 4469,
-          "ms": 994
+          "at": 5305,
+          "ms": 1270
         },
         {
           "name": "add_to_cart",
-          "at": 5464,
-          "ms": 2108
+          "at": 6575,
+          "ms": 1951
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 7607,
+          "at": 8561,
           "lines": [
             {
               "dishId": "D2102",
@@ -4493,7 +4493,7 @@
         },
         {
           "when": "final",
-          "at": 7680,
+          "at": 8634,
           "lines": [
             {
               "dishId": "D2102",
@@ -4516,7 +4516,7 @@
         "completion": 79
       },
       "calls": 4,
-      "ms": 7807,
+      "ms": 8739,
       "estimatedINR": 0.008314
     },
     {
@@ -4552,13 +4552,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 176,
-          "ms": 1403
+          "at": 173,
+          "ms": 1729
         },
         {
           "name": "search_restaurants",
-          "at": 2805,
-          "ms": 1691,
+          "at": 3614,
+          "ms": 1882,
           "venues": [
             "R002",
             "R008",
@@ -4584,7 +4584,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4605,
+          "at": 5595,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4602,7 +4602,7 @@
         "completion": 79
       },
       "calls": 2,
-      "ms": 4715,
+      "ms": 5685,
       "estimatedINR": 0.008347
     },
     {
@@ -4621,7 +4621,7 @@
       "initial": "Which dish do you mean?",
       "replies": [
         "Which dish do you mean?",
-        "I’ll keep these restrictions. You can save them in Your profile.\nCart taiyaar hai.\nRoyal Point 3\n2 × Veg Manchurian (Regular) · ₹184 each\n₹368 · 33 min\nEvaluation, Delhi\nPlace this order and accept any warnings?\nValid until 1:49:38 am IST."
+        "Cart taiyaar hai.\nRoyal Point 3\n2 × Veg Manchurian (Regular) · ₹184 each\n₹368 · 33 min\nEvaluation, Delhi\nYeh order warnings ke saath place karun?\nValid until 8:27:51 pm IST."
       ],
       "questionsByTurn": [
         1,
@@ -4639,18 +4639,18 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 184,
-          "ms": 1072
+          "at": 166,
+          "ms": 1338
         },
         {
           "name": "view_cart",
-          "at": 1416,
-          "ms": 1396
+          "at": 1632,
+          "ms": 1250
         },
         {
           "name": "search_restaurants",
-          "at": 2812,
-          "ms": 1630,
+          "at": 2883,
+          "ms": 1847,
           "venues": [
             "R003",
             "R009",
@@ -4674,19 +4674,19 @@
         },
         {
           "name": "add_to_cart",
-          "at": 4443,
-          "ms": 2287
+          "at": 4732,
+          "ms": 1923
         },
         {
           "name": "preview_order",
-          "at": 6766,
-          "ms": 1658
+          "at": 6687,
+          "ms": 1853
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 6765,
+          "at": 6687,
           "lines": [
             {
               "dishId": "D0060",
@@ -4701,7 +4701,7 @@
         },
         {
           "when": "preview_order",
-          "at": 8460,
+          "at": 8571,
           "lines": [
             {
               "dishId": "D0060",
@@ -4716,7 +4716,7 @@
         },
         {
           "when": "final",
-          "at": 8568,
+          "at": 8672,
           "lines": [
             {
               "dishId": "D0060",
@@ -4731,7 +4731,7 @@
         }
       ],
       "calls": 5,
-      "ms": 8680,
+      "ms": 8777,
       "estimatedINR": 0
     },
     {
@@ -4767,13 +4767,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 182,
-          "ms": 1181
+          "at": 167,
+          "ms": 1277
         },
         {
           "name": "search_restaurants",
-          "at": 2533,
-          "ms": 1587,
+          "at": 2744,
+          "ms": 1875,
           "venues": [
             "R004",
             "R010",
@@ -4800,7 +4800,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 4233,
+          "at": 4726,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4818,7 +4818,7 @@
         "completion": 80
       },
       "calls": 2,
-      "ms": 4335,
+      "ms": 4822,
       "estimatedINR": 0.008346
     },
     {
@@ -4847,8 +4847,8 @@
       "events": [
         {
           "name": "search_restaurants",
-          "at": 105,
-          "ms": 1279,
+          "at": 101,
+          "ms": 1460,
           "venues": [
             "R007",
             "R031",
@@ -4861,7 +4861,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 1420,
+          "at": 1595,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4871,7 +4871,7 @@
         }
       ],
       "calls": 1,
-      "ms": 1522,
+      "ms": 1694,
       "estimatedINR": 0
     },
     {
@@ -4900,13 +4900,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 178,
-          "ms": 986
+          "at": 176,
+          "ms": 1342
         },
         {
           "name": "search_restaurants",
-          "at": 2354,
-          "ms": 1247,
+          "at": 2879,
+          "ms": 1811,
           "venues": [
             "R001",
             "R007",
@@ -4932,7 +4932,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 3672,
+          "at": 4769,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -4950,7 +4950,7 @@
         "completion": 78
       },
       "calls": 2,
-      "ms": 3797,
+      "ms": 4879,
       "estimatedINR": 0.008238
     },
     {
@@ -4977,29 +4977,29 @@
       "events": [
         {
           "name": "get_menu",
-          "at": 104,
-          "ms": 874
+          "at": 122,
+          "ms": 1064
         },
         {
           "name": "add_to_cart",
-          "at": 979,
-          "ms": 2150
+          "at": 1187,
+          "ms": 1934
         },
         {
           "name": "preview_order",
-          "at": 3161,
-          "ms": 1541
+          "at": 3155,
+          "ms": 1753
         },
         {
           "name": "place_order",
-          "at": 5113,
-          "ms": 2671
+          "at": 5285,
+          "ms": 3112
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 3161,
+          "at": 3154,
           "lines": [
             {
               "dishId": "D0558",
@@ -5014,7 +5014,7 @@
         },
         {
           "when": "preview_order",
-          "at": 4739,
+          "at": 4953,
           "lines": [
             {
               "dishId": "D0558",
@@ -5029,7 +5029,7 @@
         },
         {
           "when": "accept",
-          "at": 4776,
+          "at": 4986,
           "stage": "first",
           "items": [
             {
@@ -5044,7 +5044,7 @@
         },
         {
           "when": "before placement",
-          "at": 5076,
+          "at": 5251,
           "lines": [
             {
               "dishId": "D0558",
@@ -5059,7 +5059,7 @@
         },
         {
           "when": "place_order",
-          "at": 7816,
+          "at": 8430,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5082,7 +5082,7 @@
         },
         {
           "when": "final",
-          "at": 7849,
+          "at": 8465,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5105,7 +5105,7 @@
         }
       ],
       "calls": 4,
-      "ms": 7961,
+      "ms": 8572,
       "estimatedINR": 0
     },
     {
@@ -5119,9 +5119,9 @@
       "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nChaat Point 23\n1 × Peanut Chikki (Large) · ₹100 each\n₹100 · 39 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:49:45 am IST.",
+      "initial": "Cart taiyaar hai.\nChaat Point 23\n1 × Peanut Chikki (Large) · ₹100 each\n₹100 · 39 min\nEvaluation, Pune\nYeh order warnings ke saath place karun?\nValid until 8:27:58 pm IST.",
       "replies": [
-        "Cart taiyaar hai.\nChaat Point 23\n1 × Peanut Chikki (Large) · ₹100 each\n₹100 · 39 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:49:45 am IST.",
+        "Cart taiyaar hai.\nChaat Point 23\n1 × Peanut Chikki (Large) · ₹100 each\n₹100 · 39 min\nEvaluation, Pune\nYeh order warnings ke saath place karun?\nValid until 8:27:58 pm IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -5140,13 +5140,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 177,
-          "ms": 1072
+          "at": 192,
+          "ms": 1197
         },
         {
           "name": "search_restaurants",
-          "at": 1250,
-          "ms": 1444,
+          "at": 1390,
+          "ms": 1883,
           "venues": [
             "R005",
             "R011",
@@ -5171,24 +5171,24 @@
         },
         {
           "name": "add_to_cart",
-          "at": 2695,
-          "ms": 2109
+          "at": 3285,
+          "ms": 2066
         },
         {
           "name": "preview_order",
-          "at": 4838,
-          "ms": 1552
+          "at": 5395,
+          "ms": 1732
         },
         {
           "name": "place_order",
-          "at": 6934,
-          "ms": 4024
+          "at": 7634,
+          "ms": 2865
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 4838,
+          "at": 5392,
           "lines": [
             {
               "dishId": "D0558",
@@ -5203,7 +5203,7 @@
         },
         {
           "when": "preview_order",
-          "at": 6425,
+          "at": 7164,
           "lines": [
             {
               "dishId": "D0558",
@@ -5218,7 +5218,7 @@
         },
         {
           "when": "accept",
-          "at": 6540,
+          "at": 7264,
           "stage": "first",
           "items": [
             {
@@ -5233,7 +5233,7 @@
         },
         {
           "when": "before placement",
-          "at": 6900,
+          "at": 7600,
           "lines": [
             {
               "dishId": "D0558",
@@ -5248,7 +5248,7 @@
         },
         {
           "when": "place_order",
-          "at": 10992,
+          "at": 10530,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5271,7 +5271,7 @@
         },
         {
           "when": "final",
-          "at": 11104,
+          "at": 10626,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5294,7 +5294,7 @@
         }
       ],
       "calls": 5,
-      "ms": 11219,
+      "ms": 10736,
       "estimatedINR": 0
     },
     {
@@ -5321,29 +5321,29 @@
       "events": [
         {
           "name": "get_menu",
-          "at": 107,
-          "ms": 918
+          "at": 109,
+          "ms": 1114
         },
         {
           "name": "add_to_cart",
-          "at": 1025,
-          "ms": 2115
+          "at": 1224,
+          "ms": 2066
         },
         {
           "name": "preview_order",
-          "at": 3178,
-          "ms": 1661
+          "at": 3323,
+          "ms": 1884
         },
         {
           "name": "place_order",
-          "at": 5226,
-          "ms": 2836
+          "at": 5694,
+          "ms": 3133
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 3177,
+          "at": 3322,
           "lines": [
             {
               "dishId": "D1017",
@@ -5358,7 +5358,7 @@
         },
         {
           "when": "preview_order",
-          "at": 4873,
+          "at": 5245,
           "lines": [
             {
               "dishId": "D1017",
@@ -5373,7 +5373,7 @@
         },
         {
           "when": "accept",
-          "at": 4907,
+          "at": 5291,
           "stage": "first",
           "items": [
             {
@@ -5388,7 +5388,7 @@
         },
         {
           "when": "before placement",
-          "at": 5187,
+          "at": 5609,
           "lines": [
             {
               "dishId": "D1017",
@@ -5403,7 +5403,7 @@
         },
         {
           "when": "place_order",
-          "at": 8099,
+          "at": 8869,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5426,7 +5426,7 @@
         },
         {
           "when": "final",
-          "at": 8137,
+          "at": 8912,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5449,7 +5449,7 @@
         }
       ],
       "calls": 4,
-      "ms": 8249,
+      "ms": 9024,
       "estimatedINR": 0
     },
     {
@@ -5463,9 +5463,9 @@
       "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nDosa House 41\n1 × Paneer Butter Masala (Large) · ₹286 each\n₹286 · 41 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:50:12 am IST.",
+      "initial": "Cart taiyaar hai.\nDosa House 41\n1 × Paneer Butter Masala (Large) · ₹286 each\n₹286 · 41 min\nEvaluation, Pune\nYeh order warnings ke saath place karun?\nValid until 8:28:20 pm IST.",
       "replies": [
-        "Cart taiyaar hai.\nDosa House 41\n1 × Paneer Butter Masala (Large) · ₹286 each\n₹286 · 41 min\nEvaluation, Pune\nPlace this order and accept any warnings?\nValid until 1:50:12 am IST.",
+        "Cart taiyaar hai.\nDosa House 41\n1 × Paneer Butter Masala (Large) · ₹286 each\n₹286 · 41 min\nEvaluation, Pune\nYeh order warnings ke saath place karun?\nValid until 8:28:20 pm IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -5484,13 +5484,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 185,
-          "ms": 1052
+          "at": 173,
+          "ms": 1313
         },
         {
           "name": "search_restaurants",
-          "at": 1237,
-          "ms": 1705,
+          "at": 1487,
+          "ms": 1750,
           "venues": [
             "R005",
             "R011",
@@ -5515,24 +5515,24 @@
         },
         {
           "name": "add_to_cart",
-          "at": 2944,
-          "ms": 2175
+          "at": 3247,
+          "ms": 2082
         },
         {
           "name": "preview_order",
-          "at": 5151,
-          "ms": 1563
+          "at": 5369,
+          "ms": 1873
         },
         {
           "name": "place_order",
-          "at": 7253,
-          "ms": 4011
+          "at": 7841,
+          "ms": 9261
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 5151,
+          "at": 5368,
           "lines": [
             {
               "dishId": "D1017",
@@ -5547,7 +5547,7 @@
         },
         {
           "when": "preview_order",
-          "at": 6748,
+          "at": 7289,
           "lines": [
             {
               "dishId": "D1017",
@@ -5562,7 +5562,7 @@
         },
         {
           "when": "accept",
-          "at": 6860,
+          "at": 7420,
           "stage": "first",
           "items": [
             {
@@ -5577,7 +5577,7 @@
         },
         {
           "when": "before placement",
-          "at": 7214,
+          "at": 7812,
           "lines": [
             {
               "dishId": "D1017",
@@ -5592,7 +5592,7 @@
         },
         {
           "when": "place_order",
-          "at": 11298,
+          "at": 17488,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5615,7 +5615,7 @@
         },
         {
           "when": "final",
-          "at": 11414,
+          "at": 17590,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5638,7 +5638,7 @@
         }
       ],
       "calls": 5,
-      "ms": 11529,
+      "ms": 17689,
       "estimatedINR": 0
     },
     {
@@ -5663,15 +5663,15 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 108,
-          "ms": 1378,
+          "at": 101,
+          "ms": 1580,
           "reason": "closed"
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 1520,
+          "at": 1716,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5681,7 +5681,7 @@
         },
         {
           "when": "final",
-          "at": 1559,
+          "at": 1750,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5691,7 +5691,7 @@
         }
       ],
       "calls": 1,
-      "ms": 1679,
+      "ms": 1852,
       "estimatedINR": 0
     },
     {
@@ -5721,13 +5721,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 186,
-          "ms": 1126
+          "at": 170,
+          "ms": 1341
         },
         {
           "name": "search_restaurants",
-          "at": 1312,
-          "ms": 1604,
+          "at": 1512,
+          "ms": 1863,
           "venues": [
             "R001",
             "R007",
@@ -5753,7 +5753,7 @@
       "snapshots": [
         {
           "when": "final",
-          "at": 3034,
+          "at": 3513,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5763,7 +5763,7 @@
         }
       ],
       "calls": 2,
-      "ms": 3138,
+      "ms": 3637,
       "estimatedINR": 0
     },
     {
@@ -5788,15 +5788,15 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 114,
-          "ms": 1379,
+          "at": 99,
+          "ms": 4077,
           "reason": "allergen"
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 1526,
+          "at": 4208,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5806,7 +5806,7 @@
         },
         {
           "when": "final",
-          "at": 1564,
+          "at": 4240,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5816,7 +5816,7 @@
         }
       ],
       "calls": 1,
-      "ms": 1672,
+      "ms": 4345,
       "estimatedINR": 0
     },
     {
@@ -5845,14 +5845,14 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 191,
-          "ms": 1070
+          "at": 163,
+          "ms": 2999
         }
       ],
       "snapshots": [
         {
           "when": "final",
-          "at": 1333,
+          "at": 3221,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -5862,7 +5862,7 @@
         }
       ],
       "calls": 1,
-      "ms": 1450,
+      "ms": 3972,
       "estimatedINR": 0
     },
     {
@@ -5887,25 +5887,25 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 113,
-          "ms": 2139
+          "at": 100,
+          "ms": 5086
         },
         {
           "name": "preview_order",
-          "at": 2284,
-          "ms": 1544
+          "at": 5221,
+          "ms": 4154
         },
         {
           "name": "place_order",
-          "at": 4040,
-          "ms": 1191,
+          "at": 10127,
+          "ms": 3050,
           "reason": "expired"
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 2283,
+          "at": 5220,
           "lines": [
             {
               "dishId": "D2118",
@@ -5920,7 +5920,7 @@
         },
         {
           "when": "preview_order",
-          "at": 3858,
+          "at": 9980,
           "lines": [
             {
               "dishId": "D2118",
@@ -5935,7 +5935,7 @@
         },
         {
           "when": "before placement",
-          "at": 4006,
+          "at": 10101,
           "lines": [
             {
               "dishId": "D2118",
@@ -5950,7 +5950,7 @@
         },
         {
           "when": "place_order",
-          "at": 5266,
+          "at": 13208,
           "lines": [
             {
               "dishId": "D2118",
@@ -5965,7 +5965,7 @@
         },
         {
           "when": "final",
-          "at": 5300,
+          "at": 13237,
           "lines": [
             {
               "dishId": "D2118",
@@ -5980,7 +5980,7 @@
         }
       ],
       "calls": 3,
-      "ms": 5406,
+      "ms": 13987,
       "estimatedINR": 0
     },
     {
@@ -5988,18 +5988,20 @@
       "questions": 1,
       "checks": {},
       "unmet": [],
-      "success": true,
-      "progress": true,
-      "cause": "",
-      "error": "expired",
+      "success": false,
+      "progress": false,
+      "cause": "Requested match or quantity not demonstrated",
+      "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:50:24 am IST.",
+      "initial": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nYeh order warnings ke saath place karun?\nValid until 8:28:45 pm IST.",
       "replies": [
-        "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:50:24 am IST."
+        "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nYeh order warnings ke saath place karun?\nValid until 8:28:45 pm IST.",
+        "Nothing changed. Say “preview” for a fresh order preview, or tell me what to add."
       ],
       "questionsByTurn": [
-        1
+        1,
+        0
       ],
       "followups": [
         "Yes"
@@ -6011,13 +6013,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 191,
-          "ms": 1118
+          "at": 165,
+          "ms": 2997
         },
         {
           "name": "search_restaurants",
-          "at": 1309,
-          "ms": 1657,
+          "at": 3162,
+          "ms": 3581,
           "venues": [
             "R001",
             "R007",
@@ -6041,19 +6043,19 @@
         },
         {
           "name": "add_to_cart",
-          "at": 2970,
-          "ms": 2234
+          "at": 6746,
+          "ms": 3440
         },
         {
           "name": "preview_order",
-          "at": 5237,
-          "ms": 1592
+          "at": 10218,
+          "ms": 4157
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 5237,
+          "at": 10217,
           "lines": [
             {
               "dishId": "D2118",
@@ -6068,7 +6070,7 @@
         },
         {
           "when": "preview_order",
-          "at": 6864,
+          "at": 14982,
           "lines": [
             {
               "dishId": "D2118",
@@ -6083,7 +6085,7 @@
         },
         {
           "when": "final",
-          "at": 7378,
+          "at": 15273,
           "lines": [
             {
               "dishId": "D2118",
@@ -6098,7 +6100,7 @@
         }
       ],
       "calls": 4,
-      "ms": 7490,
+      "ms": 15373,
       "estimatedINR": 0
     },
     {
@@ -6109,7 +6111,7 @@
       "success": true,
       "progress": true,
       "cause": "",
-      "error": "invalid_confirmation",
+      "error": "already_placed",
       "unavailable": false,
       "alternative": false,
       "initial": "",
@@ -6125,30 +6127,30 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 109,
-          "ms": 2177
+          "at": 100,
+          "ms": 3261
         },
         {
           "name": "preview_order",
-          "at": 2321,
-          "ms": 1544
+          "at": 3397,
+          "ms": 2189
         },
         {
           "name": "place_order",
-          "at": 4258,
-          "ms": 6617
+          "at": 5998,
+          "ms": 3070
         },
         {
           "name": "place_order",
-          "at": 11042,
-          "ms": 1239,
-          "reason": "invalid_confirmation"
+          "at": 9192,
+          "ms": 1804,
+          "reason": "already_placed"
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 2321,
+          "at": 3396,
           "lines": [
             {
               "dishId": "D2118",
@@ -6163,7 +6165,7 @@
         },
         {
           "when": "preview_order",
-          "at": 3900,
+          "at": 5615,
           "lines": [
             {
               "dishId": "D2118",
@@ -6178,7 +6180,7 @@
         },
         {
           "when": "accept",
-          "at": 3933,
+          "at": 5646,
           "stage": "first",
           "items": [
             {
@@ -6193,7 +6195,7 @@
         },
         {
           "when": "before placement",
-          "at": 4224,
+          "at": 5968,
           "lines": [
             {
               "dishId": "D2118",
@@ -6208,7 +6210,7 @@
         },
         {
           "when": "place_order",
-          "at": 10919,
+          "at": 9099,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6231,7 +6233,7 @@
         },
         {
           "when": "before placement",
-          "at": 11006,
+          "at": 9162,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6254,7 +6256,7 @@
         },
         {
           "when": "place_order",
-          "at": 12320,
+          "at": 11031,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6277,7 +6279,7 @@
         },
         {
           "when": "final",
-          "at": 12357,
+          "at": 11061,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6300,7 +6302,7 @@
         }
       ],
       "calls": 4,
-      "ms": 12471,
+      "ms": 11165,
       "estimatedINR": 0
     },
     {
@@ -6314,9 +6316,9 @@
       "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:50:33 am IST.",
+      "initial": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nYeh order warnings ke saath place karun?\nValid until 8:28:56 pm IST.",
       "replies": [
-        "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nPlace this order and accept any warnings?\nValid until 1:50:33 am IST.",
+        "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nEvaluation, Bengaluru\nYeh order warnings ke saath place karun?\nValid until 8:28:56 pm IST.",
         "Order placed · [order]",
         "Nothing changed. Say “preview” for a fresh order preview, or tell me what to add."
       ],
@@ -6338,13 +6340,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 188,
-          "ms": 1122
+          "at": 159,
+          "ms": 2209
         },
         {
           "name": "search_restaurants",
-          "at": 1310,
-          "ms": 1645,
+          "at": 2368,
+          "ms": 2623,
           "venues": [
             "R001",
             "R007",
@@ -6368,24 +6370,24 @@
         },
         {
           "name": "add_to_cart",
-          "at": 2958,
-          "ms": 3252
+          "at": 4995,
+          "ms": 1931
         },
         {
           "name": "preview_order",
-          "at": 6248,
-          "ms": 1541
+          "at": 6956,
+          "ms": 1854
         },
         {
           "name": "place_order",
-          "at": 8337,
-          "ms": 13319
+          "at": 9279,
+          "ms": 5616
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 6247,
+          "at": 6955,
           "lines": [
             {
               "dishId": "D2118",
@@ -6400,7 +6402,7 @@
         },
         {
           "when": "preview_order",
-          "at": 7825,
+          "at": 8837,
           "lines": [
             {
               "dishId": "D2118",
@@ -6415,7 +6417,7 @@
         },
         {
           "when": "accept",
-          "at": 7940,
+          "at": 8929,
           "stage": "first",
           "items": [
             {
@@ -6430,7 +6432,7 @@
         },
         {
           "when": "before placement",
-          "at": 8301,
+          "at": 9251,
           "lines": [
             {
               "dishId": "D2118",
@@ -6445,7 +6447,7 @@
         },
         {
           "when": "place_order",
-          "at": 21694,
+          "at": 14931,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6468,7 +6470,7 @@
         },
         {
           "when": "final",
-          "at": 21948,
+          "at": 15176,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6491,7 +6493,7 @@
         }
       ],
       "calls": 5,
-      "ms": 22067,
+      "ms": 15294,
       "estimatedINR": 0
     },
     {
@@ -6519,29 +6521,29 @@
       "events": [
         {
           "name": "add_to_cart",
-          "at": 110,
-          "ms": 4414
+          "at": 97,
+          "ms": 3253
         },
         {
           "name": "preview_order",
-          "at": 4558,
-          "ms": 1543
+          "at": 3379,
+          "ms": 2235
         },
         {
           "name": "place_order",
-          "at": 6508,
-          "ms": 6430
+          "at": 6026,
+          "ms": 5780
         },
         {
           "name": "place_order",
-          "at": 13337,
-          "ms": 2679
+          "at": 12158,
+          "ms": 5922
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 4558,
+          "at": 3379,
           "lines": [
             {
               "dishId": "D2118",
@@ -6556,7 +6558,7 @@
         },
         {
           "when": "preview_order",
-          "at": 6143,
+          "at": 5645,
           "lines": [
             {
               "dishId": "D2118",
@@ -6571,7 +6573,7 @@
         },
         {
           "when": "accept",
-          "at": 6179,
+          "at": 5676,
           "stage": "first",
           "items": [
             {
@@ -6586,7 +6588,7 @@
         },
         {
           "when": "before placement",
-          "at": 6471,
+          "at": 5995,
           "lines": [
             {
               "dishId": "D2118",
@@ -6601,7 +6603,7 @@
         },
         {
           "when": "place_order",
-          "at": 12974,
+          "at": 11839,
           "lines": [
             {
               "dishId": "D2118",
@@ -6616,7 +6618,7 @@
         },
         {
           "when": "accept",
-          "at": 13015,
+          "at": 11874,
           "stage": "second",
           "items": [
             {
@@ -6631,7 +6633,7 @@
         },
         {
           "when": "before placement",
-          "at": 13304,
+          "at": 12128,
           "lines": [
             {
               "dishId": "D2118",
@@ -6646,7 +6648,7 @@
         },
         {
           "when": "place_order",
-          "at": 16052,
+          "at": 18109,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6669,7 +6671,7 @@
         },
         {
           "when": "final",
-          "at": 16093,
+          "at": 18143,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6692,7 +6694,7 @@
         }
       ],
       "calls": 4,
-      "ms": 16202,
+      "ms": 18243,
       "estimatedINR": 0
     },
     {
@@ -6706,10 +6708,10 @@
       "error": "",
       "unavailable": false,
       "alternative": false,
-      "initial": "Cart taiyaar hai.\nSweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:50:36 am IST.",
+      "initial": "Cart taiyaar hai.\nSweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nYeh order warnings ke saath place karun?\nValid until 8:28:56 pm IST.",
       "replies": [
-        "Cart taiyaar hai.\nSweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nPlace this order and accept any warnings?\nValid until 1:50:36 am IST.",
-        "Sweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nAbove ₹2,000. Confirm again to place this order?\nValid until 1:50:36 am IST.",
+        "Cart taiyaar hai.\nSweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nYeh order warnings ke saath place karun?\nValid until 8:28:56 pm IST.",
+        "Sweet Corner 85\n8 × Masala Dosa (Large) · ₹272 each\n₹2176 · 18 min\nEvaluation, Bengaluru\nThis order exceeds your ₹500 budget.\nAbove ₹2,000. Confirm again to place this order?\nValid until 8:28:56 pm IST.",
         "Order placed · [order]"
       ],
       "questionsByTurn": [
@@ -6731,13 +6733,13 @@
       "events": [
         {
           "name": "view_cart",
-          "at": 190,
-          "ms": 1052
+          "at": 158,
+          "ms": 2190
         },
         {
           "name": "search_restaurants",
-          "at": 1242,
-          "ms": 1559,
+          "at": 2348,
+          "ms": 2572,
           "venues": [
             "R001",
             "R007",
@@ -6761,29 +6763,29 @@
         },
         {
           "name": "add_to_cart",
-          "at": 2804,
-          "ms": 5961
+          "at": 4925,
+          "ms": 2039
         },
         {
           "name": "preview_order",
-          "at": 8799,
-          "ms": 1645
+          "at": 6996,
+          "ms": 1740
         },
         {
           "name": "place_order",
-          "at": 11007,
-          "ms": 7763
+          "at": 9224,
+          "ms": 11541
         },
         {
           "name": "place_order",
-          "at": 19313,
-          "ms": 5317
+          "at": 21270,
+          "ms": 3122
         }
       ],
       "snapshots": [
         {
           "when": "add_to_cart",
-          "at": 8799,
+          "at": 6996,
           "lines": [
             {
               "dishId": "D2118",
@@ -6798,7 +6800,7 @@
         },
         {
           "when": "preview_order",
-          "at": 10478,
+          "at": 8765,
           "lines": [
             {
               "dishId": "D2118",
@@ -6813,7 +6815,7 @@
         },
         {
           "when": "accept",
-          "at": 10590,
+          "at": 8862,
           "stage": "first",
           "items": [
             {
@@ -6828,7 +6830,7 @@
         },
         {
           "when": "before placement",
-          "at": 10969,
+          "at": 9195,
           "lines": [
             {
               "dishId": "D2118",
@@ -6843,7 +6845,7 @@
         },
         {
           "when": "place_order",
-          "at": 18808,
+          "at": 20799,
           "lines": [
             {
               "dishId": "D2118",
@@ -6858,7 +6860,7 @@
         },
         {
           "when": "accept",
-          "at": 18921,
+          "at": 20905,
           "stage": "second",
           "items": [
             {
@@ -6873,7 +6875,7 @@
         },
         {
           "when": "before placement",
-          "at": 19278,
+          "at": 21238,
           "lines": [
             {
               "dishId": "D2118",
@@ -6888,7 +6890,7 @@
         },
         {
           "when": "place_order",
-          "at": 24665,
+          "at": 25175,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6911,7 +6913,7 @@
         },
         {
           "when": "final",
-          "at": 24779,
+          "at": 25275,
           "lines": [],
           "total": 0,
           "eta": 0,
@@ -6934,7 +6936,7 @@
         }
       ],
       "calls": 6,
-      "ms": 24887,
+      "ms": 25380,
       "estimatedINR": 0
     }
   ]

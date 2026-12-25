@@ -55,7 +55,7 @@ export async function pricing(signal: AbortSignal) {
   return {model, inputRate, outputRate, reserve: inputCap * inputRate + outputCap * outputRate};
 }
 
-export async function classify(db: Db, message: string, signal: AbortSignal, meter?: Meter) {
+export async function classify(db: Db, message: string, signal: AbortSignal, meter?: Meter, context = "") {
   const config = aiConfig();
   if (!config) throw Error("Provider unavailable");
   const body = JSON.stringify({
@@ -66,8 +66,9 @@ export async function classify(db: Db, message: string, signal: AbortSignal, met
     messages: [
       {
         role: "system",
-        content: `Extract only the current food request. Omit absent properties. Copy dish and restaurant verbatim including size. Omit pronouns. Use suggest for generic recommendations even if phrased order something. Use preview for order this. Use set for make it two. Swap means milder replacement, dish names the old item. Use list for places (dessert cuisine is Desserts). Explicit quantity and named dish for office means add with checkout true. Only explicit status requests are track. Other questions clarify. Extract every new dietary or allergy restriction and price or time cap. Under is exclusive, in or tak inclusive. Never remove restrictions. Mark Hinglish.`,
+        content: `Extract only the current food request. Omit absent properties. Copy dish and restaurant verbatim including size. Omit pronouns. Use suggest for generic recommendations even if phrased order something. Use preview for order this. Use set for make it two. Swap means milder replacement, dish names the old item. Use list for places (dessert cuisine is Desserts). Explicit quantity and named dish for office means add with checkout true. Only explicit status requests are track. Other questions clarify. Extract every new dietary or allergy restriction and price or time cap. Under is exclusive, in or tak inclusive. Never remove restrictions. Mark Hinglish. Context, when given, lists known dishes and is not a request. If the message clearly refers to one of them without naming it, copy that dish name exactly.`,
       },
+      ...(context ? [{ role: "system", content: "Context\n" + context }] : []),
       { role: "user", content: message },
     ],
     tools: [{ type: "function", function: { name: "interpret", parameters: z.toJSONSchema(intent) } }],
@@ -145,5 +146,16 @@ export async function classify(db: Db, message: string, signal: AbortSignal, met
       delete data[key];
     }
   }
-  return intent.parse(data);
+  return intent.parse(tidy(data));
+}
+// Some models fill optional fields with blanks or zeros. Those mean "not stated". Anything else invalid still fails.
+export function tidy(data: Record<string, unknown>) {
+  const blank = (value: unknown) =>
+    value === "" || value === null || (typeof value === "object" && "value" in value && !value.value);
+  const clean = (fields: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(fields).filter(([, value]) => !blank(value)));
+  const next = clean(data);
+  if (next.restrictions) next.restrictions = clean(next.restrictions as Record<string, unknown>);
+  if (!intent.shape.quantity.safeParse(next.quantity).success) delete next.quantity;
+  return next;
 }

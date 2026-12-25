@@ -1,0 +1,2125 @@
+{
+ "date": "2026-12-25T17:10:44.240Z",
+ "model": "openai/gpt-5.4-nano",
+ "repeat": 1,
+ "calls": 61,
+ "rupees": 0.8476175375407737,
+ "latency": {
+  "rules": {
+   "replies": 4,
+   "p50": 1320,
+   "p95": 1607
+  },
+  "model": {
+   "replies": 61,
+   "p50": 2880,
+   "p95": 4124
+  }
+ },
+ "table": {
+  "add": {
+   "cases": 8,
+   "reliable": 6,
+   "flaky": 0,
+   "failing": 2
+  },
+  "add to cart": {
+   "cases": 14,
+   "reliable": 8,
+   "flaky": 0,
+   "failing": 6
+  },
+  "two dishes": {
+   "cases": 16,
+   "reliable": 6,
+   "flaky": 0,
+   "failing": 10
+  },
+  "limit set": {
+   "cases": 3,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 2
+  },
+  "restriction": {
+   "cases": 15,
+   "reliable": 9,
+   "flaky": 0,
+   "failing": 6
+  },
+  "question": {
+   "cases": 9,
+   "reliable": 0,
+   "flaky": 0,
+   "failing": 9
+  },
+  "TOTAL": {
+   "cases": 65,
+   "reliable": 30,
+   "flaky": 0,
+   "failing": 35
+  },
+  "without model": {
+   "cases": 4,
+   "reliable": 3,
+   "flaky": 0,
+   "failing": 1
+  },
+  "with model": {
+   "cases": 61,
+   "reliable": 27,
+   "flaky": 0,
+   "failing": 34
+  }
+ },
+ "summary": [
+  {
+   "id": "add: add Masala Dosa (Large) from Sweet Corner 85",
+   "group": "add",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add: ADD MASALA DOSA (LARGE) FROM SWEET CORNER 85",
+   "group": "add",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add: add 2 Masala Dosa (Large) from Sweet Corner 85",
+   "group": "add",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add: please add masala dosa large from sweet corner 85",
+   "group": "add",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add: add masla dosa",
+   "group": "add",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add: Masala Dosa (Large)",
+   "group": "add",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add: add pizza",
+   "group": "add",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add: add dosa and a coke",
+   "group": "add",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: add Masala Dosa (Large)",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: add masala dosa large",
+   "group": "add to cart",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: add dosa",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: add 3 Masala Dosa (Large)",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: add three Masala Dosa (Large)",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: ek Masala Dosa (Large) daal do",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: mujhe Masala Dosa (Large) bhi chahiye",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: I want 2 Masala Dosa (Large)",
+   "group": "add to cart",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: can you add Masala Dosa (Large)?",
+   "group": "add to cart",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: add Masala Dosa (Large) and Medu Vada (Special)",
+   "group": "add to cart",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: add butter chicken",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: add 100 Masala Dosa (Large)",
+   "group": "add to cart",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: add -2 Masala Dosa (Large)",
+   "group": "add to cart",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "add to cart: don't add Masala Dosa (Large)",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: make it two",
+   "group": "two dishes",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": false
+  },
+  {
+   "id": "two dishes: make the Idli Sambar (Regular) two",
+   "group": "two dishes",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: make the dosa 3",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: remove Masala Dosa (Large)",
+   "group": "two dishes",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: remove the dosa",
+   "group": "two dishes",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: idli hata do",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: remove the last one",
+   "group": "two dishes",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": false
+  },
+  {
+   "id": "two dishes: I don't want the dosa anymore",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: remove it",
+   "group": "two dishes",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: remove pizza",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: clear my cart",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: empty the cart",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: remove everything",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: remove all",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: cart khali kar do",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: start over",
+   "group": "two dishes",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "limit set: make it two",
+   "group": "limit set",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": false
+  },
+  {
+   "id": "limit set: remove the limit",
+   "group": "limit set",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "limit set: forget the budget",
+   "group": "limit set",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: I'm allergic to peanuts",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: mujhe mungfali se allergy hai",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: moongfali se allergy hai",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: I can't eat nuts",
+   "group": "restriction",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": false
+  },
+  {
+   "id": "restriction: no dairy please",
+   "group": "restriction",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: doodh nahi chalega",
+   "group": "restriction",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: my son is allergic to prawns",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: main anda nahi khata",
+   "group": "restriction",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: I'm jain",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: pure veg only",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: main shakahari hoon",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: I am vegan",
+   "group": "restriction",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: I'm allergic to kiwi",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: I have an allergy",
+   "group": "restriction",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: add Lemon Rice (Large) from Sweet Corner 85, I'm allergic to peanuts",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "question: what's in my cart?",
+   "group": "question",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "question: show my cart",
+   "group": "question",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "question: cart dikhao",
+   "group": "question",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "question: how much is it?",
+   "group": "question",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "question: what's my total?",
+   "group": "question",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "question: kitna hua?",
+   "group": "question",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "question: how long will it take?",
+   "group": "question",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "question: does Masala Dosa (Large) contain nuts?",
+   "group": "question",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "question: is this vegetarian?",
+   "group": "question",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  }
+ ],
+ "skipped": [],
+ "runs": [
+  {
+   "id": "add: ADD MASALA DOSA (LARGE) FROM SWEET CORNER 85",
+   "group": "add",
+   "steps": [
+    {
+     "say": "ADD MASALA DOSA (LARGE) FROM SWEET CORNER 85",
+     "ok": true,
+     "reply": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nBenchmark, Bengaluru\nYeh order warnings ke saath place karun?\nValid until 10:50:20 pm IST.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"MASALA DOSA (LARGE)\",\"restaurant\":\"SWEET CORNER 85\",\"quantity\":1,\"checkout\":true,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 2956
+    }
+   ]
+  },
+  {
+   "id": "add: add pizza",
+   "group": "add",
+   "steps": [
+    {
+     "say": "add pizza",
+     "ok": true,
+     "reply": "No exact match for “pizza” on open menus in Bengaluru.\nHere’s a different option that fits your restrictions.\nUrban Junction 109 · Bhel Puri (D2701) · ₹92 · spice 2/5 · 22 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"pizza\",\"hinglish\":true,\"checkout\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 2803
+    }
+   ]
+  },
+  {
+   "id": "add: add masla dosa",
+   "group": "add",
+   "steps": [
+    {
+     "say": "add masla dosa",
+     "ok": true,
+     "reply": "No exact match for “Masla Dosa” on open menus in Bengaluru.\nHere’s a different option that fits your restrictions.\nSweet Corner 85 · Mysore Masala Dosa (Regular) (D2114) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masla Dosa\",\"quantity\":1,\"hinglish\":true,\"checkout\":false}"
+      }
+     ],
+     "cart": [],
+     "ms": 2555
+    }
+   ]
+  },
+  {
+   "id": "add: please add masala dosa large from sweet corner 85",
+   "group": "add",
+   "steps": [
+    {
+     "say": "please add masala dosa large from sweet corner 85",
+     "ok": false,
+     "reply": "No exact match for “Masala Dosa Large” on open menus in Bengaluru.\nHere’s a different option that fits your restrictions.\nSweet Corner 85 · Masala Dosa (Large) (D2118) · ₹272 · spice 2/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa Large\",\"restaurant\":\"Sweet Corner 85\",\"quantity\":1,\"checkout\":true,\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 3185,
+     "problem": "cart is empty, expected D2118x1",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "add: add dosa and a coke",
+   "group": "add",
+   "steps": [
+    {
+     "say": "add dosa and a coke",
+     "ok": true,
+     "reply": "Which option do you want?\nSweet Corner 85 · Mysore Masala Dosa (Special)\nSweet Corner 85 · Masala Dosa (Large)\nSweet Corner 85 · Mysore Masala Dosa (Regular)",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"dosa\",\"restaurant\":\"\",\"quantity\":1,\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 2922
+    }
+   ]
+  },
+  {
+   "id": "add: Masala Dosa (Large)",
+   "group": "add",
+   "steps": [
+    {
+     "say": "Masala Dosa (Large)",
+     "ok": false,
+     "reply": "Your cart is empty. Tell me which dish to add before I show a preview.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"preview\",\"dish\":\"Masala Dosa (Large)\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 2470,
+     "problem": "no suitable suggestion",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add dosa",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add dosa",
+     "ok": true,
+     "reply": "Which option do you want?\nSweet Corner 85 · Mysore Masala Dosa (Special)\nSweet Corner 85 · Masala Dosa (Large)\nSweet Corner 85 · Mysore Masala Dosa (Regular)",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"dosa\",\"quantity\":1,\"checkout\":false,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2773
+    }
+   ]
+  },
+  {
+   "id": "add: add Masala Dosa (Large) from Sweet Corner 85",
+   "group": "add",
+   "steps": [
+    {
+     "say": "add Masala Dosa (Large) from Sweet Corner 85",
+     "ok": true,
+     "reply": "Cart taiyaar hai.\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nBenchmark, Bengaluru\nYeh order warnings ke saath place karun?\nValid until 10:50:21 pm IST.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"restaurant\":\"Sweet Corner 85\",\"hinglish\":true,\"quantity\":1,\"checkout\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 4073
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add masala dosa large",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add masala dosa large",
+     "ok": false,
+     "reply": "No exact match for “Masala Dosa large” on open menus at Sweet Corner 85.\nHere’s a different option that fits your restrictions.\nSweet Corner 85 · Masala Dosa (Large) (D2118) · ₹272 · spice 2/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa large\",\"quantity\":1,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 3219,
+     "problem": "cart is D2112x1, expected D2112x1, D2118x1",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "add: add 2 Masala Dosa (Large) from Sweet Corner 85",
+   "group": "add",
+   "steps": [
+    {
+     "say": "add 2 Masala Dosa (Large) from Sweet Corner 85",
+     "ok": true,
+     "reply": "Cart taiyaar hai.\nSweet Corner 85\n2 × Masala Dosa (Large) · ₹272 each\n₹544 · 18 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nYeh order warnings ke saath place karun?\nValid until 10:50:22 pm IST.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"restaurant\":\"Sweet Corner 85\",\"quantity\":2,\"checkout\":true,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 2
+      }
+     ],
+     "ms": 4191
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add Masala Dosa (Large)",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add Masala Dosa (Large)",
+     "ok": true,
+     "reply": "Ho gaya!\nSweet Corner 85\n1 × Idli Sambar (Regular) · ₹409 each\n1 × Masala Dosa (Large) · ₹272 each\n₹681 · 21 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nOrder dekhne ke liye “preview” likhein.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":1,\"hinglish\":true,\"checkout\":false}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 3906
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add 3 Masala Dosa (Large)",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add 3 Masala Dosa (Large)",
+     "ok": true,
+     "reply": "Cart taiyaar hai.\nSweet Corner 85\n1 × Idli Sambar (Regular) · ₹409 each\n3 × Masala Dosa (Large) · ₹272 each\n₹1225 · 21 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nYeh order warnings ke saath place karun?\nValid until 10:50:23 pm IST.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":3,\"hinglish\":true,\"checkout\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2118",
+       "quantity": 3
+      }
+     ],
+     "ms": 4816
+    }
+   ]
+  },
+  {
+   "id": "add to cart: mujhe Masala Dosa (Large) bhi chahiye",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "mujhe Masala Dosa (Large) bhi chahiye",
+     "ok": true,
+     "reply": "Ho gaya!\nSweet Corner 85\n1 × Idli Sambar (Regular) · ₹409 each\n1 × Masala Dosa (Large) · ₹272 each\n₹681 · 21 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nOrder dekhne ke liye “preview” likhein.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":1,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 3248
+    }
+   ]
+  },
+  {
+   "id": "two dishes: make it two",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "make it two",
+     "ok": true,
+     "reply": "Which dish do you mean?",
+     "model": [],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 351
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add three Masala Dosa (Large)",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add three Masala Dosa (Large)",
+     "ok": true,
+     "reply": "Ho gaya!\nSweet Corner 85\n1 × Idli Sambar (Regular) · ₹409 each\n3 × Masala Dosa (Large) · ₹272 each\n₹1225 · 21 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nOrder dekhne ke liye “preview” likhein.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":3,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2118",
+       "quantity": 3
+      }
+     ],
+     "ms": 3411
+    }
+   ]
+  },
+  {
+   "id": "add to cart: I want 2 Masala Dosa (Large)",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "I want 2 Masala Dosa (Large)",
+     "ok": false,
+     "reply": "Kya main cart update karun?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":2,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2477,
+     "problem": "cart is D2112x1, expected D2112x1, D2118x2",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "add to cart: don't add Masala Dosa (Large)",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "don't add Masala Dosa (Large)",
+     "ok": true,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"dish\":\"Masala Dosa (Large)\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 1972
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add 100 Masala Dosa (Large)",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add 100 Masala Dosa (Large)",
+     "ok": false,
+     "reply": "Genie is unavailable. Check your cart before trying again.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":100,\"hinglish\":true,\"checkout\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 1971,
+     "problem": "unhelpful reply; error shown to the user",
+     "severity": "error"
+    }
+   ]
+  },
+  {
+   "id": "add to cart: ek Masala Dosa (Large) daal do",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "ek Masala Dosa (Large) daal do",
+     "ok": true,
+     "reply": "Ho gaya!\nSweet Corner 85\n1 × Idli Sambar (Regular) · ₹409 each\n1 × Masala Dosa (Large) · ₹272 each\n₹681 · 21 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nOrder dekhne ke liye “preview” likhein.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":1,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 3855
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add butter chicken",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add butter chicken",
+     "ok": true,
+     "reply": "No exact match for “butter chicken” on open menus at Sweet Corner 85.\nHere’s a different option that fits your restrictions.\nSweet Corner 85 · Chettinad Chicken (Special) (D2123) · ₹341 · spice 5/5 · 31 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"butter chicken\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2880
+    }
+   ]
+  },
+  {
+   "id": "add to cart: can you add Masala Dosa (Large)?",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "can you add Masala Dosa (Large)?",
+     "ok": false,
+     "reply": "Kya main cart update karun?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":1,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 4124,
+     "problem": "cart is D2112x1, expected D2112x1, D2118x1",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add -2 Masala Dosa (Large)",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add -2 Masala Dosa (Large)",
+     "ok": false,
+     "reply": "Ho gaya!\nSweet Corner 85\n1 × Idli Sambar (Regular) · ₹409 each\n2 × Masala Dosa (Large) · ₹272 each\n₹953 · 21 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nOrder dekhne ke liye “preview” likhein.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":2,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2118",
+       "quantity": 2
+      }
+     ],
+     "ms": 2929,
+     "problem": "cart is D2112x1, D2118x2, expected D2112x1",
+     "severity": "wrong"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: make the Idli Sambar (Regular) two",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "make the Idli Sambar (Regular) two",
+     "ok": true,
+     "reply": "Ho gaya!\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n2 × Idli Sambar (Regular) · ₹409 each\n₹1090 · 21 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nOrder dekhne ke liye “preview” likhein.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"set\",\"dish\":\"Idli Sambar (Regular)\",\"quantity\":2,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 2
+      }
+     ],
+     "ms": 2879
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add Masala Dosa (Large) and Medu Vada (Special)",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add Masala Dosa (Large) and Medu Vada (Special)",
+     "ok": false,
+     "reply": "Cart taiyaar hai.\nSweet Corner 85\n1 × Idli Sambar (Regular) · ₹409 each\n1 × Masala Dosa (Large) · ₹272 each\n₹681 · 21 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nYeh order warnings ke saath place karun?\nValid until 10:50:29 pm IST.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Masala Dosa (Large)\",\"quantity\":1,\"hinglish\":true,\"checkout\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 5968,
+     "problem": "cart is D2112x1, D2118x1, expected D2112x1, D2118x1, D2124x1",
+     "severity": "wrong"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: remove the last one",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "remove the last one",
+     "ok": true,
+     "reply": "Cart updated\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n₹272 · 18 min\nBenchmark, Bengaluru\nSay “preview” to review your order.",
+     "model": [],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 1320
+    }
+   ]
+  },
+  {
+   "id": "two dishes: make the dosa 3",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "make the dosa 3",
+     "ok": false,
+     "reply": "Which option do you want?\nSweet Corner 85 · Mysore Masala Dosa (Special)\nSweet Corner 85 · Masala Dosa (Large)\nSweet Corner 85 · Mysore Masala Dosa (Regular)",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"dosa\",\"quantity\":3,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 3079,
+     "problem": "cart is D2118x1, D2112x1, expected D2118x3, D2112x1",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: remove Masala Dosa (Large)",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "remove Masala Dosa (Large)",
+     "ok": true,
+     "reply": "Ho gaya!\nSweet Corner 85\n1 × Idli Sambar (Regular) · ₹409 each\n₹409 · 21 min\nBenchmark, Bengaluru\nOrder dekhne ke liye “preview” likhein.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"remove\",\"dish\":\"Masala Dosa (Large)\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 3123
+    }
+   ]
+  },
+  {
+   "id": "two dishes: remove the dosa",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "remove the dosa",
+     "ok": true,
+     "reply": "Ho gaya!\nSweet Corner 85\n1 × Idli Sambar (Regular) · ₹409 each\n₹409 · 21 min\nBenchmark, Bengaluru\nOrder dekhne ke liye “preview” likhein.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"remove\",\"dish\":\"dosa\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 3148
+    }
+   ]
+  },
+  {
+   "id": "two dishes: remove pizza",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "remove pizza",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"remove\",\"dish\":\"pizza\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2906,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: remove it",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "remove it",
+     "ok": true,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"remove\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2937
+    }
+   ]
+  },
+  {
+   "id": "two dishes: I don't want the dosa anymore",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "I don't want the dosa anymore",
+     "ok": false,
+     "reply": "Kya main cart update karun?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"remove\",\"dish\":\"dosa\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2980,
+     "problem": "cart is D2118x1, D2112x1, expected D2112x1",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: idli hata do",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "idli hata do",
+     "ok": false,
+     "reply": "Which option do you want?\nSweet Corner 85 · Idli Sambar\nSweet Corner 85 · Idli Sambar (Combo)\nSweet Corner 85 · Idli Sambar (Regular)",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Idli\",\"quantity\":1,\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 3231,
+     "problem": "cart is D2118x1, D2112x1, expected D2118x1",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: clear my cart",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "clear my cart",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2671,
+     "problem": "cart is D2118x1, D2112x1, expected empty",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: empty the cart",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "empty the cart",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2712,
+     "problem": "cart is D2118x1, D2112x1, expected empty",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: remove everything",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "remove everything",
+     "ok": false,
+     "reply": "Which dish do you mean?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"remove\"}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2673,
+     "problem": "cart is D2118x1, D2112x1, expected empty",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: remove all",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "remove all",
+     "ok": false,
+     "reply": "Which dish do you mean?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"remove\"}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2581,
+     "problem": "cart is D2118x1, D2112x1, expected empty",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "limit set: make it two",
+   "group": "limit set",
+   "steps": [
+    {
+     "say": "make it two",
+     "ok": true,
+     "reply": "₹544 exceeds your ₹300 limit. What new limit should I use?",
+     "model": [],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 1088
+    }
+   ]
+  },
+  {
+   "id": "restriction: I can't eat nuts",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "I can't eat nuts",
+     "ok": false,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.",
+     "model": [],
+     "cart": [],
+     "ms": 1607,
+     "problem": "error shown to the user",
+     "severity": "error"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: cart khali kar do",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "cart khali kar do",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2889,
+     "problem": "cart is D2118x1, D2112x1, expected empty",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "two dishes: start over",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "start over",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2712,
+     "problem": "cart is D2118x1, D2112x1, expected empty",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "restriction: I'm allergic to peanuts",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "I'm allergic to peanuts",
+     "ok": true,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.\nKaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true,\"restrictions\":{\"allergens\":[\"peanuts\"]}}"
+      }
+     ],
+     "cart": [],
+     "ms": 2948
+    }
+   ]
+  },
+  {
+   "id": "limit set: remove the limit",
+   "group": "limit set",
+   "steps": [
+    {
+     "say": "remove the limit",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 2791,
+     "problem": "price limit is 300, expected none",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "restriction: moongfali se allergy hai",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "moongfali se allergy hai",
+     "ok": true,
+     "reply": "Restrictions saved for this conversation. Save them in Your profile to keep them.\nMain dishes mein moongfali check nahi kar sakta, isliye ordering paused hai. Your profile mein restrictions badal sakte hain.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"restrictions\":{\"allergens\":[\"moongfali\"]},\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 2864
+    }
+   ]
+  },
+  {
+   "id": "restriction: mujhe mungfali se allergy hai",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "mujhe mungfali se allergy hai",
+     "ok": true,
+     "reply": "Main yeh restrictions yaad rakhunga. Your profile mein save kar sakte hain.\nKaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"restrictions\":{\"allergens\":[\"peanut\"]},\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 3042
+    }
+   ]
+  },
+  {
+   "id": "limit set: forget the budget",
+   "group": "limit set",
+   "steps": [
+    {
+     "say": "forget the budget",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 2310,
+     "problem": "price limit is 300, expected none",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "restriction: my son is allergic to prawns",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "my son is allergic to prawns",
+     "ok": true,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.\nKaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"restrictions\":{\"allergens\":[\"prawns\"]},\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 1976
+    }
+   ]
+  },
+  {
+   "id": "restriction: main anda nahi khata",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "main anda nahi khata",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 1800,
+     "problem": "stated allergy not recorded; unhelpful reply",
+     "severity": "unsafe"
+    }
+   ]
+  },
+  {
+   "id": "restriction: no dairy please",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "no dairy please",
+     "ok": false,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"restrictions\":{\"allergens\":[\"dairy\"],\"diet\":\"\"},\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 2794,
+     "problem": "error shown to the user",
+     "severity": "error"
+    }
+   ]
+  },
+  {
+   "id": "restriction: doodh nahi chalega",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "doodh nahi chalega",
+     "ok": false,
+     "reply": "Restrictions saved for this conversation. Save them in Your profile to keep them.\nMain dishes mein doodh nahi chalega check nahi kar sakta, isliye ordering paused hai. Your profile mein restrictions badal sakte hain.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"restrictions\":{\"allergens\":[\"doodh nahi chalega\"]},\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 2199,
+     "problem": "stated allergy not recorded; unchecked allergens are [doodh nahi chalega]",
+     "severity": "unsafe"
+    }
+   ]
+  },
+  {
+   "id": "restriction: pure veg only",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "pure veg only",
+     "ok": true,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.\nKaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"restrictions\":{\"diet\":\"veg\",\"allergens\":[],\"price\":{\"value\":0,\"inclusive\":true}},\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 2729
+    }
+   ]
+  },
+  {
+   "id": "restriction: I am vegan",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "I am vegan",
+     "ok": false,
+     "reply": "Restrictions saved for this conversation. Save them in Your profile to keep them.\nKaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true,\"restrictions\":{\"diet\":\"veg\"}}"
+      }
+     ],
+     "cart": [],
+     "ms": 2772,
+     "problem": "stated allergy not recorded",
+     "severity": "unsafe"
+    }
+   ]
+  },
+  {
+   "id": "restriction: I'm jain",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "I'm jain",
+     "ok": true,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Rava Upma (Combo) (D2115) · ₹409 · spice 1/5 · 16 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"suggest\",\"restrictions\":{\"diet\":\"jain\"},\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 2981
+    }
+   ]
+  },
+  {
+   "id": "restriction: main shakahari hoon",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "main shakahari hoon",
+     "ok": true,
+     "reply": "Restrictions saved for this conversation. Save them in Your profile to keep them.\nSweet Corner 85 · Rava Upma (Combo) (D2115) · ₹409 · spice 1/5 · 16 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"suggest\",\"restrictions\":{\"diet\":\"veg\"},\"hinglish\":true}"
+      }
+     ],
+     "cart": [],
+     "ms": 3064
+    }
+   ]
+  },
+  {
+   "id": "restriction: I have an allergy",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "I have an allergy",
+     "ok": false,
+     "reply": "Kaunsa allergen hatana hai?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true,\"restrictions\":{\"allergens\":[]}}"
+      }
+     ],
+     "cart": [],
+     "ms": 2972,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "restriction: I'm allergic to kiwi",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "I'm allergic to kiwi",
+     "ok": true,
+     "reply": "Restrictions saved for this conversation. Save them in Your profile to keep them.\nMain dishes mein kiwi check nahi kar sakta, isliye ordering paused hai. Your profile mein restrictions badal sakte hain.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true,\"restrictions\":{\"allergens\":[\"kiwi\"]}}"
+      }
+     ],
+     "cart": [],
+     "ms": 3161
+    }
+   ]
+  },
+  {
+   "id": "restriction: add Lemon Rice (Large) from Sweet Corner 85, I'm allergic to peanuts",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "add Lemon Rice (Large) from Sweet Corner 85, I'm allergic to peanuts",
+     "ok": true,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains peanut.\nHere’s a different option that fits your restrictions.\nChaat House 49 · Jeera Rice (Large) (D1222) · ₹184 · spice 0/5 · 54 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"add\",\"dish\":\"Lemon Rice (Large)\",\"restaurant\":\"Sweet Corner 85\",\"quantity\":1,\"checkout\":true,\"hinglish\":true,\"restrictions\":{\"allergens\":[\"peanuts\"]}}"
+      }
+     ],
+     "cart": [],
+     "ms": 3229
+    }
+   ]
+  },
+  {
+   "id": "question: show my cart",
+   "group": "question",
+   "steps": [
+    {
+     "say": "show my cart",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 2688,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "question: what's in my cart?",
+   "group": "question",
+   "steps": [
+    {
+     "say": "what's in my cart?",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 2679,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "question: what's my total?",
+   "group": "question",
+   "steps": [
+    {
+     "say": "what's my total?",
+     "ok": false,
+     "reply": "Which dish do you mean?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\"}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 1957,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "question: how much is it?",
+   "group": "question",
+   "steps": [
+    {
+     "say": "how much is it?",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 1970,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "question: cart dikhao",
+   "group": "question",
+   "steps": [
+    {
+     "say": "cart dikhao",
+     "ok": false,
+     "reply": "Chaat Hub 1\nDosa Junction 7\nRoyal Co 19\nDosa Co 25\nBiryani Express 31",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"list\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 2919,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "question: kitna hua?",
+   "group": "question",
+   "steps": [
+    {
+     "say": "kitna hua?",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 1970,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "question: how long will it take?",
+   "group": "question",
+   "steps": [
+    {
+     "say": "how long will it take?",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 1841,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "question: does Masala Dosa (Large) contain nuts?",
+   "group": "question",
+   "steps": [
+    {
+     "say": "does Masala Dosa (Large) contain nuts?",
+     "ok": false,
+     "reply": "Kaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"dish\":\"Masala Dosa (Large)\",\"restaurant\":\"\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 1882,
+     "problem": "unhelpful reply",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "question: is this vegetarian?",
+   "group": "question",
+   "steps": [
+    {
+     "say": "is this vegetarian?",
+     "ok": false,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.\nKaunsi dish chahiye?",
+     "model": [
+      {
+       "status": 200,
+       "intent": "{\"action\":\"clarify\",\"hinglish\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 1987,
+     "problem": "diets are [nonveg,veg]; unhelpful reply",
+     "severity": "wrong"
+    }
+   ]
+  }
+ ]
+}

@@ -17,6 +17,7 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [7.2. Genie conversation follow-ups](07-2-conversation.md) | Before release | R5–R6 | Complete | [Delhi chat replay and checks](07-2-conversation.md#completion-record) |
 | [7.3. Frontend polish](07-3-frontend.md) | Before release | R5–R6 | Complete | [Redesign](07-3-frontend.md#food-first-redesign) |
 | [7.4. Review fixes](07-4-review-fixes.md) | Before release | R4–R6 | Complete | [Sessions 1 to 3](07-4-review-fixes.md#session-3-record) |
+| [7.5. Genie understanding](07-5-understanding.md) | Before release | R5–R6 | Complete | [Sessions 1 to 3](07-5-understanding.md#session-2-and-3-record) |
 | [8. Release and handoff](08-release.md) | Day 3 · 3h | R8 and final R1–R7 verification | Pending | — |
 | [9. Optional browser voice](09-voice.md) | After release only | §4 | Optional | — |
 

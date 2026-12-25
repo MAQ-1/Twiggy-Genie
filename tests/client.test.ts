@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { load, save } from "../app/history";
+import { load, save, suggested } from "../app/history";
 import { poll } from "../app/poll";
 import type { Update } from "../app/stream";
 
@@ -50,6 +50,9 @@ test("a saved chat belongs to one account and flags an interrupted reply", () =>
   save("a", lines, storage);
   assert.deepEqual(load("a", storage), lines);
   assert.deepEqual(load("b", storage), []);
+  save("a", lines, storage, "key");
+  assert.equal(suggested("a", storage), "key");
+  assert.equal(suggested("b", storage), undefined);
   save("a", [...lines, { text: "yes", mine: true }, step("Running")], storage);
   const restored = load("a", storage);
   assert.equal(restored.length, 5);
