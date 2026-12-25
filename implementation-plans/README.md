@@ -15,6 +15,7 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [7. Evaluations](07-evals.md) | Day 3 · 3h | R7, §§7–8 | Complete | [40 baseline and 16 supplemental cases](07-evals.md#completion-record) |
 | [7.1. Genie accuracy improvements](07-1-accuracy.md) | Before release | R5–R7 | Complete | [36/40 tasks and 16/16 extras](07-1-accuracy.md#completion-record) |
 | [7.2. Genie conversation follow-ups](07-2-conversation.md) | Before release | R5–R6 | Complete | [Delhi chat replay and checks](07-2-conversation.md#completion-record) |
+| [7.3. Frontend polish](07-3-frontend.md) | Before release · 4h maximum | R5–R6 | Complete | [Edge and Atlas checks](07-3-frontend.md#completion-record) |
 | [8. Release and handoff](08-release.md) | Day 3 · 3h | R8 and final R1–R7 verification | Pending | — |
 | [9. Optional browser voice](09-voice.md) | After release only | §4 | Optional | — |
 

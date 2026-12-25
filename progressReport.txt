@@ -25,11 +25,12 @@ Phase 7.1 · Genie accuracy improvements · Complete
 Local changes await release. Four unexercised tasks remain in docs/evaluations.md.
 Phase 7.2 · Genie conversation follow-ups · Complete
 Delhi API and Edge replays passed. 27/27 tests passed. Site deployment pending.
+Phase 7.3 · Frontend polish · Complete on ui-polish
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Verify Phase 8 entry checks in a separate session. Include the updated Genie in release verification.
+Verify Phase 7.3 and evaluation evidence before Phase 8 in a separate session.
 
 IMPLEMENTATION HISTORY
 
@@ -216,3 +217,19 @@ Both evaluation runs passed 36/40 original and 16/16 supplemental cases,
 zero violations. Estimated ₹0.707703 combined. Same four unavailable targets.
 No open blockers. Release and deployment remain for Phase 8.
 Evidence: implementation-plans/07-2-conversation.md#completion-record
+
+2026-12-25 | Phase 7.3 | Entry check blocked
+Created ui-polish from a8da9e9 and reviewed Phase 7.2 evidence and frontend.
+VERIFY_ATLAS=1 npm run check stopped at lint on 15 errors in local skill scripts.
+Resolve lint scope and repeat checks before changing the UI.
+
+2026-12-25 | Phase 7.3 | Frontend polish complete
+Verified a8da9e9 in a clean worktree on Node 24.24.0 without changing lint config.
+Entry replay passed. Evaluations passed 36/40 and 16/16, zero violations, estimated ₹0.338009.
+Redesigned Genie discovery, filtered menus, profile, recommendations, cart,
+checkout and on-demand tracking on ui-polish. Preserved APIs, MCP and data.
+VERIFY_ATLAS=1 npm run check passed lint, types, 27 tests and build.
+Edge at 320–1440 px verified restrictions, cart and one explicitly confirmed
+test order. Fixtures removed. Local skill scripts still affect root lint.
+Phase 8 release and deployment pending. No open product blockers.
+Evidence: implementation-plans/07-3-frontend.md#completion-record
