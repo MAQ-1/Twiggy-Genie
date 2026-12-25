@@ -27,13 +27,13 @@ Phase 7.2 · Genie conversation follow-ups · Complete
 Delhi API and Edge replays passed. 27/27 tests passed. Production verification pending.
 Phase 7.3 · Food-first redesign · Complete · Prepared for GitHub main
 Phase 7.4 · Review fixes · In progress
-Session 1 of 3, chat safety, complete on ui-polish. 49/49 tests passed.
+Sessions 1 and 2 of 3, chat safety and MCP, complete on ui-polish. 52/52 tests passed.
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Phase 7.4 session 2, MCP and eval token, then session 3, frontend.
-Repeat evaluation on the final revision and verify Vercel during Phase 8.
+Phase 7.4 session 3, frontend.
+Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
 
@@ -266,3 +266,17 @@ Edge verified the clear button and Ask Genie. Test accounts removed.
 Paid evaluation not rerun, so published results predate these changes.
 No blockers. Pushed as branch review-fixes, not main. Not deployed. Session 2 is next.
 Evidence: implementation-plans/07-4-review-fixes.md#session-1-record
+
+2026-12-25 | Phase 7.4 | Review fixes session 2, MCP and eval token | Complete locally
+Rechecked 7b0f246 on Node 24.24.0 with lint, types, 49/49 Atlas tests and build.
+User approved pausing ordering for "seafood", since fish has no allergen tag.
+Loosened eval token profiles, named the field in input errors, accepted plain
+add_to_cart input and returned already_placed on retries. Added allergen words,
+cart warnings, a search limit, allowed dish flags, a quantity cap, security
+headers and an /mcp rate limit. Cart edits no longer lock the restaurant.
+VERIFY_ATLAS=1 checks passed lint, types, 52/52 tests, build and Delhi replay.
+Local production build accepted all 40 organizer profiles. 15 simultaneous adds
+took a median 1.6 s against about 7 s before. Temporary accounts removed.
+Paid evaluation, MCP Inspector and browser checks not run. Not committed or
+deployed. No blockers. Session 3, frontend, is next.
+Evidence: implementation-plans/07-4-review-fixes.md#session-2-record

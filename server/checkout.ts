@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { ClientSession, Db, ObjectId } from "mongodb";
 import { z } from "zod";
-import { type edit, propose, needsSecond, quote, reject, status, type Cart, type Quote } from "./cart";
+import { type edit, propose, needsSecond, quote, reduces, reject, status, type Cart, type Quote } from "./cart";
 import type { Account } from "./identity";
 
 type Stage = "first" | "second";
@@ -22,6 +22,8 @@ type Order = {
   snapshot: Quote;
   placed: Date;
   cancelled: boolean;
+  // The preview that placed it. Above ₹2,000 this differs from the order ID.
+  confirmationId?: string;
 };
 
 export const decision = z.strictObject({
@@ -33,9 +35,9 @@ export const placement = z.strictObject({
 });
 
 function checkConsent(preview: Preview, input: Omit<z.infer<typeof decision>, "confirmationId">) {
-  if (preview.stage !== input.stage) reject("stage", "Review the current confirmation step.");
+  if (preview.stage !== input.stage) reject("stage", "This confirmation is at the " + preview.stage + " step. Review it, then send stage " + preview.stage + ".");
   if (input.accept && preview.snapshot.warnings.length && !input.acceptBudget)
-    reject("budget", "Accept the budget warning or reduce your order.");
+    reject("budget", "Accept every warning in the preview, or change your order. Evaluation accounts accept them with acceptBudget: true.");
 }
 
 function show(preview: Preview) {
@@ -70,7 +72,8 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
   function addToCart(owner: ObjectId, input: z.infer<typeof edit>) {
     return transaction(owner, async (session, account, cart) => {
       const next = propose(cart, input);
-      const result = await quote(db, session, account, next, true, false, prefix);
+      // Placement locks and rechecks the menu. Locking here would queue everyone ordering from one restaurant.
+      const result = await quote(db, session, account, next, false, reduces(cart, next), prefix);
       next.restaurantId = result.restaurantId;
       await guard(owner, account.version, session);
       const saved = await carts.replaceOne({ _id: owner, revision: cart.revision }, next,
@@ -99,6 +102,11 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
 
   async function pending(owner: ObjectId, id: string, session: ClientSession) {
     const preview = await previews.findOne({ _id: z.uuid().parse(id), owner }, { session });
+    if (!preview) {
+      const order = await orders.findOne({ owner, $or: [{ _id: id }, { confirmationId: id }] }, { session });
+      if (order) reject("already_placed",
+        "This order is already placed. Use track_order with order ID " + order._id + " instead of ordering again.");
+    }
     if (!preview) reject("invalid_confirmation", "This confirmation is unavailable. Request a new preview.");
     if (preview.expires.getTime() <= now()) reject("expired", "Request a new preview.");
     return preview;
@@ -132,6 +140,9 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
           await previews.deleteOne({ _id: confirmationId, owner }, { session });
           return { outcome: "declined" as const };
         }
+      } else if (account.kind === "eval") {
+        reject("approval", "Ask the user, then resend this confirmationId with evaluation: { stage: \"" + preview.stage +
+          "\", accept: true or false, acceptBudget: true or false }. acceptBudget: true accepts every preview warning.");
       } else if (evaluation || !preview.approved || account.kind !== "regular") {
         reject("approval", "Approve this step and any warnings before placing the order.");
       }
@@ -152,7 +163,7 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
         { $inc: { revision: 1 }, $set: { lines: [], restaurantId: null } }, { session });
       if (!cleared.matchedCount) reject("stale", "Review your updated cart.");
       const orderId = preview.checkoutKey;
-      await orders.insertOne({ _id: orderId, owner, snapshot, placed: new Date(now()), cancelled: false }, { session });
+      await orders.insertOne({ _id: orderId, owner, snapshot, placed: new Date(now()), cancelled: false, confirmationId }, { session });
       return { outcome: "placed" as const, orderId };
     });
   }

@@ -2,10 +2,10 @@ import "server-only";
 import { checkout, decision } from "./checkout";
 import { Refusal } from "./refusal";
 import { argon2, createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
-import { MongoServerError, type Db, type Filter, type UpdateFilter } from "mongodb";
+import { isDeepStrictEqual, promisify } from "node:util";
+import { MongoServerError, type Db, type Filter, type ObjectId, type UpdateFilter } from "mongodb";
 import { z } from "zod";
-import { effective, evalProfile, limits, profile, tighten, type Profile, type Rules } from "./policy";
+import { effective, evalRequest, limits, profile, tighten, type Profile, type Rules } from "./policy";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const secret = () => randomBytes(32).toString("base64url");
@@ -60,6 +60,7 @@ export async function identity(db: Db) {
     ...["email", "session.digest", "tokenDigest"].map(key =>
       users.createIndex({ [key]: 1 }, { sparse: true, unique: true })),
     db.collection("previews").createIndex({ expires: 1 }, { expireAfterSeconds: 0 }),
+    db.collection("orders").createIndex({ owner: 1, placed: -1 }),
     rates.createIndex({ expires: 1 }, { expireAfterSeconds: 0 }),
   ]);
 
@@ -71,8 +72,13 @@ export async function identity(db: Db) {
     if (!result || result.count > max) throw new Refusal(429, "rate_limit", "Try again in a minute.");
   }
 
+  // Generous for an assistant placing several orders at once, low enough to stop a runaway client.
+  async function admit(owner: ObjectId) {
+    await throttle("mcp", owner.toHexString(), 240);
+  }
+
   async function evaluate(input: unknown, source: string) {
-    const profile = evalProfile.parse(input);
+    const profile = evalRequest.parse(input);
     await throttle("eval", source, 60);
     const token = secret();
     await users.insertOne({ ...initial(profile), kind: "eval", tokenDigest: digest(token) });
@@ -162,13 +168,16 @@ export async function identity(db: Db) {
       if (!account) throw unauthorized();
       if (change) {
         const rules = tighten(account.rules, change);
-        account = await users.findOneAndUpdate({ ...filter, version: account.version },
-          { $set: { rules }, $inc: { version: 1 } }, { returnDocument: "after" });
-        if (!account) continue;
+        // Repeating known restrictions must not invalidate a preview.
+        if (!isDeepStrictEqual(rules, account.rules)) {
+          account = await users.findOneAndUpdate({ ...filter, version: account.version },
+            { $set: { rules }, $inc: { version: 1 } }, { returnDocument: "after" });
+          if (!account) continue;
+        }
       }
       return { userId: account._id, kind: account.kind, ...view(account) };
     }
     throw new Refusal(409, "stale", "Please retry your restrictions.");
   }
-  return { browser, evaluate, bearer, sessionOwner };
+  return { browser, evaluate, bearer, sessionOwner, admit };
 }

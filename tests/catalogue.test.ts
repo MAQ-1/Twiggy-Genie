@@ -4,7 +4,7 @@ import test from "node:test";
 import { directory, readCatalogue } from "../scripts/catalogue";
 import { withDatabases } from "../scripts/database";
 import { type Dish, type Restaurant } from "../server/catalogue";
-import { atlasCatalogue, cartEta, catalogueService, type Filters } from "../server/search";
+import { atlasCatalogue, cartEta, catalogueService, trim, type Filters } from "../server/search";
 
 const profile = { city: "Bengaluru" } as const;
 type Service = ReturnType<typeof catalogueService>;
@@ -25,7 +25,19 @@ test("untrusted names and invalid filters fail closed", async () => {
   });
   await assert.rejects(service.searchRestaurants(profile), /name/);
   await assert.rejects(service.searchRestaurants(profile, { maxSpice: 6 }), /maxSpice/);
+  await assert.rejects(service.searchRestaurants(profile, { city: "unknown" }), /Bengaluru/);
+  await assert.rejects(service.searchRestaurants(profile, { cuisine: "unknown" }), /South Indian/);
   await assert.rejects(service.searchRestaurants({ ...profile, address: { lat: 91, lng: 0 } }), /lat/);
+});
+
+test("a trimmed search keeps every restaurant and allowed dishes first", () => {
+  const venue = (id: string, flags: boolean[]) =>
+    ({ id, dishes: flags.map((allowed, i) => ({ id: id + i, allowed })) });
+  const all = [venue("a", [false, true, false, true]), venue("b", [false]), venue("c", [true, true, true])];
+  assert.equal(trim(all, 8), all);
+  const ids = (limit: number) => trim(all, limit).map(v => v.dishes.map(d => d.id));
+  assert.deepEqual(ids(5), [["a1", "a3"], ["b0"], ["c0", "c1"]]);
+  assert.deepEqual(ids(2), [["a1"], ["b0"]]);
 });
 
 // Independent raw JSON oracle. Use spherical law of cosines instead of Haversine.
@@ -42,7 +54,7 @@ async function verify(service: Service) {
     { dishText: "DOSA" }, { vegType: "veg" }, { maxSpice: 0 }, { minSpice: 5 },
     { minPrice: 343, maxPrice: 343 }, { priceUnder: 343 }, { minRating: 4.7, maxRating: 4.7 },
     { minDishRating: 4.1, maxDishRating: 4.1 }, { maxEta: 30 }, { etaUnder: 25 },
-    { dishText: "absent dish" }, { city: "unknown" }, { includeClosed: true },
+    { dishText: "absent dish" }, { city: "BOMBAY" }, { includeClosed: true },
     { city: "Bengaluru", cuisine: "South Indian", restaurantName: "chaat hub 1",
       dishText: "dosa", vegType: "veg", maxSpice: 4, maxPrice: 343, minRating: 4.7, maxEta: 40 },
   ];
@@ -56,7 +68,7 @@ async function verify(service: Service) {
           Math.cos(r.lat * rad) * Math.cos(point.lat * rad) * Math.cos((point.lng - r.lng) * rad));
         const eta = d.prep_minutes + angle * 6371 * 3;
         if ((r.is_open || f.includeClosed) &&
-          r.city.toLowerCase() === (f.city ?? profile.city).toLowerCase() &&
+          r.city.toLowerCase() === (f.city ?? profile.city).toLowerCase().replace("bombay", "mumbai") &&
           (!f.cuisine || f.cuisine.toLowerCase() === r.cuisine.toLowerCase()) &&
           r.name.toLowerCase().includes(f.restaurantName ?? "") &&
           d.name.toLowerCase().includes(f.dishText?.toLowerCase() ?? "") &&

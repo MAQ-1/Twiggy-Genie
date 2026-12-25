@@ -69,7 +69,7 @@ export function Quantity({
         </button>
         {n}
         <button
-          disabled={actions.locked || blocked}
+          disabled={actions.locked || blocked || n >= 50}
           aria-label={"Increase " + item.name}
           onClick={() => adjust(n + 1)}
         >

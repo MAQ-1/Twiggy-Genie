@@ -4,7 +4,7 @@ import test from "node:test";
 import type { ObjectId } from "mongodb";
 import { readCatalogue } from "../scripts/catalogue";
 import { withDatabases } from "../scripts/database";
-import { needsSecond, propose, status } from "../server/cart";
+import { needsSecond, propose, reduces, status } from "../server/cart";
 import { centres } from "../server/catalogue";
 import { travelMinutes } from "../server/search";
 import { checkout } from "../server/checkout";
@@ -13,10 +13,19 @@ import { identity } from "../server/identity";
 test("whole rupees, quantity and cancellation boundaries", () => {
   assert.equal(needsSecond(2000), false);
   assert.equal(needsSecond(2001), true);
-  for (const quantity of [-1, 0, 1.5, Infinity]) {
+  for (const quantity of [-1, 0, 1.5, 51, Infinity]) {
     assert.throws(() => propose({ revision: 0, restaurantId: null, lines: [] },
       { revision: 0, operation: "set", dishId: "D2114", quantity }));
   }
+  const cart = { revision: 3, restaurantId: "R085", lines: [{ dishId: "D2114", quantity: 2 }, { dishId: "D2118", quantity: 49 }] };
+  const set = (dishId: string, quantity: number) => propose(cart, { operation: "set", dishId, quantity });
+  assert.equal(set("D2114", 1).revision, 4);
+  assert.throws(() => propose(cart, { operation: "swap", dishId: "D2114", replacement: "D2118", quantity: 2 }), { reason: "quantity" });
+  assert.ok(reduces(cart, set("D2114", 1)));
+  assert.ok(reduces(cart, propose(cart, { operation: "remove", dishId: "all" })));
+  assert.ok(!reduces(cart, set("D2114", 3)));
+  assert.ok(!reduces(cart, set("D0001", 1)));
+  assert.ok(!reduces(cart, propose(cart, { operation: "swap", dishId: "D2114", replacement: "D2118", quantity: 1 })));
   const states = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
   for (const [i, at] of [0, 20000, 45000, 90000, 150000].entries()) {
     assert.equal(status(new Date(0), false, at), states[i]);
@@ -132,7 +141,8 @@ test("Atlas cart safety, approval, rollback, contention and lifecycle", {
     await orders.deleteOne({ _id: last.confirmationId, owner: other });
     const race = await Promise.allSettled([last.place(), last.place()]);
     assert.equal(race.filter(r => r.status === "fulfilled").length, 1);
-    await refused(last.place(), "invalid_confirmation");
+    await refused(last.place(), "already_placed");
+    await refused(service.placeOrder(other, { confirmationId: last.confirmationId }), "invalid_confirmation");
     assert.equal(await orders.countDocuments({ owner }), 1);
     assert.equal((await service.viewCart(owner)).total, 0);
     const id = last.confirmationId;
@@ -176,6 +186,10 @@ test("Atlas cart safety, approval, rollback, contention and lifecycle", {
     await browser({ ...confirmation, confirmationId: again.confirmationId, stage: "second" });
     const approved = await service.placeOrder(owner, { confirmationId: again.confirmationId });
     assert.equal(approved.outcome, "placed");
+    // A lost response is recoverable from either stage's confirmation ID.
+    for (const confirmationId of [retry.confirmationId, again.confirmationId])
+      await assert.rejects(service.placeOrder(owner, { confirmationId }),
+        { reason: "already_placed", message: new RegExp(retry.confirmationId) });
     assert.deepEqual((await api.bearer(header)).rules, after.rules);
     await service.cancelOrder(owner, approved.orderId);
     assert.equal((await service.trackOrder(owner, approved.orderId)).status, "CANCELLED");
@@ -205,6 +219,32 @@ test("Atlas cart safety, approval, rollback, contention and lifecycle", {
         assert.equal((await service.trackOrder(other, result.orderId)).status, "CANCELLED");
       }
     }
+
+    // Reductions are always allowed, even over a limit, against a new diet or at a closed restaurant.
+    const visitor = (await api.evaluate({ ...profile, city: "Delhi" }, prefix)).token;
+    const guest = (await api.bearer("Bearer " + visitor)).userId;
+    owners.push(guest);
+    const edit = (dishId: string, quantity: number) => service.addToCart(guest, { operation: "set", dishId, quantity });
+    await edit("D2114", 3);
+    const far = await edit("D2118", 3);
+    assert.match(far.warnings[0], /is in Bengaluru but your address is in Delhi\. Delivery takes about \d+ minutes/);
+    const trip = await service.previewOrder(guest, 2);
+    assert.deepEqual(trip.warnings, far.warnings);
+    await refused(service.placeOrder(guest, { confirmationId: trip.confirmationId,
+      evaluation: { ...evaluation, acceptBudget: false } }), "budget");
+    await api.bearer("Bearer " + visitor, { price: { value: 300, inclusive: true } });
+    await refused(edit("D2118", 4), "price");
+    assert.equal((await edit("D2118", 2)).total, 1360);
+    await refused(service.previewOrder(guest, 3), "price");
+    await api.bearer("Bearer " + visitor, { allergens: ["sesame"] });
+    await venues.updateOne({}, { $set: { is_open: false } });
+    const closed = await edit("D2118", 1);
+    assert.match(closed.warnings.join(), /is closed.*can’t check one or more/);
+    await refused(edit("D2118", 2), "closed");
+    await refused(service.previewOrder(guest, 4), "closed");
+    await venues.updateOne({}, { $set: { is_open: true } });
+    await refused(service.previewOrder(guest, 4), "unsupported_allergen");
+    assert.equal((await service.addToCart(guest, { operation: "remove", dishId: "all" })).total, 0);
   } finally {
     await users.deleteOne({ email });
     await users.deleteMany({ _id: { $in: owners } });

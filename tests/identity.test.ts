@@ -5,8 +5,9 @@ import { NextRequest } from "next/server";
 import { withDatabases } from "../scripts/database";
 import { handleAccount } from "../server/account-http";
 import { identity, Refusal } from "../server/identity";
-import { diet, effective, normalize, refusal, tighten, within, type Rules } from "../server/policy";
+import { diet, effective, evalRequest, normalize, refusal, tighten, within, type Rules } from "../server/policy";
 import { dish } from "../server/catalogue";
+import { explain } from "../server/refusal";
 
 const base = { city: "Mumbai", diet: "nonveg", allergens: [], budget: 500 } as const;
 const profile = { ...base, allergens: ["milk"], addressLine: "Example street" };
@@ -36,6 +37,35 @@ test("diet matrix, allergen exclusions, aliases and unknowns", () => {
     { ...item, allergens: [] }), "unsupported_allergen");
 });
 
+test("everyday allergen words map to checked allergens and fish always pauses ordering", () => {
+  for (const [allergen, names] of Object.entries({
+    tree_nut: ["cashew", "Cashews", "almonds", "walnut", "kaju", "badam"], peanut: ["groundnut", "Mungfali"],
+    dairy: ["paneer", "cheese", "ghee", "butter", "curd", "lactose"], gluten: ["wheat", "maida"],
+    soy: ["soybeans", "tofu"], shellfish: ["crab", "lobsters"],
+  })) for (const name of names) assert.deepEqual(normalize([name]), { excluded: [allergen], unsupported: [] }, name);
+  for (const name of ["seafood", "Seafoods"])
+    assert.deepEqual(normalize([name]), { excluded: ["shellfish"], unsupported: ["fish"] });
+  for (const name of ["fish", "sesame", "constructor"])
+    assert.deepEqual(normalize([name]), { excluded: [], unsupported: [name] });
+});
+
+test("evaluation profiles are lenient and errors name the field without echoing it", () => {
+  assert.deepEqual(evalRequest.parse({ diet: "Non-Veg", city: " bangalore ", userId: "x" }),
+    { diet: "nonveg", city: "Bengaluru", allergens: [], budget: 500 });
+  assert.deepEqual(evalRequest.parse({ diet: "VEG", city: "mumbai", allergens: ["nuts"], budget: 0 }),
+    { diet: "veg", city: "Mumbai", allergens: ["nuts"], budget: 0 });
+  for (const [input, field] of [
+    [{ diet: "vegan-secret", city: "Pune" }, "diet"], [{ diet: "veg", city: "secret" }, "city"],
+    [{ diet: "veg" }, "city"], [{ diet: "veg", city: "Pune", budget: "secret" }, "budget"],
+    [{ diet: "veg", city: "Pune", allergens: [{ secret: 1 }] }, "allergens.0"],
+  ] as const) {
+    const { error } = evalRequest.safeParse(input);
+    assert.ok(error);
+    assert.ok(explain(error).startsWith(field + ": "), explain(error));
+    assert.doesNotMatch(explain(error), /secret/);
+  }
+});
+
 test("diets and allergens accumulate, a newly stated limit replaces the old one", () => {
   const strict = { value: 300, inclusive: false };
   const inclusive = { value: 30, inclusive: true };
@@ -44,6 +74,7 @@ test("diets and allergens accumulate, a newly stated limit replaces the old one"
   assert.deepEqual(rules.limits, { price: { ...strict, inclusive: true }, minutes: { ...inclusive, value: 60 } });
   assert.deepEqual(tighten(rules, { diet: "nonveg", allergens: [] }).limits, rules.limits);
   assert.deepEqual(tighten(rules, { diet: "nonveg", allergens: [] }).allergens, rules.allergens);
+  assert.deepEqual(tighten(rules, { diet: "jain", allergens: ["NUTS"] }), rules);
   assert.equal(within(300, strict), false);
   assert.equal(within(30, inclusive), true);
   assert.equal(within(30.01, inclusive), false);
@@ -71,7 +102,9 @@ test("Atlas identity, browser boundary, revocation and durable policy", {
   try {
     assert.equal((await post({ action: "read" })).status, 401);
     assert.equal((await post({ action: "signup" }, "", "browser", "https://evil.example")).status, 403);
-    assert.equal((await post({ ...base, userId: id }, "", "eval")).status, 400);
+    const refused = await post({ ...base, city: "Atlantis" }, "", "eval");
+    assert.equal(refused.status, 400);
+    assert.match((await refused.json()).message, /^city: .*"Mumbai"/);
     const signup = await post({ action: "signup", email, password, profile });
     assert.equal(signup.status, 200);
     const cookie = signup.cookies.get("__Host-twiggy")!;
@@ -82,12 +115,13 @@ test("Atlas identity, browser boundary, revocation and durable policy", {
     assert.ok(!JSON.stringify(stored).includes(password) && !JSON.stringify(stored).includes(key));
     assert.ok(!JSON.stringify(await signup.json()).includes(password));
     for (let i=0; i<2; i++) {
-      const response = await post(base, "", "eval");
+      const response = await post(i ? base : { diet: "Non-veg", city: "BOMBAY", userId: id }, "", "eval");
       const json = await response.json();
       assert.deepEqual(Object.keys(json), ["token"]);
       const principal = await api.bearer("Bearer " + json.token);
       created.push(principal.userId);
       assert.equal(principal.kind, "eval");
+      assert.deepEqual(principal.profile, base);
       assert.equal((await post({ action: "profile", profile, version: 0 }, json.token)).status, 401);
     }
     assert.ok(!created[0].equals(created[1]));
@@ -114,6 +148,8 @@ test("Atlas identity, browser boundary, revocation and durable policy", {
     assert.deepEqual((await fresh.bearer(header)).policy.limits, {});
     const raised = await fresh.bearer(header, { price: { value: 600, inclusive: true } });
     assert.equal(raised.policy.limits.price?.value, 600);
+    const repeated = await fresh.bearer(header, { diet: "veg", allergens: ["Nuts"], price: { value: 600, inclusive: true } });
+    assert.equal(repeated.version, raised.version);
     assert.equal((await post({ action: "reset", version: 0 }, key)).status, 409);
     assert.equal((await post({ action: "reset", version: raised.version }, first)).status, 401);
     assert.equal((await post({ action: "reset", version: raised.version }, key)).status, 200);

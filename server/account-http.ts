@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { databaseConfig } from "./config";
 import { identity, lifetime, Refusal } from "./identity";
+import { explain } from "./refusal";
 
 let client: MongoClient | undefined;
 let instance: ReturnType<typeof identity> | undefined;
@@ -53,7 +54,8 @@ export async function handleAccount(request: NextRequest, mode: "browser" | "eva
   } catch (error) {
     const fault = error instanceof Refusal ? error :
       error instanceof SyntaxError || error instanceof ZodError
-        ? new Refusal(400, "invalid_input", "Check your fields and try again.")
+        ? new Refusal(400, "invalid_input", mode === "eval" && error instanceof ZodError
+          ? explain(error) : "Check your fields and try again.")
         : new Refusal(503, "unavailable", "Account service unavailable. Try again shortly.");
     return NextResponse.json({ reason: fault.reason, message: fault.message }, { status: fault.status, headers });
   }

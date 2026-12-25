@@ -2,14 +2,16 @@ import "server-only";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { database, service } from "./account-http";
-import { edit, reject } from "./cart";
+import { edit, quantity, reject } from "./cart";
 import { city, coordinates, dish, restaurant, restaurantId } from "./catalogue";
 import { checkout, placement } from "./checkout";
-import { diet, limits, restriction } from "./policy";
-import { Refusal } from "./refusal";
-import { atlasCatalogue, filters } from "./search";
+import { diet, limits, refusal, restriction } from "./policy";
+import { explain, Refusal } from "./refusal";
+import { atlasCatalogue, filters, trim } from "./search";
 
-export const menu = restaurant.extend({ dishes: z.array(dish.extend({ etaMinutes: z.int() })) });
+export const menu = restaurant.extend({ dishes: z.array(dish.extend({ etaMinutes: z.int(), allowed: z.boolean() })) });
+// More than any city holds, for callers that need the whole menu.
+export const maxDishes = 1000;
 const revision = z.int().nonnegative();
 const policy = z.object({
   diets: z.array(diet), excluded: dish.shape.allergens, unsupported: z.array(z.string()), limits,
@@ -32,6 +34,14 @@ export const placed = z.discriminatedUnion("outcome", [
 ]);
 const failure = z.strictObject({ reason: z.string(), message: z.string() });
 
+class Invalid {
+  constructor(readonly message: string) {}
+}
+// Zod calls this without a context when it builds the JSON Schema.
+function invalid(context?: { error: Parameters<typeof explain>[0] }) {
+  return context && new Invalid(explain(context.error)) as never;
+}
+
 function fault(error: unknown) {
   if (error instanceof Refusal) return error;
   if (error instanceof z.ZodError)
@@ -49,6 +59,7 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
   const auth = await deps.auth;
   const account = await auth.bearer(header);
   const owner = account.userId;
+  await auth.admit(owner);
   const approval = account.kind === "eval" ? "evaluation" : "signed_in";
   const server = new McpServer({ name: "twiggy", version: "1.0.0" });
 
@@ -57,12 +68,13 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
     run: (args: z.output<I>) => Promise<unknown>,
   ) {
     // Route invalid arguments through the same redacted refusal envelope.
-    const inputSchema = schema.optional().catch(undefined);
+    const inputSchema = schema.optional().catch(invalid);
     const outputSchema = z.strictObject({ result: z.union([output, failure]) });
     server.registerTool(name, { description, inputSchema, outputSchema }, async args => {
       try {
-        if (!args) reject("invalid_input", "Check the tool fields and try again.");
-        const result = output.parse(await run(args));
+        const input: unknown = args ?? schema.catch(invalid as never).parse({});
+        if (input instanceof Invalid) reject("invalid_input", input.message);
+        const result = output.parse(await run(input as z.output<I>));
         return { structuredContent: { result }, content: [{ type: "text", text: JSON.stringify(result) }] };
       } catch (error) {
         const { reason, message } = fault(error);
@@ -74,26 +86,33 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
   }
 
   const rules = { restrictions: restriction.optional().describe(
-    "Send new diet, allergies and whole-cart INR or minute limits immediately. Under is exclusive, up to inclusive. A new price or minute limit replaces the old one, so raise one only when the user says so. Diets and allergies can only be added. Omission preserves rules.") };
+    "Send new diet, allergies and whole-cart INR or minute limits immediately. Under is exclusive, up to inclusive. A new price or minute limit replaces the old one, so raise one only when the user says so. Diets and allergies can only be added. Omission preserves rules. Twiggy can check " +
+    dish.shape.allergens.element.options.join(", ") + ". Any other allergen pauses ordering.") };
   async function restrict(change?: z.infer<typeof restriction>) {
     return change ? auth.bearer(header, change) : account;
   }
   const search = filters.extend(rules);
+  type Venue = Awaited<ReturnType<typeof catalogue.searchRestaurants>>[number];
+  const mark = (venue: Venue, policy: typeof account.policy) =>
+    ({ ...venue, dishes: venue.dishes.map(d => ({ ...d, allowed: !refusal(policy, d) })) });
   tool("search_restaurants",
-    "Find open restaurants and matching dishes by city (defaults to profile), cuisine, name, dish and combined filters. Prices in INR, ETA in minutes, spice and ratings 0–5. Under is exclusive, min/max inclusive. Filters only affect search. Register binding rules in restrictions. Check policy before suggesting dishes.",
-    search, z.object({ restaurants: z.array(menu), policy }),
-    async ({ restrictions, ...query }) => {
+    "Find open restaurants and matching dishes by city (defaults to profile), cuisine, name, dish and combined filters. Prices in INR, ETA in minutes, spice and ratings 0–5. Under is exclusive, min/max inclusive. Filters only affect search. Register binding rules in restrictions. Suggest only dishes with allowed true, which fit the diet and allergies. Price and time limits apply to the whole cart. When truncated is true, matches counts all matching dishes. Narrow the filters, raise limit or use get_menu.",
+    search.extend({ limit: z.int().min(1).max(maxDishes).default(100).describe("Most dishes to return") }),
+    z.object({ restaurants: z.array(menu), matches: z.int(), truncated: z.boolean(), policy }),
+    async ({ restrictions, limit, ...query }) => {
       const user = await restrict(restrictions);
-      return { restaurants: await catalogue.searchRestaurants(user.profile, query), policy: user.policy };
+      const venues = (await catalogue.searchRestaurants(user.profile, query)).map(venue => mark(venue, user.policy));
+      const matches = venues.reduce((sum, venue) => sum + venue.dishes.length, 0);
+      return { restaurants: trim(venues, limit), matches, truncated: matches > limit, policy: user.policy };
     });
   tool("get_menu",
-    "Look up a restaurant ID like R085, including closed venues. Only is_open determines availability. Use dish IDs, never names. Prices in INR, ETA in minutes. Compare policy before suggesting dishes.",
+    "Look up a restaurant ID like R085, including closed venues. Only is_open determines availability. Use dish IDs, never names. Prices in INR, ETA in minutes. Suggest only dishes with allowed true, which fit the diet and allergies.",
     search.extend({ restaurantId }), z.object({ restaurant: menu, policy }),
     async ({ restaurantId, restrictions, ...query }) => {
       const user = await restrict(restrictions);
       const restaurant = await catalogue.getMenu(user.profile, restaurantId, query);
       if (!restaurant) reject("unknown_restaurant", "Check the restaurant ID and filters.");
-      return { restaurant, policy: user.policy };
+      return { restaurant: mark(restaurant, user.policy), policy: user.policy };
     });
   tool("view_cart",
     "Read your cart, revision, INR total, ETA minutes, address and policy. Send new restrictions here before checkout. Unsupported allergens pause ordering. Only the user can clear diets and allergies, in their signed-in profile.",
@@ -102,10 +121,16 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
       return commerce.viewCart(owner);
     });
   tool("add_to_cart",
-    "First view_cart for revision. Set exact positive quantity by dish ID like D2114, remove a dish or all, or swap quantity for a replacement ID. One restaurant only. Restrictions persist even on refusal. Re-read after a stale revision or uncertain retry.",
-    z.strictObject({ edit: edit.meta({ type: "object" }), ...rules }), cart, async ({ restrictions, edit }) => {
+    "Send dishId like D2114 and quantity to set that dish's exact quantity, replacing any earlier one. Or send edit to set, remove a dish or all, or swap quantity for a replacement ID. Add the view_cart revision to refuse the edit if the cart changed meanwhile. One restaurant only. Restrictions persist even on refusal. Re-read after a stale revision or uncertain retry.",
+    z.strictObject({ dishId: dish.shape.id.optional(), quantity: quantity.optional(), revision: revision.optional(),
+      edit: edit.meta({ type: "object" }).optional(), ...rules,
+    }).refine(({ edit, dishId, quantity, revision }) => edit
+      ? dishId === undefined && quantity === undefined && revision === undefined
+      : dishId !== undefined && quantity !== undefined, "Send either dishId with quantity, or edit"),
+    cart, async ({ restrictions, edit, dishId, quantity, revision }) => {
       await restrict(restrictions);
-      return commerce.addToCart(owner, edit);
+      return commerce.addToCart(owner, edit ??
+        { operation: "set", dishId: dishId!, quantity: quantity!, revision });
     });
   tool("preview_order",
     "Use current cart revision. Show all items, INR total, ETA minutes, address and warnings. Wait for explicit consent including warnings. For signed_in, ask user to enter confirmationId in Twiggy Review checkout. Expires in 10 minutes or on change.",
@@ -114,7 +139,7 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
       return { ...result, approval, expires: result.expires.toISOString() };
     });
   tool("place_order",
-    "After approval use the single-use preview confirmationId. Signed-in users must approve in Twiggy. Only simulated evaluation accounts send evaluation with stage, accept and explicit acceptBudget. Above INR 2000 confirm_again requires a fresh decision and new ID within original expiry. Never auto-confirm. After uncertain retries track the original first ID as orderId.",
+    "After approval use the single-use preview confirmationId. Signed-in users must approve in Twiggy. Only simulated evaluation accounts send evaluation with stage, accept and explicit acceptBudget. Above INR 2000 confirm_again requires a fresh decision and new ID within original expiry. Never auto-confirm. already_placed means a retry reached a finished order, so use track_order.",
     placement, placed, async input => {
       const result = await commerce.placeOrder(owner, input);
       return result.outcome === "confirm_again"
@@ -153,6 +178,7 @@ export async function handleMcp(request: Request, connect = dependencies) {
     }
   } catch (error) {
     const { reason, message, status } = fault(error);
-    return Response.json({ reason, message }, { status, headers });
+    return Response.json({ reason, message }, { status,
+      headers: status === 401 ? { ...headers, "WWW-Authenticate": "Bearer" } : headers });
   }
 }

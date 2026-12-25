@@ -14,11 +14,11 @@ import {
 import { randomUUID } from "node:crypto";
 import { menuPhrase, singular } from "./catalogue";
 import { database } from "./account-http";
-import { cart, menu, placed, preview } from "./mcp";
+import { cart, maxDishes, menu, placed, preview } from "./mcp";
 import { classify, type Intent, type Meter } from "./intent";
 import { normalize, refusal, within } from "./policy";
 import type { Tools } from "./genie-tools";
-import type { edit } from "./cart";
+import { maxQuantity, type edit } from "./cart";
 import {
   affirmative,
   approves,
@@ -493,9 +493,13 @@ export async function turn(
           : input.action === "add" && !/make it/i.test(text)
             ? previous + qty
             : qty;
+        if (quantity > maxQuantity) {
+          say("I can add up to " + maxQuantity + " of one dish. Your cart is unchanged.");
+          return;
+        }
         const total = c.total + (quantity - previous) * price;
         const change: Change = { operation: "set", revision, dishId: id, quantity };
-        if (!within(total, policy.limits.price)) {
+        if (quantity > previous && !within(total, policy.limits.price)) {
           await save({ proposal: change, needs: total });
           const cap = policy.limits.price?.value;
           say(
@@ -525,7 +529,7 @@ export async function turn(
             (await tools.call("get_menu", { restaurantId: c.restaurantId }, z.object({ restaurant: menu })))
               .restaurant,
           ]
-        : (await tools.call("search_restaurants", {}, z.object({ restaurants: z.array(menu) }))).restaurants;
+        : (await tools.call("search_restaurants", { limit: maxDishes }, z.object({ restaurants: z.array(menu) }))).restaurants;
       const venues = restaurants.filter((r) => r.is_open);
       if (input.action === "list") {
         const names = venues

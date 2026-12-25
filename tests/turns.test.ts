@@ -153,10 +153,10 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
       "allergies found by the model join those found in the text",
       async (chat) => {
         const reply = await chat.say("I'm allergic to milk and cashews");
-        assert.match(reply.text!, /can’t check dishes for .*cashews.*paused/i);
+        assert.match(reply.text!, /can’t check dishes for kiwi.*paused/i);
         const policy = await chat.policy();
-        assert.deepEqual(policy.excluded, ["dairy"]);
-        assert.deepEqual(policy.unsupported, ["cashews", "kiwi"]);
+        assert.deepEqual(policy.excluded, ["dairy", "tree_nut"]);
+        assert.deepEqual(policy.unsupported, ["kiwi"]);
         const { version } = (await chat.browser({ action: "read" })).body as { version: number };
         await chat.browser({ action: "reset", version });
         assert.deepEqual((await chat.policy()).unsupported, []);

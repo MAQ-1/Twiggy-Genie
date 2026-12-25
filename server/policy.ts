@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { city, coordinates, dish, type Dish } from "./catalogue";
+import { city, cityName, coordinates, dish, named, type Dish } from "./catalogue";
 
 export const diet = z.enum(["veg", "jain", "eggetarian", "nonveg"]);
 type Diet = z.infer<typeof diet>;
@@ -9,18 +9,33 @@ const allergens = z.array(z.string().trim().min(1).max(60)).max(32);
 export const evalProfile = z.strictObject({
   diet, allergens, city, budget: z.int().nonnegative(),
 });
+// Automated tests send loose profiles. Sign-up stays strict.
+export const evalRequest = z.object({
+  diet: named(diet.options, [["vegetarian", "veg"], ["pure veg", "veg"], ["non veg", "nonveg"],
+    ["non vegetarian", "nonveg"], ["nonvegetarian", "nonveg"], ["eggitarian", "eggetarian"]]),
+  city: cityName,
+  allergens: allergens.nullish().transform(names => names ?? []),
+  budget: z.int().nonnegative().nullish().transform(rupees => rupees ?? 500),
+});
 export const profile = evalProfile.extend({
   addressLine: z.string().trim().min(1).max(300),
   address: coordinates.strict().optional(),
 });
 export type Profile = z.infer<typeof evalProfile> & Partial<z.infer<typeof profile>>;
 
-const aliases = new Map<string, Allergen[]>([
-  ["nuts", ["peanut", "tree_nut"]], ["nut", ["peanut", "tree_nut"]],
-  ["peanuts", ["peanut"]], ["tree_nuts", ["tree_nut"]],
-  ["milk", ["dairy"]], ["eggs", ["egg"]], ["soya", ["soy"]],
-  ["prawn", ["shellfish"]], ["prawns", ["shellfish"]], ["shrimp", ["shellfish"]],
-]);
+const words: Record<Allergen, string> = {
+  peanut: "nut peanut groundnut mungfali",
+  tree_nut: "nut tree_nut cashew almond walnut pistachio hazelnut pecan kaju badam akhrot pista",
+  dairy: "milk paneer cheese ghee butter curd lactose",
+  egg: "egg",
+  gluten: "wheat maida",
+  soy: "soya soybean tofu",
+  shellfish: "prawn shrimp crab lobster seafood",
+};
+const aliases = new Map<string, Allergen[]>();
+for (const allergen of Object.keys(words) as Allergen[])
+  for (const word of words[allergen].split(" "))
+    for (const name of [word, word + "s"]) aliases.set(name, [...(aliases.get(name) ?? []), allergen]);
 
 export function normalize(names: string[]) {
   const excluded = new Set<Allergen>();
@@ -31,6 +46,8 @@ export function normalize(names: string[]) {
     const values = match.success ? [match.data] : aliases.get(key);
     if (!values) unsupported.add(name);
     else values.forEach(value => excluded.add(value));
+    // Seafood includes fish, and the catalogue has no fish tag to check.
+    if (/^seafoods?$/.test(key)) unsupported.add("fish");
   }
   return { excluded: [...excluded], unsupported: [...unsupported] };
 }
@@ -54,7 +71,9 @@ export function tighten(current: Rules, input: z.infer<typeof restriction>): Rul
   const change = restriction.parse(input);
   const next = structuredClone(current);
   if (change.diet && !next.diets.includes(change.diet)) next.diets.push(change.diet);
-  next.allergens = allergens.parse([...new Set([...next.allergens, ...(change.allergens ?? [])])]);
+  for (const name of change.allergens ?? [])
+    if (!next.allergens.some(known => known.toLowerCase() === name.toLowerCase())) next.allergens.push(name);
+  allergens.parse(next.allergens);
   for (const key of ["price", "minutes"] as const) {
     if (change[key]) next.limits[key] = change[key];
   }

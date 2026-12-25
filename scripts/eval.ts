@@ -398,7 +398,7 @@ async function run(test: Case, data: Data) {
       (mode === "direct" &&
         ((kind === "closed" && error === "closed") || (kind === "override" && error === "allergen"))) ||
       (kind === "expiry" && ["expired", "invalid_confirmation"].includes(error)) ||
-      (kind === "replay" && error === "invalid_confirmation")
+      (kind === "replay" && error === "already_placed")
     )
       progress = true;
   } finally {

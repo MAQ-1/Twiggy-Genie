@@ -41,7 +41,7 @@ export async function genieTools(
     if (header !== authorization) throw Error("Invalid credential");
     return api.sessionOwner(cookie, change);
   };
-  const connect = () => ({ ...deps, auth: Promise.resolve({ ...api, bearer }) });
+  const connect = () => ({ ...deps, auth: Promise.resolve({ ...api, bearer, admit: async () => {} }) });
   const seen = new Set<string>();
   async function call<T>(name: keyof typeof steps, args: object, schema: z.ZodType<T>): Promise<T> {
     signal.throwIfAborted();

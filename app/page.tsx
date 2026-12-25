@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { genieTools } from "../server/genie-tools";
-import { cart, menu } from "../server/mcp";
+import { cart, maxDishes, menu } from "../server/mcp";
 import { refusal, within } from "../server/policy";
 import { database } from "../server/account-http";
 import { city } from "../server/catalogue";
@@ -18,7 +18,7 @@ async function discovery(location: string | undefined) {
     const { restaurants, policy } = tools
       ? await tools.call(
           "search_restaurants",
-          { includeClosed: true },
+          { includeClosed: true, limit: maxDishes },
           z.object({
             restaurants: z.array(menu),
             policy: cart.shape.policy,

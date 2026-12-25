@@ -2,21 +2,21 @@ import "server-only";
 import type { Db } from "mongodb";
 import { z } from "zod";
 import {
-  centres, city, coordinates, dish, rating, restaurant, restaurantId, spice, vegType,
+  centres, city, cityName, coordinates, cuisine, dish, named, rating, restaurant, restaurantId, spice, vegType,
   type Dish, type Point, type Restaurant,
 } from "./catalogue";
 
 const text = z.string().trim().min(1).max(100);
 const limit = z.number().nonnegative();
 export const filters = z.strictObject({
-  city: text.optional(), cuisine: text.optional(), restaurantName: text.optional(),
+  city: cityName.optional(), cuisine: named(cuisine.options).optional(), restaurantName: text.optional(),
   dishText: text.optional(), vegType: vegType.optional(), minSpice: spice.optional(),
   maxSpice: spice.optional(), minPrice: limit.optional(), maxPrice: limit.optional(),
   priceUnder: limit.optional(), minRating: rating.optional(), maxRating: rating.optional(),
   minDishRating: rating.optional(), maxDishRating: rating.optional(),
   maxEta: limit.optional(), etaUnder: limit.optional(), includeClosed: z.boolean().optional(),
 });
-export type Filters = z.infer<typeof filters>;
+export type Filters = z.input<typeof filters>;
 const location = z.object({ city, address: coordinates.optional() });
 type Location = z.infer<typeof location>;
 
@@ -40,6 +40,16 @@ function contains(name: string, query?: string) {
   return !query || name.toLowerCase().includes(query.toLowerCase());
 }
 
+// Trim evenly so every restaurant stays listed, keeping dishes the user can order first.
+export function trim<D extends { allowed: boolean }, V extends { dishes: D[] }>(venues: V[], limit: number) {
+  const ranked = venues.flatMap(venue => [...venue.dishes]
+    .sort((a, b) => Number(b.allowed) - Number(a.allowed)).map((d, rank) => ({ d, rank })));
+  if (ranked.length <= limit) return venues;
+  const kept = new Set(ranked.sort((a, b) => a.rank - b.rank).slice(0, limit).map(({ d }) => d));
+  return venues.map(venue => ({ ...venue, dishes: venue.dishes.filter(d => kept.has(d)) }))
+    .filter(venue => venue.dishes.length);
+}
+
 type Source = {
   restaurants(query: Partial<Restaurant>): Promise<unknown[]>;
   dishes(ids: string[]): Promise<unknown[]>;
@@ -56,18 +66,14 @@ export function catalogueService(source: Source) {
   async function lookup(profile: Location, input: Filters, id?: string) {
     const user = location.parse(profile);
     const f = filters.parse(input);
-    const requestedCity = f.city?.toLowerCase();
-    const target = requestedCity
-      ? city.options.find(c => c.toLowerCase() === requestedCity)
-      : id ? undefined : user.city;
-    if (requestedCity && !target) return [];
+    const target = f.city ?? (id ? undefined : user.city);
     const query: Partial<Restaurant> = {};
     if (target) query.city = target;
     if (id) query.id = id;
     else if (!f.includeClosed) query.is_open = true;
 
     const matches = (await source.restaurants(query)).map(row => restaurant.parse(row))
-      .filter(r => (!f.cuisine || r.cuisine.toLowerCase() === f.cuisine.toLowerCase()) &&
+      .filter(r => (!f.cuisine || r.cuisine === f.cuisine) &&
         contains(r.name, f.restaurantName) && between(r.rating, f.minRating, f.maxRating));
     if (!matches.length) return [];
 

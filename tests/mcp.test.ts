@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import test from "node:test";
@@ -23,6 +23,7 @@ test("reject missing tokens and foreign browser origins before connecting", asyn
     const response = await handleMcp(new Request(url, { method: "POST", headers: origin ? { origin } : {} }));
     assert.equal(response.status, origin ? 403 : 401);
     assert.match(response.headers.get("cache-control")!, /no-store/);
+    assert.equal(response.headers.get("www-authenticate"), origin ? null : "Bearer");
   }
 });
 
@@ -102,6 +103,10 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
         assert.equal(tool.inputSchema.type, "object");
         assert.equal(tool.outputSchema.type, "object");
         if (tool.name === "add_to_cart") assert.equal(tool.inputSchema.properties.edit.type, "object");
+        if (tool.name === "search_restaurants") {
+          assert.ok(tool.inputSchema.properties.city.enum.includes("Mumbai"));
+          assert.ok(tool.inputSchema.properties.cuisine.enum.includes("Street Food"));
+        }
         assert.ok(tool.description.length > 50);
         validators.set(tool.name, ajv.getValidator(tool.outputSchema));
       }
@@ -123,6 +128,31 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
       await b.place(regular.confirmationId, first, "approval");
       await b.place(regular.confirmationId, undefined, "approval");
       assert.equal((await a.call("view_cart")).total, 0);
+      const invalid = async (name: string, args: object, message: RegExp) => {
+        const result = await a.call(name, args, "invalid_input");
+        assert.match(result.message, message);
+        assert.doesNotMatch(result.message, /secret/);
+      };
+      await invalid("search_restaurants", { city: "secret" }, /^city: .*"Bengaluru"/);
+      await invalid("search_restaurants", { cuisine: "secret", maxSpice: 9 }, /cuisine: .*"Biryani".*maxSpice: /);
+      await invalid("add_to_cart", { dishId: "secret", quantity: 1 }, /^dishId: Use a dish ID like D2114\.$/);
+      await invalid("add_to_cart", { dishId: "D2114", quantity: 51 }, /^quantity: Choose at most 50/);
+      await invalid("add_to_cart", { dishId: "D2114" }, /Send either dishId with quantity, or edit/);
+      await invalid("add_to_cart", { edit: { operation: "secret" } }, /^edit\.operation: .*'set'/);
+      await invalid("add_to_cart", { edit: { operation: "remove", dishId: "secret" } }, /^edit\.dishId: Use a dish ID like D2114, or all\.$/);
+      await invalid("view_cart", { secret: 1 }, /^Remove fields/);
+      await invalid("place_order", { confirmationId: randomUUID(), evaluation: { accept: "secret" } },
+        /evaluation\.stage: .*evaluation\.accept: .*evaluation\.acceptBudget: /);
+      const wide = await b.call("search_restaurants");
+      const count = (r: { restaurants: { dishes: unknown[] }[] }) => r.restaurants.flatMap(v => v.dishes).length;
+      assert.equal(count(wide), 100);
+      assert.equal(wide.truncated, true);
+      const every = await b.call("search_restaurants", { limit: 1000 });
+      assert.equal(every.truncated, false);
+      assert.equal(count(every), wide.matches);
+      assert.equal(every.restaurants.length, wide.restaurants.length);
+      for (const d of every.restaurants.flatMap((r: { dishes: object[] }) => r.dishes))
+        assert.equal(d.allowed, d.veg_type === "veg");
       const results = await a.call("search_restaurants", { restaurantName: "Dosa Junction 7" });
       assert.ok(results.restaurants.some((r: { id: string }) => r.id === "R007"));
       let revision = 0;
@@ -133,12 +163,15 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
         await a.set(revision++, restaurant.dishes[0].id);
         const preview = await a.call("preview_order", { revision });
         assert.equal(preview.address.line, "Bengaluru city centre (simulated)");
-        await a.place(preview.confirmationId, undefined, "approval");
+        const refused = await a.place(preview.confirmationId, undefined, "approval");
+        assert.match(refused.message, /evaluation: \{ stage: "first", accept: .*acceptBudget: /);
         await a.call("add_to_cart", { edit: { operation: "remove", revision: revision++, dishId: "all" } });
       }
       await a.call("place_order", {}, "invalid_input");
       await a.set(revision, "D0301", 1, "closed");
-      await a.set(revision++, "D2114", 2);
+      const plain = await a.call("add_to_cart", { dishId: "D2114", quantity: 2 });
+      assert.equal(plain.revision, ++revision);
+      await a.call("add_to_cart", { dishId: "D2114", quantity: 3, revision: 0 }, "stale");
       await a.set(revision, "D0056", 1, "restaurant_conflict");
       const previous = await a.call("preview_order", { revision });
       await venues.updateOne({ id: "R085" }, { $set: { is_open: false } });
@@ -156,7 +189,8 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
       assert.equal(await db.collection("orders").countDocuments({ owner: a.owner }), 0);
       await a.place(challenge.confirmationId, first, "stage");
       const { orderId } = await a.place(challenge.confirmationId, { ...first, stage: "second" });
-      await a.place(high.confirmationId, first, "invalid_confirmation");
+      await a.place(high.confirmationId, first, "already_placed");
+      await a.place(challenge.confirmationId, { ...first, stage: "second" }, "already_placed");
       await b.call("track_order", { orderId }, "unknown_order");
       await b.call("cancel_order", { orderId }, "unknown_order");
       assert.equal((await a.call("track_order", { orderId })).status, "PLACED");
@@ -179,6 +213,8 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
       await a.call("add_to_cart", { edit: { operation: "remove", revision: revision++, dishId: "D0056" } });
       await a.set(revision++, "D2103");
       const stale = await a.call("preview_order", { revision });
+      const kept = await a.call("view_cart", { restrictions: { diet: "eggetarian" } });
+      assert.equal(kept.revision, revision);
       await a.call("view_cart", { restrictions: { allergens: ["nuts"], diet: "jain" } });
       await a.place(stale.confirmationId, first, "allergen");
       await a.call("preview_order", { revision }, "allergen");
@@ -196,6 +232,11 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
       const unknown = await a.call("view_cart", { restrictions: { allergens: ["sesame"] } });
       assert.deepEqual(unknown.policy.unsupported, ["sesame"]);
       await a.set(revision, "D2109", 1, "unsupported_allergen");
+      const minute = Math.floor(Date.now() / 60000);
+      await db.collection<{ _id: string }>("identityRates").bulkWrite([minute, minute + 1].map(m => ({
+        updateOne: { filter: { _id: createHash("sha256").update("mcp:" + a.owner + ":" + m).digest("hex") },
+          update: { $set: { count: 240, expires: new Date(Date.now() + 120000) } }, upsert: true } })));
+      assert.equal((await send(token, "view_cart", {}, 429)).reason, "rate_limit");
     } finally {
       for (const name of ["orders", "previews"]) await db.collection(name).deleteMany({ owner: { $in: owners } });
       for (const name of ["accounts", "carts"]) await db.collection(name).deleteMany({ _id: { $in: owners } });

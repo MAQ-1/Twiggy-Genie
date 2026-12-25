@@ -15,17 +15,20 @@ export function reject(reason: string, message: string): never {
 }
 
 const dishId = dish.shape.id;
-const quantity = z.int().positive();
-const revision = z.int().nonnegative();
+export const maxQuantity = 50;
+const tooMany = "Choose at most " + maxQuantity + " of one dish";
+export const quantity = z.int().positive().max(maxQuantity, tooMany);
+// Without a revision the edit applies to the current cart.
+const revision = z.int().nonnegative().optional();
 export const edit = z.discriminatedUnion("operation", [
   z.strictObject({ revision, operation: z.literal("set"), dishId, quantity }),
-  z.strictObject({ revision, operation: z.literal("remove"), dishId: z.union([dishId, z.literal("all")]) }),
+  z.strictObject({ revision, operation: z.literal("remove"), dishId: z.string().regex(/^(D\d{4}|all)$/, "Use a dish ID like D2114, or all") }),
   z.strictObject({ revision, operation: z.literal("swap"), dishId, replacement: dishId, quantity }),
 ]);
 
 export function propose(cart: Cart, input: z.infer<typeof edit>): Cart {
   const change = edit.parse(input);
-  if (cart.revision !== change.revision) reject("stale", "Review your updated cart.");
+  if (change.revision !== undefined && cart.revision !== change.revision) reject("stale", "Review your updated cart.");
   const lines = new Map(cart.lines.map(line => [line.dishId, line.quantity]));
   const count = lines.get(change.dishId) ?? 0;
   if (change.operation === "set") lines.set(change.dishId, change.quantity);
@@ -37,10 +40,17 @@ export function propose(cart: Cart, input: z.infer<typeof edit>): Cart {
       reject("swap", "Choose a different dish and a quantity in your cart.");
     if (change.quantity === count) lines.delete(change.dishId);
     else lines.set(change.dishId, count - change.quantity);
-    lines.set(change.replacement, (lines.get(change.replacement) ?? 0) + change.quantity);
+    const moved = (lines.get(change.replacement) ?? 0) + change.quantity;
+    if (moved > maxQuantity) reject("quantity", tooMany + ".");
+    lines.set(change.replacement, moved);
   }
   return { revision: cart.revision + 1, restaurantId: lines.size ? cart.restaurantId : null,
     lines: Array.from(lines, ([dishId, quantity]) => ({ dishId, quantity })) };
+}
+
+// True when an edit adds nothing, so it can only bring the cart closer to the user's rules.
+export function reduces(from: Cart, to: Cart) {
+  return to.lines.every(line => line.quantity <= (from.lines.find(l => l.dishId === line.dishId)?.quantity ?? 0));
 }
 
 export function needsSecond(total: number) {
@@ -84,10 +94,19 @@ export async function quote(db: Db, session: ClientSession, account: Account, ca
       reject("closed", "This restaurant is unavailable. Clear the cart or try again later.");
     restaurantName = result.data.name;
     eta = cartEta(items, result.data, address.coordinates);
-    if (!inspect) {
-      for (const item of items) {
-        const reason = refusal(policy, item);
-        if (reason) reject(reason, reason === "unsupported_allergen"
+    if (!result.data.is_open) warnings.push(restaurantName + " is closed, so you can’t order from it right now.");
+    if (result.data.city !== profile.city)
+      warnings.push(restaurantName + " is in " + result.data.city + " but your address is in " + profile.city +
+        ". Delivery takes about " + Math.ceil(eta) + " minutes.");
+    for (const item of items) {
+      const reason = refusal(policy, item);
+      if (reason && inspect) {
+        const warning = reason === "unsupported_allergen"
+          ? "Twiggy can’t check one or more of your allergens, so ordering is paused."
+          : item.name + " no longer fits your restrictions. Remove it to order.";
+        if (!warnings.includes(warning)) warnings.push(warning);
+      } else if (reason) {
+        reject(reason, reason === "unsupported_allergen"
           ? "Twiggy cannot check one or more allergens. Review unsupported allergens in view_cart before ordering."
           : "This dish conflicts with your restrictions. Choose a compatible dish.");
       }

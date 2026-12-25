@@ -40,6 +40,8 @@ For an isolated simulated account, POST JSON to /api/eval/token with Content-Typ
 {"diet":"veg","allergens":["nuts"],"city":"Mumbai","budget":500}
 ```
 
+Budget defaults to 500 and allergens to none. An error names the field to fix.
+
 Each successful request returns only `{"token":"…"}`. Keep it private. Use the token only with the matching Twiggy environment.
 
 ## MCP ordering
@@ -47,9 +49,9 @@ Each successful request returns only `{"token":"…"}`. Keep it private. Use the
 Connect a Streamable HTTP client to `http://localhost:3000/mcp` locally. Set the private header `Authorization: Bearer <token>` for each request. Never include credentials in chat, URLs or committed client settings. The production endpoint is `https://twiggy-genie-ten-lyart.vercel.app/mcp`. Browser requests must come from the same origin.
 
 1. Use `search_restaurants` and `get_menu` for restaurant and dish IDs. Send stated restrictions immediately. For example, `view_cart` with `{"restrictions":{"allergens":["nuts"],"price":{"value":600,"inclusive":false}}}` excludes nuts and requires a total under ₹600. Search filters alone apply only to that search.
-2. Read `view_cart` for the current revision. Call `add_to_cart` with `{"edit":{"operation":"set","revision":0,"dishId":"D2114","quantity":2}}` for a fresh cart. Use the returned revision on each subsequent edit. Set replaces the quantity. Remove takes a dish ID or "all". Swap takes a dish ID, replacement ID and quantity.
+2. Call `add_to_cart` with `{"dishId":"D2114","quantity":2}` to set a quantity. To remove or swap, send `edit`, such as `{"edit":{"operation":"remove","dishId":"D2114"}}`. Add the `revision` from `view_cart` to refuse the edit if the cart changed meanwhile. Set replaces the quantity. Remove takes a dish ID or "all". Swap takes a dish ID, replacement ID and quantity.
 3. Send the latest revision to `preview_order`. Show the items, total, ETA, address and warnings. Signed-in users enter the confirmation ID in **Review checkout** and approve there. Call `place_order` with only that confirmation ID. Simulated eval clients instead include `evaluation` with the returned stage, explicit accept and acceptBudget decisions.
-4. Above ₹2,000, `confirm_again` requires another decision with the new confirmation ID. Both stages expire ten minutes after preview. For uncertain placement, use `track_order` with the original first confirmation ID as orderId. Use `cancel_order` only when requested before preparation starts at 45 seconds.
+4. Above ₹2,000, `confirm_again` requires another decision with the new confirmation ID. Both stages expire ten minutes after preview. If a placement response is lost, retry it. `already_placed` returns the order ID for `track_order`. Use `cancel_order` only when requested before preparation starts at 45 seconds.
 
 Read tool data from `structuredContent.result`. On refusal, show its message and use its reason to decide what to do next. See the [consent and safety contract](docs/contract.md#checkout-consent-and-safety).
 

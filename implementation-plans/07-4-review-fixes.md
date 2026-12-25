@@ -10,12 +10,12 @@
 
 ## Decisions
 
-Approved 2026-12-25. Only the signed-in profile lifts diets and allergens added in chat or through MCP. A newly stated price or time limit replaces the old one in both. See the [contract](../docs/contract.md#checkout-consent-and-safety).
+Approved 2026-12-25. Only the signed-in profile lifts diets and allergens added in chat or through MCP. A newly stated price or time limit replaces the old one in both. “Seafood” excludes shellfish and pauses ordering, because fish has no tag in the dataset. See the [contract](../docs/contract.md#checkout-consent-and-safety).
 
 ## Sessions
 
 - [x] 1. Chat safety
-- [ ] 2. MCP and eval token
+- [x] 2. MCP and eval token
 - [ ] 3. Frontend
 
 Release work continues in [Phase 8](08-release.md).
@@ -32,3 +32,16 @@ Release work continues in [Phase 8](08-release.md).
 - Headless Edge on the production build verified the clear button, its confirmation, the retained profile allergy and the Ask Genie request. Test accounts removed.
 - Not run: npm run eval, which costs money and uses production. Published results predate these changes. No deployment.
 - Hinglish covers the common replies. Search failures, tracking and restaurant conflicts still answer in English.
+
+## Session 2 record
+
+2026-12-25 IST · Complete locally · ui-polish from 7b0f246.
+
+- Entry checks passed on Node 24.24.0 with VERIFY_ATLAS=1: lint, types, 49/49 tests and build.
+- `/api/eval/token` accepts all 40 profiles in `intents.json`, plus loose city and diet names. Its errors and the MCP input errors name the field without echoing the value.
+- `add_to_cart` accepts plain `dishId` and `quantity`, and the revision is optional. Quantity is capped at 50. Edits that only reduce the cart always work.
+- Retrying a placed confirmation returns `already_placed`. The approval refusal for eval accounts spells out the `evaluation` fields. Repeated restrictions keep the preview.
+- Added everyday allergen words, warnings for another city, a closed restaurant and dishes that no longer fit, listed city and cuisine values, `allowed` on each dish, a search limit, `WWW-Authenticate`, security headers and an `/mcp` rate limit.
+- Exit checks passed on Node 24.24.0 with VERIFY_ATLAS=1: lint, types, 52/52 tests with none skipped, build and npm run test:conversation. The steps of npm run check ran in parallel rather than through that command.
+- Against the local production build, 15 simultaneous adds at one restaurant took a median of 1.6 s, then 1.0 s. The review measured about 7 s. An unfiltered search fell from 218 KB to 53 KB. Test accounts removed.
+- Not run: npm run eval, MCP Inspector and a browser check. No deployment. Deploy before the next evaluation, because Genie now sends `limit` and reads `allowed`, which the deployed `/mcp` lacks.
