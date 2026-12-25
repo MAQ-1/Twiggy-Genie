@@ -4,10 +4,13 @@ import { useRouter } from "next/navigation";
 import type { Discovery } from "./page";
 import { Panel } from "./ui";
 import Genie from "./genie";
-import { useEffect, useState, type FormEvent } from "react";
+import { clear } from "./history";
+import { AccountError, checkAccount } from "./stream";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import type { Profile, Rules, effective } from "../server/policy";
 
 type Account = {
+  id: string;
   profile: Profile;
   rules: Rules;
   policy: ReturnType<typeof effective>;
@@ -44,13 +47,14 @@ function ProfileFields({ value,city }: { value?: Profile;city?:string }) {
   </>;
 }
 
-async function request(action: string, data = {}) {
+async function request(action: string, data = {}, account?: string) {
   const response = await fetch("/api/account", {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", ...(account && { "X-Twiggy-Account": account }) },
     body: JSON.stringify({ action, ...data }),
   });
   const result = await response.json();
   if (action === "read" && response.status === 401) return null;
+  if (account) checkAccount(result.reason);
   if (!response.ok) throw new Error(result.message);
   return result;
 }
@@ -59,34 +63,38 @@ type Review = import("../server/cart").Quote & {
   confirmationId: string; stage: "first" | "second"; expires: string;
 };
 
-function CheckoutReview() {
-  const [preview, setPreview] = useState<Review | null>(null);
+function CheckoutReview({ account, ended, initial }: {
+  account: string; ended: (error: unknown) => boolean; initial?: Review;
+}) {
+  const [preview, setPreview] = useState<Review | null>(initial ?? null);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const accept = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "yes";
+  async function run(task: () => Promise<void>) {
     setBusy(true);
     setNotice("");
     try {
-      if (!preview) {
-        setPreview(await request("review", { confirmationId: data.get("confirmationId") }));
-      } else {
-        await request("decide", { confirmationId: preview.confirmationId, stage: preview.stage,
-          accept, acceptBudget: data.has("budget") });
-        setNotice(accept ? "Approved. Return to your assistant to continue checkout." : "Declined. Your cart is unchanged.");
-        setPreview(null);
-      }
+      await task();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Try again.");
+      if (!ended(error)) setNotice(error instanceof Error ? error.message : "Try again.");
     } finally { setBusy(false); }
+  }
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const accept = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "yes";
+    void run(async () => {
+      if (!preview) return setPreview(await request("review", { confirmationId: data.get("confirmationId") }, account));
+      await request("decide", { confirmationId: preview.confirmationId, stage: preview.stage,
+        accept, acceptBudget: data.has("budget") }, account);
+      setNotice(accept ? "Approved. Return to your assistant to continue checkout." : "Declined. Your cart is unchanged.");
+      setPreview(null);
+    });
   }
 
   return <section>
-    <h2>Review checkout</h2>
-    <form onSubmit={submit}>
+    {!initial && <h2>Review checkout</h2>}
+    {(preview || !initial) && <form onSubmit={submit}>
       {!preview ? <>
         <label>Confirmation ID from your assistant<input spellCheck={false} autoComplete="off" required name="confirmationId" /></label>
         <button disabled={busy}>Review order</button>
@@ -99,9 +107,9 @@ function CheckoutReview() {
         {preview.warnings.map(w => <label key={w}><input style={{width:"auto"}} type="checkbox" name="budget" required /> {w} I accept.</label>)}
         <button value="yes" disabled={busy}>{preview.stage === "second" ? "Approve again" : "Approve checkout"}</button>
         <button formNoValidate disabled={busy} value="no" className="link">Decline</button>
-        <button type="button" disabled={busy} className="link" onClick={() => setPreview(null)}>Back</button>
+        {!initial && <button type="button" disabled={busy} className="link" onClick={() => setPreview(null)}>Back</button>}
       </>}
-    </form>
+    </form>}
     {notice && <p role="status">{notice}</p>}
   </section>;
 }
@@ -110,6 +118,10 @@ export default function Home({ discovery }: { discovery: Discovery }) {
   const router = useRouter();
   const [draft, setDraft] = useState("");
   const [panel, setPanel] = useState(false);
+  // The order another assistant is waiting on.
+  const [waiting, setWaiting] = useState<Review>();
+  const [refreshing, startRefresh] = useTransition();
+  const refresh = () => startRefresh(() => router.refresh());
   function open(signup = false) {
     setSignup(signup);
     setNotice("");
@@ -117,6 +129,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
   }
   function close() {
     setPanel(false);
+    setWaiting(undefined);
     setToken("");
     setNotice("");
   }
@@ -130,23 +143,56 @@ export default function Home({ discovery }: { discovery: Discovery }) {
       .finally(() => setBusy(false));
   }, []);
 
+  function ended(error: unknown) {
+    if (!(error instanceof AccountError)) return false;
+    close();
+    if (error.reason === "account_changed") void reload("Switched to the account you signed in to in another tab.");
+    else {
+      setAccount(null);
+      open();
+      setNotice("Your session ended. Log in again.");
+      refresh();
+    }
+    return true;
+  }
+  async function approve(confirmationId: string) {
+    setNotice("");
+    try {
+      setWaiting(await request("review", { confirmationId }, account?.id));
+    } catch (error) {
+      if (!ended(error)) setNotice(error instanceof Error ? error.message : "Try again.");
+    }
+  }
+  async function reload(message = "") {
+    refresh();
+    try {
+      const next = await request("read");
+      if (!next && account) return void ended(new AccountError("unauthorized"));
+      setAccount(next);
+      setNotice(message);
+    } catch { setNotice("Could not load your profile. Check your connection and reload."); }
+  }
+
   async function send(action: string, data = {}) {
     setBusy(true);
     setNotice("");
     try {
-      const result = await request(action, data);
+      const result = await request(action, data, account?.id);
       if (["logout", "login", "signup"].includes(action)) {
-        if (action === "logout") setDraft("");
+        if (action === "logout") {
+          setDraft("");
+          clear();
+        }
         close();
         setSignup(false);
       }
-      router.refresh();
+      refresh();
       setToken(result.token ?? "");
       setAccount(action === "logout" ? null : result);
       setNotice(({ profile: "Profile saved.", limits: "Limits saved.", clarify: "Allergens updated.",
         reset: "Chat restrictions cleared.", revoke: "Token revoked.", logout: "Signed out." } as Record<string, string>)[action] ?? "");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Try again.");
+      if (!ended(error)) setNotice(error instanceof Error ? error.message : "Try again.");
     } finally { setBusy(false); }
   }
 
@@ -172,11 +218,13 @@ export default function Home({ discovery }: { discovery: Discovery }) {
       Twiggy cannot check for {account.policy.unsupported.join(", ")}. Ordering is paused until you clarify your allergens.
       <button className="link" onClick={()=>open()}>Edit restrictions</button>
     </p>}
-    <Genie draft={draft} setDraft={setDraft} key={account ? "member" : "guest"} profile={account?.profile} cities={cities}
+    <Genie draft={draft} setDraft={setDraft} key={account?.id ?? "guest"} account={account ?? undefined} cities={cities}
       data={account ? account.version===discovery?.version && account.profile.city===discovery.city ? discovery:null : discovery?.version===undefined ? discovery:null}
-      loading={busy}
-      refreshMenus={() => router.refresh()} open={open}
-      reload={()=>{router.refresh(); void request("read").then(setAccount).catch(()=>setNotice("Reload to check your limits."));}} />
+      loading={busy} refreshing={refreshing} open={open} approve={id => void approve(id)} ended={ended}
+      reload={() => void reload()} />
+    {waiting && account && <Panel title="Approve checkout" close={close}>
+      <CheckoutReview key={waiting.confirmationId} initial={waiting} account={account.id} ended={ended} />
+    </Panel>}
     {panel && <Panel title={account ? "Your profile" : signup ? "Create an account" : "Welcome back"} close={close}>
       {status}
       {!account && <p>{draft ? "Your message is saved here. Sign in to send it to Genie." : "Sign in for local menus and recommendations that fit your diet."}</p>}
@@ -234,9 +282,12 @@ export default function Home({ discovery }: { discovery: Discovery }) {
             <button>Save limits</button>
           </form>
         </section>
-        <details><summary>Review checkout from another assistant</summary><CheckoutReview /></details>
+        <details><summary>Review checkout from another assistant</summary><CheckoutReview account={account.id} ended={ended} /></details>
         <details><summary>Personal MCP token</summary>
           <p>{account.hasToken ? "Active. Regenerating immediately disables your previous token." : "No active token."}</p>
+          <p>Connect a Streamable HTTP client to this server and send the header with every request.</p>
+          <label>Server URL<input readOnly value={window.location.origin + "/mcp"} onFocus={e => e.target.select()} /></label>
+          <label>Header<input readOnly value="Authorization: Bearer <your token>" onFocus={e => e.target.select()} /></label>
           {token && <><label>Copy now. This token is shown only once.<input readOnly value={token} onFocus={e => e.target.select()} /></label>
             <button onClick={() => navigator.clipboard.writeText(token).then(() => setNotice("Token copied."))
               .catch(() => setNotice("Select the token and copy it manually."))}>Copy token</button></>}

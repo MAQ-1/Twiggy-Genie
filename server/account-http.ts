@@ -45,7 +45,8 @@ export async function handleAccount(request: NextRequest, mode: "browser" | "eva
     const source = process.env.VERCEL ? request.headers.get("x-vercel-forwarded-for") ?? "unknown" : "local";
     const api = await connect();
     if (mode === "eval") return NextResponse.json(await api.evaluate(input, source), { headers });
-    const result = await api.browser(input, request.cookies.get(name)?.value, source);
+    const result = await api.browser(input, request.cookies.get(name)?.value, source,
+      request.headers.get("x-twiggy-account"));
     const response = NextResponse.json(result.body, { headers });
     if (result.cookie !== undefined) response.cookies.set(name, result.cookie, {
       httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: result.cookie ? lifetime : 0,

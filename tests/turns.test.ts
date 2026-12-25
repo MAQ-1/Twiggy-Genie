@@ -14,6 +14,8 @@ type Reply = {
   confirmation?: string;
   suggestion?: string;
   dishId?: string;
+  reason?: string;
+  waiting?: string | null;
 };
 const model: Record<string, Intent> = {
   "I'm allergic to milk and cashews": {
@@ -78,6 +80,7 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
   stub(t);
   const { database, service } = await import("../server/account-http");
   const { POST } = await import("../app/api/genie/route");
+  const { checkout } = await import("../server/checkout");
   const db = database();
   const api = await service();
   t.after(() => db.client.close());
@@ -102,29 +105,36 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
     );
     const { userId: owner } = await api.sessionOwner(cookie!);
     let shown: Reply = {};
-    async function post(body: object) {
-      const response = await POST(
+    async function request(body: object, account?: string) {
+      return POST(
         new NextRequest("https://test.local/api/genie", {
           method: "POST",
           headers: {
             origin: "https://test.local",
             "content-type": "application/json",
             cookie: "__Host-twiggy=" + cookie,
+            ...(account && { "x-twiggy-account": account }),
           },
           body: JSON.stringify(body),
         }),
       );
+    }
+    async function events(body: object, account?: string): Promise<Reply[]> {
+      const response = await request(body, account);
       assert.equal(response.status, 200);
-      const events: Reply[] = (await response.text())
+      return (await response.text())
         .trim()
         .split("\n")
         .map((line) => JSON.parse(line));
+    }
+    async function post(body: object) {
+      const lines = await events(body);
       shown = {
-        confirmation: events.find((e) => e.confirmation)?.confirmation,
-        suggestion: events.find((e) => e.suggestion)?.suggestion,
-        dishId: events.find((e) => e.dishId)?.dishId,
-        error: events.find((e) => e.error)?.error,
-        text: events
+        confirmation: lines.find((e) => e.confirmation)?.confirmation,
+        suggestion: lines.find((e) => e.suggestion)?.suggestion,
+        dishId: lines.find((e) => e.dishId)?.dishId,
+        error: lines.find((e) => e.error)?.error,
+        text: lines
           .map((e) => e.text)
           .filter(Boolean)
           .join("\n"),
@@ -133,7 +143,8 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
     }
     return {
       owner,
-      browser: (data: object) => api.browser(data, cookie, source),
+      events,
+      browser: (data: object, account?: string) => api.browser(data, cookie, source, account),
       post,
       say: (text: string) => post({ text, confirmation: shown.confirmation, suggestion: shown.suggestion }),
       policy: async () => (await api.sessionOwner(cookie!)).policy,
@@ -289,6 +300,61 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
         ]);
         await chat.say("yes");
         assert.equal((await chat.lines())[1].quantity, 1);
+      },
+    ],
+    [
+      "a page showing another account can't read, change or approve anything",
+      async (chat) => {
+        await chat.put("D2114", 1);
+        const { confirmation } = await chat.say("preview");
+        const other = "0".repeat(24);
+        const edit = { operation: "set", dishId: "D2114", quantity: 3, revision: 1 };
+        for (const body of [{ cart: true }, { edit }, { text: "yes", confirmation }]) {
+          const [reply, ...rest] = await chat.events(body, other);
+          assert.equal(reply.reason, "account_changed");
+          assert.deepEqual(rest, []);
+        }
+        const profile = { city: "Pune", diet: "veg", budget: 1, addressLine: "Wrong", allergens: [] };
+        for (const data of [{ action: "profile", version: 0, profile }, { action: "logout" }])
+          await assert.rejects(chat.browser(data, other), { reason: "account_changed" });
+        assert.equal(await chat.orders(), 0);
+        assert.deepEqual(await chat.lines(), [{ dishId: "D2114", quantity: 1 }]);
+        const own = chat.owner.toHexString();
+        assert.equal(((await chat.browser({ action: "read" }, own)).body as { id: string }).id, own);
+        await chat.events({ text: "yes", confirmation }, own);
+        assert.equal(await chat.orders(), 1);
+      },
+    ],
+    [
+      "an ended session is reported, not treated as a lost connection",
+      async (chat) => {
+        await chat.browser({ action: "logout" });
+        assert.equal((await chat.events({ cart: true }))[0].reason, "unauthorized");
+      },
+    ],
+    [
+      "only a current, unapproved preview from another client waits for approval",
+      async (chat) => {
+        const waiting = async () =>
+          (await chat.events({ cart: true })).find((e) => e.waiting !== undefined)?.waiting;
+        await chat.put("D2114", 1);
+        await chat.say("preview");
+        assert.equal(await waiting(), null);
+        const commerce = checkout(db);
+        const { confirmationId } = await commerce.previewOrder(chat.owner, 1);
+        assert.equal(await waiting(), confirmationId);
+        await chat.browser({
+          action: "decide",
+          confirmationId,
+          stage: "first",
+          accept: true,
+          acceptBudget: true,
+        });
+        assert.equal(await waiting(), null);
+        await commerce.previewOrder(chat.owner, 1);
+        assert.ok(await waiting());
+        await chat.put("D2114", 2, 1);
+        assert.equal(await waiting(), null);
       },
     ],
     [

@@ -3,7 +3,7 @@ import { checkout, decision } from "./checkout";
 import { Refusal } from "./refusal";
 import { argon2, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { isDeepStrictEqual, promisify } from "node:util";
-import { MongoServerError, type Db, type Filter, type ObjectId, type UpdateFilter } from "mongodb";
+import { MongoServerError, type Db, type Filter, type ObjectId, type UpdateFilter, type WithId } from "mongodb";
 import { z } from "zod";
 import { effective, evalRequest, limits, profile, tighten, type Profile, type Rules } from "./policy";
 
@@ -28,6 +28,10 @@ export type Account = {
 export { Refusal } from "./refusal";
 
 const unauthorized = () => new Refusal(401, "unauthorized", "Sign in again or check your credentials.");
+export function sameAccount(expected: string | null | undefined, actual: ObjectId) {
+  if (expected && expected !== actual.toHexString())
+    throw new Refusal(409, "account_changed", "You signed in to another account in this browser. Nothing changed.");
+}
 const credentials = {
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
   password: z.string().min(12).max(256),
@@ -48,9 +52,9 @@ export const actions = z.discriminatedUnion("action", [
 function initial(profile: Profile) {
   return { profile, version: 0, rules: { diets: [], allergens: [], limits: {} } };
 }
-function view(user: Account) {
-  const { profile, rules, version } = user;
-  return { profile, rules, version, policy: effective(profile, rules), hasToken: !!user.tokenDigest };
+function view(user: WithId<Account>) {
+  const { _id, profile, rules, version } = user;
+  return { id: _id.toHexString(), profile, rules, version, policy: effective(profile, rules), hasToken: !!user.tokenDigest };
 }
 
 export async function identity(db: Db) {
@@ -60,6 +64,7 @@ export async function identity(db: Db) {
     ...["email", "session.digest", "tokenDigest"].map(key =>
       users.createIndex({ [key]: 1 }, { sparse: true, unique: true })),
     db.collection("previews").createIndex({ expires: 1 }, { expireAfterSeconds: 0 }),
+    db.collection("previews").createIndex({ owner: 1, expires: -1 }),
     db.collection("orders").createIndex({ owner: 1, placed: -1 }),
     rates.createIndex({ expires: 1 }, { expireAfterSeconds: 0 }),
   ]);
@@ -85,7 +90,8 @@ export async function identity(db: Db) {
     return { token };
   }
 
-  async function browser(input: unknown, cookie: string | undefined, source: string) {
+  // A page left open in another tab names the account it shows, so it can't act on the one now signed in.
+  async function browser(input: unknown, cookie: string | undefined, source: string, expected?: string | null) {
     const data = actions.parse(input);
     if (data.action === "signup" || data.action === "login") {
       await throttle("auth", source, 15);
@@ -97,13 +103,13 @@ export async function identity(db: Db) {
         const hash = (await passwordHash(password, salt)).toString("hex");
         const account: Account = { ...initial(data.profile), kind: "regular", email, password: { salt, hash }, session };
         try {
-          await users.insertOne(account);
+          const { insertedId } = await users.insertOne(account);
+          return { cookie: key, body: view({ ...account, _id: insertedId }) };
         } catch (error) {
           if (error instanceof MongoServerError && error.code === 11000)
             throw new Refusal(409, "unavailable", "Unable to register this email. Try signing in.");
           throw error;
         }
-        return { cookie: key, body: view(account) };
       }
       const account = await users.findOne({ kind: "regular", email });
       const hash = await passwordHash(password, account?.password?.salt ?? secret());
@@ -116,6 +122,7 @@ export async function identity(db: Db) {
     const owner: Filter<Account> = { kind: "regular", "session.digest": digest(cookie), "session.expires": { $gt: new Date() } };
     const current = await users.findOne(owner);
     if (!current) throw unauthorized();
+    sameAccount(expected, current._id);
     if (data.action === "review" || data.action === "decide") {
       const result = await checkout(db).review(current._id, data.confirmationId,
         data.action === "decide" ? data : undefined);

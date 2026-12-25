@@ -15,6 +15,8 @@ type Preview = {
   expires: Date;
   stage: Stage;
   approved: boolean;
+  // Set when Genie shows the preview, so only other clients' previews raise the approval banner.
+  chat?: true;
 };
 type Order = {
   _id: string;
@@ -87,14 +89,15 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     return transaction(owner, (session, account, cart) => quote(db, session, account, cart, false, true, prefix));
   }
 
-  function previewOrder(owner: ObjectId, revision: number) {
+  function previewOrder(owner: ObjectId, revision: number, chat = false) {
     return transaction(owner, async (session, account, cart) => {
       if (cart.revision !== revision) reject("stale", "Review your updated cart.");
       if (!cart.lines.length) reject("empty", "Add a dish before checking out.");
       const snapshot = await quote(db, session, account, cart, false, false, prefix);
       const id = randomUUID();
       const preview: Preview = { _id: id, checkoutKey: id, owner, snapshot,
-        expires: new Date(now() + 600000), stage: "first", approved: false };
+        expires: new Date(now() + 600000), stage: "first", approved: false,
+        ...(chat ? { chat } : {}) };
       await previews.insertOne(preview, { session });
       return show(preview);
     });
@@ -110,6 +113,14 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     if (!preview) reject("invalid_confirmation", "This confirmation is unavailable. Request a new preview.");
     if (preview.expires.getTime() <= now()) reject("expired", "Request a new preview.");
     return preview;
+  }
+
+  // The newest preview from another client that the signed-in user can still approve.
+  async function waiting(owner: ObjectId, revision: number, version: number) {
+    const preview = await previews.findOne({ owner, chat: { $exists: false }, approved: false,
+      expires: { $gt: new Date(now()) }, "snapshot.revision": revision, "snapshot.policyVersion": version },
+      { sort: { expires: -1 }, projection: { _id: 1 } });
+    return preview?._id ?? null;
   }
 
   // Called exclusively by the session-authenticated account handler.
@@ -184,5 +195,5 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     return { orderId, status: "CANCELLED" as const };
   }
 
-  return { addToCart, viewCart, previewOrder, review, placeOrder, trackOrder, cancelOrder };
+  return { addToCart, viewCart, previewOrder, waiting, review, placeOrder, trackOrder, cancelOrder };
 }

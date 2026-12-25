@@ -26,13 +26,13 @@ Local changes await release. Four unexercised tasks remain in docs/evaluations.m
 Phase 7.2 · Genie conversation follow-ups · Complete
 Delhi API and Edge replays passed. 27/27 tests passed. Production verification pending.
 Phase 7.3 · Food-first redesign · Complete · Prepared for GitHub main
-Phase 7.4 · Review fixes · In progress
-Sessions 1 and 2 of 3, chat safety and MCP, complete on ui-polish. 52/52 tests passed.
+Phase 7.4 · Review fixes · Complete
+Sessions 1 to 3, chat safety, MCP and frontend, complete on ui-polish. 58/58 tests passed.
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Phase 7.4 session 3, frontend.
+Phase 8, release and handoff. Start with ARCHITECTURE.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -280,3 +280,19 @@ took a median 1.6 s against about 7 s before. Temporary accounts removed.
 Paid evaluation, MCP Inspector and browser checks not run. Not committed or
 deployed. No blockers. Session 3, frontend, is next.
 Evidence: implementation-plans/07-4-review-fixes.md#session-2-record
+
+2026-12-25 | Phase 7.4 | Review fixes session 3, frontend | Complete locally
+Rechecked 8e38b75 on Node 24.24.0 with lint, types, 52/52 Atlas tests, build and replay.
+Reload now refetches the account and menus. Ended sessions open the login panel.
+Cart polls no longer overlap, late cancellation stays visible and a lost
+confirmation points to Orders. Requests name the account the page shows, so a
+second tab can't act on the wrong one. Added chat and view persistence, an approval
+banner for other clients, MCP connection details, focus return, icon, error and
+404 pages and smaller images. Split up app/genie.tsx.
+VERIFY_ATLAS=1 checks passed lint, types, 58/58 tests, build and Delhi replay.
+Ten Edge scenarios passed on the local production build. Test accounts removed.
+This session did not run the paid evaluation, MCP Inspector or a device test.
+docs/eval-results.json was changed at 20:19 IST by an evaluation started elsewhere.
+Left as is, and docs/evaluations.md not updated. Not committed or deployed.
+No blockers. Phase 8, release, is next.
+Evidence: implementation-plans/07-4-review-fixes.md#session-3-record

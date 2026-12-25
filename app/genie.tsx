@@ -1,142 +1,88 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import {
-  ArrowUpRight,
-  ChevronDown,
-  Clock3,
-  Flame,
-  House,
-  IceCreamBowl,
-  Leaf,
-  MapPin,
-  ShoppingBag,
-  Sparkles,
-  UserRound,
-  Utensils,
-  Truck,
-  CheckCircle2,
-} from "lucide-react";
+import { ArrowUpRight, Clock3, Flame, IceCreamBowl, Leaf, ShoppingBag } from "lucide-react";
 import { GenieMark, Panel } from "./ui";
-import { Cuisines, Picks, Explore, Meal, Restaurant, type Cart, type Actions } from "./discovery";
+import { cuisines, Cuisines, Picks, Explore, type Actions } from "./discovery";
 import type { Profile } from "../server/policy";
 import type { Discovery } from "./page";
+import { Header } from "./header";
+import { load, save, unfinished } from "./history";
 import { Basket, Checkout, Tracking, type Review } from "./orders";
 import { stream, type Update } from "./stream";
-import { Reply } from "./reply";
+import { Thread } from "./thread";
+import { useCart } from "./use-cart";
+import { useView, type View } from "./use-view";
 
-type View = "Home" | "Explore" | "Genie" | "Orders";
 type Props = {
+  account?: { id: string; version: number; profile: Profile };
+  // Fetch the account and the menus again.
   reload: () => void;
+  // Handles an ended session or a changed account. False for any other error.
+  ended: (error: unknown) => boolean;
   open: (signup?: boolean) => void;
-  profile?: Profile;
+  approve: (confirmationId: string) => void;
   cities: string[];
   data: Discovery;
   loading: boolean;
-  refreshMenus: () => void;
+  refreshing: boolean;
   draft: string;
   setDraft: (s: string) => void;
 };
 export default function Genie({
+  account,
   reload,
+  ended,
   open,
-  profile,
+  approve,
   cities,
   data,
   loading,
-  refreshMenus,
+  refreshing,
   draft,
   setDraft,
 }: Props) {
-  const city = profile?.city,
-    menus = data?.venues;
-  const [view, setView] = useState<View>("Home");
+  const profile = account?.profile;
+  const menus = data?.venues;
+  const { view, show, ...url } = useView();
+  const selected = menus?.some((r) => r.id === url.restaurant) ? url.restaurant : undefined;
+  const cuisine = cuisines.find((c) => c === url.cuisine) ?? "";
   const [panel, setPanel] = useState<"cart" | "location" | "review">();
-  const [selected, select] = useState<string>();
-  const [cuisine, filter] = useState("");
-  const [order, track] = useState<string>();
   const [quote, review] = useState<Review>();
   const [notice, notify] = useState("");
-  const [current, setCurrent] = useState<Cart>();
-  const [stale, setStale] = useState(false);
+  const { current, stale, waiting, update: setCurrent, refresh } = useCart(account, ended);
   const [busy, setBusy] = useState(false);
-  const [messages, setMessages] = useState<Update[]>([]);
+  const [messages, setMessages] = useState<Update[]>(() => (account ? load(account.id) : []));
   const [confirmation, setConfirmation] = useState<string>();
   const [suggestion, setSuggestion] = useState<string>();
-  const refresh = useRef(() => {});
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = end.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, view, current?.items.length]);
+  const id = account?.id;
   useEffect(() => {
-    if (!city) return;
-    let sequence = 0;
-    const offline = () => {
-      sequence++;
-      setStale(true);
-    };
-    const read = () => {
-      if (document.hidden) return;
-      const id = ++sequence;
-      void stream({ cart: true }, (event) => {
-        if (id !== sequence) return;
-        if (event.cart) {
-          setCurrent((previous) =>
-            previous && previous.revision > event.cart!.revision ? previous : event.cart,
-          );
-          setStale(false);
-        }
-        if (event.error) setStale(true);
-      }).catch(() => {
-        if (id === sequence) setStale(true);
-      });
-    };
-    refresh.current = read;
-    read();
-    const timer = setInterval(read, 5000);
-    window.addEventListener("focus", read);
-    window.addEventListener("online", read);
-    window.addEventListener("offline", offline);
-    document.addEventListener("visibilitychange", read);
-    return () => {
-      sequence++;
-      clearInterval(timer);
-      window.removeEventListener("focus", read);
-      window.removeEventListener("online", read);
-      window.removeEventListener("offline", offline);
-      document.removeEventListener("visibilitychange", read);
-    };
-  }, [city, profile]);
+    if (id && messages.length) save(id, messages);
+  }, [id, messages]);
 
-  const locked = busy || loading || (!!city && (stale || !current));
+  const locked = busy || loading || (!!account && (stale || !current));
   const count = current?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
   const close = () => setPanel(undefined);
-  function go(next: View, id?: string) {
+  function go(next: View, details?: Parameters<typeof show>[1]) {
     close();
-    if (next === "Orders" && !city) return open();
-    if (next === "Orders") {
-      track(id);
-      refreshMenus();
-    }
-    if (next === "Explore") {
-      select(id);
-      if (!id) filter("");
-    }
-    setView(next);
+    if (next === "Orders" && !account) return open();
+    if (next === "Orders") reload();
+    show(next, details);
     window.scrollTo(0, 0);
   }
-  function browse(c: string) {
-    go("Explore");
-    filter(c);
-  }
+  const browse = (cuisine: string) => go("Explore", { cuisine });
   function showCart() {
-    if (!city) return open();
+    if (!account) return open();
     setPanel("cart");
   }
   async function change(id: string, n: number) {
-    if (!city) return open();
+    if (!account) return open();
     if (locked || !current) return;
-    if (n === 1 && !current.items.some(i=>i.id===id) && suggestion && messages.some((m) => m.suggestion === suggestion && m.dishId === id))
+    if (n === 1 && !current.items.some((i) => i.id === id) && suggestion && messages.some((m) => m.suggestion === suggestion && m.dishId === id))
       return send("add it");
     setBusy(true);
     notify("");
@@ -145,6 +91,7 @@ export default function Genie({
     review(undefined);
     try {
       await stream(
+        account.id,
         {
           edit: {
             dishId: id,
@@ -154,22 +101,19 @@ export default function Genie({
         },
         (event) => {
           if (event.error) notify(event.error);
-          if (event.cart) {
-            setCurrent(event.cart);
-            setStale(false);
-          }
+          if (event.cart) setCurrent(event.cart);
         },
       );
-    } catch {
-      notify("Connection lost. Check your cart before retrying.");
+    } catch (error) {
+      if (!ended(error)) notify("Connection lost. Check your cart before retrying.");
     } finally {
       setBusy(false);
-      refresh.current();
+      refresh();
     }
   }
   async function send(text: string, dish?: string) {
     if (!text.trim() || busy) return;
-    if (!city) {
+    if (!account) {
       setDraft(text);
       open();
       return;
@@ -182,12 +126,13 @@ export default function Genie({
     setSuggestion(undefined);
     review(undefined);
     setMessages((lines) => [...lines, { text, mine: true }]);
+    const approving = !!confirmation && text !== "no";
+    let answered = false;
     const activities = new Map<number, Update>();
     try {
-      await stream(dish ? { dish } : { text, confirmation, suggestion }, (update) => {
+      await stream(account.id, dish ? { dish } : { text, confirmation, suggestion }, (update) => {
         if (update.settings) reload();
-        if (update.cart)
-          setCurrent((prev) => (prev && prev.revision > update.cart!.revision ? prev : update.cart));
+        if (update.cart) setCurrent(update.cart);
         if (update.suggestion) setSuggestion(update.suggestion);
         if (update.confirmation) setConfirmation(update.confirmation);
         if (update.review) {
@@ -199,18 +144,39 @@ export default function Genie({
           activities.set(update.activity.id, update);
           setMessages((lines) => (prev ? lines.map((l) => (l === prev ? update : l)) : [...lines, update]));
         } else if (update.error || update.text || update.choices) {
+          answered = true;
           const line = { ...update, time: Date.now() };
           setMessages((lines) => [...lines, line]);
         }
       });
-    } catch {
-      setMessages((lines) => [...lines, { error: "Connection lost. Check your cart before retrying." }]);
+      // A reply that stops before any answer is a lost connection too.
+      if (!answered) throw Error();
+    } catch (error) {
+      setMessages((lines) => lines.filter((line) => !unfinished(line)));
+      if (ended(error)) {
+        if (!approving && !dish) setDraft(text);
+      } else if (!approving)
+        setMessages((lines) => [...lines, { error: "Connection lost. Check your cart before retrying." }]);
+      else if (!answered)
+        setMessages((lines) => [
+          ...lines,
+          {
+            error: "Connection lost. Your order may have been placed. Check Orders before trying again.",
+            orders: true,
+          },
+        ]);
     } finally {
       setBusy(false);
-      refresh.current();
+      refresh();
     }
   }
-  const actions: Actions = { cart: current, locked, change, menu: (id) => go("Explore", id), ask: send };
+  const actions: Actions = {
+    cart: current,
+    locked,
+    change,
+    menu: (restaurant) => go("Explore", { restaurant, cuisine }),
+    ask: send,
+  };
   const basket = (
     <Basket
       actions={actions}
@@ -266,6 +232,17 @@ export default function Genie({
   );
   const status = (
     <>
+      {waiting && (
+        <p className="waiting" role="status">
+          An assistant is waiting for your approval.
+          <button className="link" onClick={() => {
+              close();
+              approve(waiting);
+            }}>
+            Review order
+          </button>
+        </p>
+      )}
       {stale && <p role="alert">Disconnected · Cart may be out of date</p>}
       {notice && (
         <p role="alert">
@@ -277,12 +254,13 @@ export default function Genie({
       )}
     </>
   );
-  const empty = loading ? (
+  const pending = loading || refreshing;
+  const empty = pending ? (
     <div className="skeleton">Loading menus…</div>
   ) : (
     <p>
       Couldn’t load the catalogue.{" "}
-      <button className="link" onClick={refreshMenus}>
+      <button className="link" onClick={reload}>
         Reload
       </button>
     </p>
@@ -293,49 +271,17 @@ export default function Genie({
       <a href="#main" className="skip">
         Skip to content
       </a>
-      <header>
-        <div className="wrap bar">
-          <button className="brand" onClick={() => go("Home")}>
-            <GenieMark />
-            Twiggy Genie
-          </button>
-          <button className="location" onClick={() => (city ? open() : setPanel("location"))}>
-            <MapPin />
-            {city ?? data?.city ?? "City"}
-            <ChevronDown />
-          </button>
-          <nav>
-            {(["Home", "Explore", "Genie", "Orders"] as const).map((v, i) => {
-              const Symbol = [House, Utensils, Sparkles, Truck][i];
-              return (
-                <button key={v} aria-current={v === view ? "page" : undefined} onClick={() => go(v)}>
-                  <Symbol />
-                  {v}
-                </button>
-              );
-            })}
-          </nav>
-          <button className="bag" aria-label="Cart" onClick={showCart}>
-            <ShoppingBag />
-            {count}
-            {price && <span>{price}</span>}
-          </button>
-          {city ? (
-            <button className="profile" aria-label="Your profile" onClick={() => open()}>
-              <UserRound />
-            </button>
-          ) : (
-            <>
-              <button className="plain login" onClick={() => open()}>
-                Log in
-              </button>
-              <button className="signup" onClick={() => open(true)}>
-                Sign up
-              </button>
-            </>
-          )}
-        </div>
-      </header>
+      <Header
+        view={view}
+        go={go}
+        city={profile?.city ?? data?.city}
+        signedIn={!!account}
+        open={open}
+        chooseCity={() => setPanel("location")}
+        count={count}
+        price={price}
+        showCart={showCart}
+      />
       <main className={"wrap " + (view === "Genie" ? "chatting" : "")} id="main">
         {!panel && status}
         {view === "Home" && (
@@ -359,7 +305,7 @@ export default function Genie({
             )}
             <p>
               Photos illustrate cuisines.
-              {!city && " Delivery times use the city centre. Sign in for personalised results."}
+              {!account && " Delivery times use the city centre. Sign in for personalised results."}
             </p>
           </>
         )}
@@ -382,14 +328,31 @@ export default function Genie({
                   selected={selected}
                   menus={menus}
                   actions={actions}
-                  back={() => select(undefined)}
+                  back={() => go("Explore", { cuisine })}
                 />
               )}
             </>
           ) : (
             empty
           ))}
-        {view === "Orders" && (data ? <Tracking orders={data.orders} initial={order} /> : empty)}
+        {view === "Orders" &&
+          (account && data ? (
+            <Tracking
+              key={url.order}
+              orders={data.orders}
+              initial={url.order}
+              account={account.id}
+              ended={ended}
+            />
+          ) : pending || account ? (
+            empty
+          ) : (
+            <section>
+              <h1>Track your order</h1>
+              <p>Log in to see your orders.</p>
+              <button onClick={() => open()}>Log in</button>
+            </section>
+          ))}
         {view === "Genie" && (
           <div className="workspace">
             <div className="conversation">
@@ -404,74 +367,15 @@ export default function Genie({
                     {prompts}
                   </>
                 )}
-                {messages.map((line, i) => {
-                  const a = line.activity;
-                  if (a)
-                    return (
-                      <details key={i} className="activity">
-                        <summary>
-                          {a.state === "Completed" && <CheckCircle2 />}
-                          {a.label} · {a.state}
-                        </summary>
-                        <small>
-                          {a.name} {a.duration !== undefined && " · " + a.duration + " ms"} {a.result}
-                        </small>
-                        {a.state === "Completed" && ["preview_order", "add_to_cart"].includes(a.name) && (
-                          <small>Diet and declared allergens verified</small>
-                        )}
-                      </details>
-                    );
-                  if (line.mine)
-                    return (
-                      <p key={i} className="mine">
-                        {line.text}
-                      </p>
-                    );
-                  const choices = line.choices ?? (line.dishId ? [line.dishId] : []);
-                  const cards = choices.map((id) => {
-                    const r = menus?.find((v) => v.id === id || v.dishes.some((d) => d.id === id));
-                    const d = r?.dishes.find((d) => d.id === id);
-                    return r ? (
-                      d ? (
-                        <Meal key={id} r={r} d={d} actions={actions} />
-                      ) : (
-                        <Restaurant key={id} r={r} actions={actions} />
-                      )
-                    ) : null;
-                  });
-                  const tracking = line.text?.match(/^(?:Order placed · )?([a-f0-9-]{36})(?: · [A-Z_]+)?$/);
-                  return (
-                    <div className="reply" key={i}>
-                      <GenieMark />
-                      <div>
-                        {line.error ? (
-                          <p role="alert">{line.error}</p>
-                        ) : line.dishId && cards[0] ? (
-                          <>
-                            <div>{cards}</div>
-                            {line.suggestion === suggestion && <p>{line.text?.split("\n")[1]}</p>}
-                          </>
-                        ) : (
-                          <>
-                            {line.text && (
-                              <Reply
-                                text={line.text}
-                                offer={line.suggestion}
-                                review={line.confirmation}
-                                time={line.time}
-                              />
-                            )}
-                            {cards}
-                          </>
-                        )}
-                        {line.confirmation && line.confirmation === confirmation && quote && (
-                          <button onClick={() => setPanel("review")}>Review confirmation</button>
-                        )}
-                        {tracking && <button onClick={() => go("Orders", tracking[1])}>Track order</button>}
-                      </div>
-                    </div>
-                  );
-                })}
+                <Thread
+                  messages={messages}
+                  menus={menus}
+                  actions={actions}
+                  suggestion={suggestion}
+                  confirmation={quote && confirmation}
+                  review={() => setPanel("review")}
+                  orders={(order) => go("Orders", { order })}
+                />
                 {busy && <small role="status">Genie is checking…</small>}
               </div>
               {!!messages.length && (
@@ -494,7 +398,7 @@ export default function Genie({
             </div>
             <div className="side">
               <h2>Your cart</h2>
-              {city ? basket : <button onClick={() => open()}>Log in to order</button>}
+              {account ? basket : <button onClick={() => open()}>Log in to order</button>}
             </div>
           </div>
         )}
@@ -520,7 +424,11 @@ export default function Genie({
             budget={profile?.budget ?? 0}
             busy={busy || stale}
             send={send}
-            edit={()=>{setConfirmation(undefined);review(undefined);showCart()}}
+            edit={() => {
+              setConfirmation(undefined);
+              review(undefined);
+              showCart();
+            }}
           />
         </Panel>
       )}

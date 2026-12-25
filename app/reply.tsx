@@ -1,4 +1,4 @@
-import { Icon } from "./ui";
+import { ShoppingBag } from "lucide-react";
 
 const stages = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 const labels = ["Order placed", "Accepted", "Preparing", "Out for delivery", "Delivered"];
@@ -13,7 +13,7 @@ export function Reply({ text, offer, review, time }: {
     const status = tracking?.[2] ?? "PLACED";
     const index = stages.indexOf(status);
     if (index >= 0 || status === "CANCELLED") return <div className="tracking">
-      <h3><Icon name="bag"/>{labels[index] ?? "Order cancelled"}</h3>
+      <h3><ShoppingBag />{labels[index] ?? "Order cancelled"}</h3>
       {index >= 0 && <ol aria-label="Delivery progress">{labels.map((label, i) =>
         <li key={label} className={i <= index ? "reached" : ""} aria-current={i === index ? "step" : undefined}>
           {label}

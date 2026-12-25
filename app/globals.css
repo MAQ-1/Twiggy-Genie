@@ -685,6 +685,21 @@ fieldset {
   padding: 28px;
   animation: pulse 1.2s infinite alternate;
 }
+.waiting {
+  background: var(--warm);
+  border-radius: 12px;
+}
+.notice {
+  text-align: center;
+  padding-top: 15vh;
+}
+.notice .mark {
+  width: 72px;
+  height: 72px;
+}
+.notice a {
+  color: var(--accent);
+}
 .mobileCart {
   display: none;
 }

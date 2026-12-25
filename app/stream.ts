@@ -11,19 +11,33 @@ export type Update = {
   time?: number;
   text?: string;
   error?: string;
+  // Why the server refused, and whether an order may exist anyway.
+  reason?: string;
+  orders?: boolean;
+  waiting?: string | null;
   step?: string;
   cart?: Cart;
   confirmation?: string;
   suggestion?: string;
   settings?: boolean;
 };
-export async function stream(input: object, receive: (event: Update) => void) {
+// The session ended, or another tab signed in to a different account.
+export class AccountError extends Error {
+  constructor(readonly reason: "unauthorized" | "account_changed") {
+    super("Your session changed.");
+  }
+}
+export function checkAccount(reason: unknown) {
+  if (reason === "unauthorized" || reason === "account_changed") throw new AccountError(reason);
+}
+export async function stream(account: string, input: object, receive: (event: Update) => void) {
   const response = await fetch("/api/genie", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Twiggy-Account": account },
     body: JSON.stringify(input),
     signal: AbortSignal.timeout(35000),
   });
+  if (response.status === 401 || response.status === 403) throw new AccountError("unauthorized");
   if (!response.ok || !response.body) throw Error();
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let pending = "";
@@ -32,6 +46,10 @@ export async function stream(input: object, receive: (event: Update) => void) {
     if (done) break;
     const lines = (pending + value).split("\n");
     pending = lines.pop()!;
-    for (const line of lines) receive(JSON.parse(line));
+    for (const line of lines) {
+      const event: Update = JSON.parse(line);
+      checkAccount(event.reason);
+      receive(event);
+    }
   }
 }

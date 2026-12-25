@@ -3,6 +3,7 @@ import { z } from "zod";
 import { genieTools } from "../server/genie-tools";
 import { cart, maxDishes, menu } from "../server/mcp";
 import { refusal, within } from "../server/policy";
+import { Refusal } from "../server/refusal";
 import { database } from "../server/account-http";
 import { city } from "../server/catalogue";
 import { atlasCatalogue } from "../server/search";
@@ -14,7 +15,13 @@ async function discovery(location: string | undefined) {
   const session = (await cookies()).get("__Host-twiggy")?.value;
   const selected = city.catch("Bengaluru").parse(location);
   try {
-    const tools = session ? await genieTools(session, () => {}, AbortSignal.timeout(12000)) : null;
+    // An ended session browses as a guest instead of losing the catalogue.
+    const tools = session
+      ? await genieTools(session, () => {}, AbortSignal.timeout(12000)).catch((error) => {
+          if (error instanceof Refusal && error.status === 401) return null;
+          throw error;
+        })
+      : null;
     const { restaurants, policy } = tools
       ? await tools.call(
           "search_restaurants",

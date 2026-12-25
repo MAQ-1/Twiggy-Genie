@@ -41,7 +41,15 @@ export async function genieTools(
     if (header !== authorization) throw Error("Invalid credential");
     return api.sessionOwner(cookie, change);
   };
-  const connect = () => ({ ...deps, auth: Promise.resolve({ ...api, bearer, admit: async () => {} }) });
+  const commerce: typeof deps.commerce = {
+    ...deps.commerce,
+    previewOrder: (owner, revision) => deps.commerce.previewOrder(owner, revision, true),
+  };
+  const connect = () => ({
+    ...deps,
+    commerce,
+    auth: Promise.resolve({ ...api, bearer, admit: async () => {} }),
+  });
   const seen = new Set<string>();
   async function call<T>(name: keyof typeof steps, args: object, schema: z.ZodType<T>): Promise<T> {
     signal.throwIfAborted();
@@ -116,6 +124,7 @@ export async function genieTools(
       throw error;
     }
   }
-  return { owner, call, browser: (input: object) => api.browser(input, cookie, "genie") };
+  const waiting = (revision: number) => deps.commerce.waiting(owner.userId, revision, owner.version);
+  return { owner, call, waiting, browser: (input: object) => api.browser(input, cookie, "genie") };
 }
 export type Tools = Awaited<ReturnType<typeof genieTools>>;

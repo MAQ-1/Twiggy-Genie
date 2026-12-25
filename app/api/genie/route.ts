@@ -5,6 +5,7 @@ import { turn } from "../../../server/genie";
 import { edit } from "../../../server/cart";
 import { cart } from "../../../server/mcp";
 import { dish } from "../../../server/catalogue";
+import { sameAccount } from "../../../server/identity";
 import { Refusal } from "../../../server/refusal";
 
 const input = z.union([
@@ -46,8 +47,11 @@ export async function POST(request: NextRequest) {
             (activity) => emit({ activity }),
             (cart) => emit({ cart }),
           );
-          if ("cart" in data.data) emit({ cart: await tools.call("view_cart", {}, cart) });
-          else if ("edit" in data.data) await tools.call("add_to_cart", data.data, cart);
+          sameAccount(request.headers.get("x-twiggy-account"), tools.owner.userId);
+          if ("cart" in data.data) {
+            const current = await tools.call("view_cart", {}, cart);
+            emit({ cart: current, waiting: await tools.waiting(current.revision) });
+          } else if ("edit" in data.data) await tools.call("add_to_cart", data.data, cart);
           else if ("track" in data.data)
             emit({
               tracking: await tools.call(
@@ -69,14 +73,18 @@ export async function POST(request: NextRequest) {
               data.data.suggestion ?? null,
             );
         } catch (error) {
-          emit({
-            error:
-              error instanceof Refusal
-                ? error.message
-                : error instanceof Error && error.message === "Credit limit"
-                  ? "Genie has reached its spending limit."
-                  : "Genie is unavailable. Check your cart before trying again.",
-          });
+          // The order may exist even though the reply to an approval failed.
+          const unsure = "text" in data.data && !!data.data.confirmation;
+          if (error instanceof Refusal && !(unsure && error.reason === "unavailable"))
+            emit({ error: error.message, reason: error.reason });
+          else if (error instanceof Error && error.message === "Credit limit")
+            emit({ error: "Genie has reached its spending limit." });
+          else if (unsure)
+            emit({
+              error: "Genie couldn’t confirm the result. Check Orders before trying again.",
+              orders: true,
+            });
+          else emit({ error: "Genie is unavailable. Check your cart before trying again." });
         } finally {
           controller.close();
         }

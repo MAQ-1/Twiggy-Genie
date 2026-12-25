@@ -25,8 +25,9 @@ const photos: Record<string, number> = {
   "Street Food": 6,
   Seafood: 7,
 };
-export function Photo({ cuisine }: { cuisine: string }) {
-  return <Image src={"/food/" + photos[cuisine] + ".webp"} alt="" width={700} height={520} unoptimized />;
+export const cuisines = Object.keys(photos);
+export function Photo({ cuisine, sizes = "54px" }: { cuisine: string; sizes?: string }) {
+  return <Image src={"/food/" + photos[cuisine] + ".webp"} alt="" width={700} height={520} sizes={sizes} />;
 }
 export function Cuisines({ browse }: { browse: (s: string) => void }) {
   return (
@@ -38,9 +39,9 @@ export function Cuisines({ browse }: { browse: (s: string) => void }) {
         </button>
       </div>
       <div className="strip">
-        {Object.keys(photos).map((c) => (
+        {cuisines.map((c) => (
           <button className="tile" key={c} onClick={() => browse(c)}>
-            <Photo cuisine={c} />
+            <Photo cuisine={c} sizes="115px" />
             {c}
           </button>
         ))}
@@ -175,7 +176,7 @@ function Info({ r, cover = false }: { r: Venue; cover?: boolean }) {
 export function Restaurant({ r, actions }: { r: Venue; actions: Actions }) {
   return (
     <button className="venue" onClick={() => actions.menu(r.id)}>
-      <Photo cuisine={r.cuisine} />
+      <Photo cuisine={r.cuisine} sizes="(max-width: 600px) 92vw, (max-width: 1000px) 46vw, 290px" />
       <Info r={r} />
     </button>
   );
@@ -295,7 +296,7 @@ export function Explore({
             Restaurants
           </button>
           <div className="cover">
-            <Photo cuisine={venue.cuisine} />
+            <Photo cuisine={venue.cuisine} sizes="(max-width: 700px) 92vw, 304px" />
             <Info r={venue} cover />
           </div>
         </>
@@ -313,7 +314,7 @@ export function Explore({
         {!venue && (
           <select aria-label="Cuisine" value={cuisine} onChange={(e) => setCuisine(e.target.value)}>
             <option value="">All cuisines</option>
-            {Object.keys(photos).map((c) => (
+            {cuisines.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>

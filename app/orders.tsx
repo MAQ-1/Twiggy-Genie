@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Clock3, MapPin, ShieldCheck } from "lucide-react";
 import type { z } from "zod";
 import type { preview } from "../server/mcp";
@@ -160,7 +160,15 @@ export function Checkout({
     </aside>
   );
 }
-export function Tracking({ orders, initial }: { orders: Orders; initial?: string }) {
+type Session = { account: string; ended: (error: unknown) => boolean };
+export function Tracking({
+  orders,
+  initial,
+  ...session
+}: Session & {
+  orders: Orders;
+  initial?: string;
+}) {
   const [selected, select] = useState(initial);
   const order = orders.find((o) => o.id === selected) ?? orders[0];
   return (
@@ -177,15 +185,22 @@ export function Tracking({ orders, initial }: { orders: Orders; initial?: string
               </option>
             ))}
           </select>
-          <Live key={order.id} order={order} />
+          <Live key={order.id} order={order} {...session} />
         </>
       )}
     </section>
   );
 }
-function Live({ order }: { order: Orders[number] }) {
+function Live({ order, account, ended }: Session & { order: Orders[number] }) {
   const [state, set] = useState("");
   const [error, fail] = useState("");
+  // Kept apart from polling errors, which the next successful check clears.
+  const [refused, refuse] = useState("");
+  const lost = useEffectEvent((error: unknown) => {
+    if (ended(error)) return;
+    if (cancelling) refuse("Connection lost. Check the status below before cancelling again.");
+    else fail("Could not check this order. Retrying…");
+  });
   const [cancelling, cancel] = useState(false);
   const done = ["DELIVERED", "CANCELLED"].includes(state);
   useEffect(() => {
@@ -194,16 +209,16 @@ function Live({ order }: { order: Orders[number] }) {
     async function read() {
       if (!document.hidden || cancelling) {
         try {
-          await stream({ track: order.id, ...(cancelling ? { cancel: true } : {}) }, (event) => {
+          await stream(account, { track: order.id, ...(cancelling ? { cancel: true } : {}) }, (event) => {
             if (stopped) return;
-            if (event.error) fail(event.error);
+            if (event.error) (cancelling ? refuse : fail)(event.error);
             if (event.tracking) {
               set(event.tracking.status);
               fail("");
             }
           });
-        } catch {
-          if (!stopped) fail("Could not check this order. Retrying…");
+        } catch (error) {
+          if (!stopped) lost(error);
         }
       }
       if (stopped) return;
@@ -215,11 +230,12 @@ function Live({ order }: { order: Orders[number] }) {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [order.id, cancelling, done]);
+  }, [account, order.id, cancelling, done]);
   return (
     <article className="live">
       <h2>{order.name}</h2>
       {state ? <Reply text={order.id + " · " + state} /> : <p>Checking delivery…</p>}
+      {refused && <p role="alert">{refused}</p>}
       {error && <p role="alert">{error}</p>}
       {!done && <p>Estimated at checkout · {order.eta} min</p>}
       {order.items.map((i) => (
@@ -232,7 +248,10 @@ function Live({ order }: { order: Orders[number] }) {
         <button
           disabled={cancelling}
           onClick={() => {
-            if (window.confirm("Cancel this order from " + order.name + "?")) cancel(true);
+            if (window.confirm("Cancel this order from " + order.name + "?")) {
+              refuse("");
+              cancel(true);
+            }
           }}
         >
           Cancel order
