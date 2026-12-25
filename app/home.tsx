@@ -144,7 +144,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
       setToken(result.token ?? "");
       setAccount(action === "logout" ? null : result);
       setNotice(({ profile: "Profile saved.", limits: "Limits saved.", clarify: "Allergens updated.",
-        revoke: "Token revoked.", logout: "Signed out." } as Record<string, string>)[action] ?? "");
+        reset: "Chat restrictions cleared.", revoke: "Token revoked.", logout: "Signed out." } as Record<string, string>)[action] ?? "");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Try again.");
     } finally { setBusy(false); }
@@ -201,6 +201,14 @@ export default function Home({ discovery }: { discovery: Discovery }) {
           <h2>Ordering restrictions</h2>
           <p>Every dish must satisfy {account.policy.diets.map(d => diets[d]).join(" and ")} rules.
             {account.policy.excluded.length > 0 && " Excludes " + account.policy.excluded.join(", ").replaceAll("_"," ") + "."}</p>
+          {account.rules.diets.length + account.rules.allergens.length > 0 && <>
+            <p>Added in chat or by an assistant: {[...account.rules.diets.map(d => diets[d]), ...account.rules.allergens].join(", ").replaceAll("_"," ")}.
+              Clearing these keeps your saved diet and allergens.</p>
+            <button type="button" onClick={() => {
+              if (window.confirm("Clear the diets and allergens added in chat? Your saved profile still applies."))
+                void send("reset", { version: account.version });
+            }}>Clear chat restrictions</button>
+          </>}
           {!!account.rules.allergens.length && <form key={"chat"+account.version} onSubmit={event => {
             event.preventDefault();
             void send("clarify", { version: account.version, allergens: split(new FormData(event.currentTarget).get("chat")) });

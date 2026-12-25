@@ -36,11 +36,25 @@ const dishes = new Set([
   "Veg Thali (Coastal)", "Fish Fry", "Crab Masala", "Prawn Curry",
 ]);
 
+// "Masala dosas" and "Masala Dosa" name the same dish.
+export function singular(text: string) {
+  return text.toLowerCase().replace(/([a-z]{3,})s\b/g, "$1");
+}
+
 // A bare menu name or suffix is a search, never an instruction to edit a cart.
 export function menuPhrase(text: string) {
-  const phrase = text.toLowerCase();
+  const phrase = singular(text);
   return phrase.length >= 4 && [...dishes].some(name =>
-    name.toLowerCase() === phrase || name.toLowerCase().endsWith(" " + phrase));
+    singular(name) === phrase || singular(name).endsWith(" " + phrase));
+}
+
+// Includes short forms such as "veg biryani" for Veg Dum Biryani. Longest first.
+const dishNames = new RegExp("\\b(?:" + [...dishes].flatMap(name => {
+  const words = name.replace(/ \(.*/, "").replace(/s$/, "").split(" ");
+  return words.length > 2 ? [words, [words[0], words.at(-1)!]] : [words];
+}).map(words => words.join("\\s+")).sort((a, b) => b.length - a.length).join("|") + ")s?\\b", "gi");
+export function withoutDishNames(text: string) {
+  return text.replace(dishNames, " ");
 }
 
 export const restaurant = coordinates.extend({

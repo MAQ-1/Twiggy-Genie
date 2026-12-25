@@ -13,7 +13,7 @@ export type Actions = {
   locked: boolean;
   change: (id: string, n: number) => void;
   menu: (id: string) => void;
-  ask: (s: string) => void;
+  ask: (text: string, dish?: string) => void;
 };
 const photos: Record<string, number> = {
   Biryani: 8,
@@ -135,7 +135,7 @@ export function Meal({
       <small>Listed allergens — {d.allergens.join(", ").replaceAll("_", " ") || "None"}</small>
       {warning && <small className="error">{warning}</small>}
       <div className="row">
-        <button className="link" onClick={() => actions.ask("Suggest " + d.name + " from " + r.name)}>
+        <button className="link" onClick={() => actions.ask("Suggest " + d.name + " from " + r.name, d.id)}>
           Ask Genie
         </button>
         <Quantity item={d} actions={actions} blocked={!!warning} />

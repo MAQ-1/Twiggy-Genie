@@ -74,7 +74,7 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
   }
 
   const rules = { restrictions: restriction.optional().describe(
-    "Send new diet, allergies and whole-cart INR or minute limits immediately. Under is exclusive, up to inclusive. Omission preserves rules.") };
+    "Send new diet, allergies and whole-cart INR or minute limits immediately. Under is exclusive, up to inclusive. A new price or minute limit replaces the old one, so raise one only when the user says so. Diets and allergies can only be added. Omission preserves rules.") };
   async function restrict(change?: z.infer<typeof restriction>) {
     return change ? auth.bearer(header, change) : account;
   }
@@ -96,13 +96,13 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
       return { restaurant, policy: user.policy };
     });
   tool("view_cart",
-    "Read your cart, revision, INR total, ETA minutes, address and policy. Send new restrictions here before checkout. Unsupported allergens pause ordering. Change limits on the signed-in account page.",
+    "Read your cart, revision, INR total, ETA minutes, address and policy. Send new restrictions here before checkout. Unsupported allergens pause ordering. Only the user can clear diets and allergies, in their signed-in profile.",
     z.strictObject(rules), cart, async ({ restrictions }) => {
       await restrict(restrictions);
       return commerce.viewCart(owner);
     });
   tool("add_to_cart",
-    "First view_cart for revision. Set exact positive quantity by dish ID like D2114, remove a dish or all, or swap quantity for a replacement ID. One restaurant only. Tightening persists even on refusal. Re-read after a stale revision or uncertain retry.",
+    "First view_cart for revision. Set exact positive quantity by dish ID like D2114, remove a dish or all, or swap quantity for a replacement ID. One restaurant only. Restrictions persist even on refusal. Re-read after a stale revision or uncertain retry.",
     z.strictObject({ edit: edit.meta({ type: "object" }), ...rules }), cart, async ({ restrictions, edit }) => {
       await restrict(restrictions);
       return commerce.addToCart(owner, edit);

@@ -49,16 +49,14 @@ export function within(value: number, limit?: Bound) {
   return !limit || value < limit.value || (limit.inclusive && value === limit.value);
 }
 
+// Diets and allergens only accumulate. A newly stated price or time limit replaces the old one.
 export function tighten(current: Rules, input: z.infer<typeof restriction>): Rules {
   const change = restriction.parse(input);
   const next = structuredClone(current);
   if (change.diet && !next.diets.includes(change.diet)) next.diets.push(change.diet);
   next.allergens = allergens.parse([...new Set([...next.allergens, ...(change.allergens ?? [])])]);
   for (const key of ["price", "minutes"] as const) {
-    const candidate = change[key];
-    const previous = current.limits[key];
-    if (candidate && (!previous || candidate.value < previous.value ||
-        (candidate.value === previous.value && !candidate.inclusive))) next.limits[key] = candidate;
+    if (change[key]) next.limits[key] = change[key];
   }
   return next;
 }

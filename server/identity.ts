@@ -41,6 +41,7 @@ export const actions = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("profile"), profile, version }),
   z.strictObject({ action: z.literal("limits"), limits, version }),
   z.strictObject({ action: z.literal("clarify"), allergens: profile.shape.allergens, version }),
+  z.strictObject({ action: z.literal("reset"), version }),
   z.strictObject({ action: z.enum(["read", "logout", "issue", "revoke"]) }),
 ]);
 
@@ -129,6 +130,10 @@ export async function identity(db: Db) {
         break;
       case "clarify":
         update = { $set: { "rules.allergens": data.allergens }, $inc: { version: 1 } };
+        break;
+      // Only a signed-in user can relax restrictions picked up in chat or through MCP.
+      case "reset":
+        update = { $set: { "rules.diets": [], "rules.allergens": [] }, $inc: { version: 1 } };
         break;
       case "limits":
         update = { $set: { "rules.limits": data.limits }, $inc: { version: 1 } };

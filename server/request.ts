@@ -9,16 +9,46 @@ const meal = /\b(?:breakfast|lunch|dinner|snack|meal|food|khana)\b/i;
 const dietary = /\b(?:jain|veg(?:etarian)?|eggetarian|gluten[ -]free|dairy[ -]free|vegan)\b/i;
 const edits = /\b(?:add|remove|swap|replace|delete|set|daal|hata|checkout|liye)\b/i;
 
+// Write 1,500 as 1500 and hours as minutes, so one number pattern reads every limit.
+export function plain(text: string) {
+  return text
+    .replace(/(\d),(?=(?:\d{2},)*\d{3}(?!\d))/g, "$1")
+    .replace(/\bhalf (?:an )?hour\b/gi, "30 minutes")
+    .replace(/\ban hour\b/gi, "60 minutes")
+    .replace(
+      /(\d+(?:\.\d+)?)\s*(?:h|hrs?|hours?)\s*(?:and\s*)?(\d+)\s*m(?:ins?|inutes?)?\b/gi,
+      (_, hours, minutes) => Number(hours) * 60 + Number(minutes) + " minutes",
+    );
+}
+// Look ahead at the unit without consuming it, so "350 in 30 min" still yields both limits.
+export const amount = "(₹|\\brs\\.?|\\binr)?\\s*(\\d+(?:\\.\\d+)?)(?=\\s*(₹|/-|[a-z]+)?)";
+export function measure(prefix: string | undefined, digits: string, suffix = "") {
+  const value = Number(digits);
+  if (/^k$/i.test(suffix)) return { unit: "price", value: value * 1000 } as const;
+  if (prefix || /^(?:₹|\/-|rs|inr|rupees?|bucks)$/i.test(suffix)) return { unit: "price", value } as const;
+  if (/^(?:m|mins?|minutes?)$/i.test(suffix)) return { unit: "minutes", value } as const;
+  if (/^(?:h|hrs?|hours?)$/i.test(suffix)) return { unit: "minutes", value: value * 60 } as const;
+  if (
+    /^(?:kms?|kilomet(?:er|re)s?|met(?:er|re)s?|miles?|people|persons?|guests?|pax|friends|items?|dish(?:es)?|plates?|pieces?|pcs|servings?|portions?|stars?|spice|ratings?|days?|weeks?|am|pm|kgs?|gms?|g|ml)$/i.test(
+      suffix,
+    )
+  )
+    return { unit: "other", value } as const;
+  return { unit: "none", value } as const;
+}
+
 export function interpretRequest(text: string, model: Intent): Intent {
   const input = { ...model };
 
   // Match numeric tokens, so a price like 350 cannot authorize a zero-minute limit.
   if (input.restrictions) {
     input.restrictions = { ...input.restrictions };
-    const numbers = [...text.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+    // A distance or head count is never a limit, whichever field the model chose.
+    const numbers = [...plain(text).matchAll(new RegExp(amount, "gi"))].map((m) => measure(m[1], m[2], m[3]));
     for (const key of ["price", "minutes"] as const) {
       const limit = input.restrictions[key];
-      if (limit && !numbers.includes(limit.value)) delete input.restrictions[key];
+      if (limit && !numbers.some((n) => (n.unit === key || n.unit === "none") && n.value === limit.value))
+        delete input.restrictions[key];
     }
   }
   if (vague.test(text.trim())) return { ...input, action: "clarify" };

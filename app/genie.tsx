@@ -167,7 +167,7 @@ export default function Genie({
       refresh.current();
     }
   }
-  async function send(text: string) {
+  async function send(text: string, dish?: string) {
     if (!text.trim() || busy) return;
     if (!city) {
       setDraft(text);
@@ -184,7 +184,7 @@ export default function Genie({
     setMessages((lines) => [...lines, { text, mine: true }]);
     const activities = new Map<number, Update>();
     try {
-      await stream({ text, confirmation, suggestion }, (update) => {
+      await stream(dish ? { dish } : { text, confirmation, suggestion }, (update) => {
         if (update.settings) reload();
         if (update.cart)
           setCurrent((prev) => (prev && prev.revision > update.cart!.revision ? prev : update.cart));

@@ -4,12 +4,14 @@ import { genieTools } from "../../../server/genie-tools";
 import { turn } from "../../../server/genie";
 import { edit } from "../../../server/cart";
 import { cart } from "../../../server/mcp";
+import { dish } from "../../../server/catalogue";
 import { Refusal } from "../../../server/refusal";
 
 const input = z.union([
   z.strictObject({ edit }),
   z.strictObject({ track: z.uuid(), cancel: z.literal(true).optional() }),
   z.strictObject({ cart: z.literal(true) }),
+  z.strictObject({ dish: dish.shape.id }),
   z.strictObject({
     text: z.string().trim().min(1).max(400),
     confirmation: z.uuid().optional(),
@@ -54,6 +56,8 @@ export async function POST(request: NextRequest) {
                 z.object({ orderId: z.uuid(), status: z.string() }),
               ),
             });
+          else if ("dish" in data.data)
+            await turn(tools, "", undefined, emit, signal, undefined, null, data.data.dish);
           else
             await turn(
               tools,

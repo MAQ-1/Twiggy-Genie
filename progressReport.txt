@@ -26,10 +26,13 @@ Local changes await release. Four unexercised tasks remain in docs/evaluations.m
 Phase 7.2 · Genie conversation follow-ups · Complete
 Delhi API and Edge replays passed. 27/27 tests passed. Production verification pending.
 Phase 7.3 · Food-first redesign · Complete · Prepared for GitHub main
+Phase 7.4 · Review fixes · In progress
+Session 1 of 3, chat safety, complete on ui-polish. 49/49 tests passed.
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
+Phase 7.4 session 2, MCP and eval token, then session 3, frontend.
 Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -251,3 +254,15 @@ at tested widths and explicit second confirmation for ₹2,500. Removed test fix
 No open blockers. Physical device checks and production verification remain outstanding.
 Phase 8 next. No deployment or push this session.
 Evidence: implementation-plans/07-3-frontend.md#food-first-redesign
+
+2026-12-25 | Phase 7.4 | Review fixes session 1, chat safety | Complete locally
+Rechecked ee58060 with lint, types, 27/27 Atlas tests, build and Delhi replay.
+User approved a profile button to clear chat diets and allergens, and letting a
+new price or time limit replace the old one in chat and MCP. Contract updated.
+Fixed dropped allergies, diets set by dish names, misread limits, consent phrases,
+partial removal, unanswered cart questions and the lifetime message limit.
+Final VERIFY_ATLAS=1 checks passed lint, types, 49/49 tests, build and replay.
+Edge verified the clear button and Ask Genie. Test accounts removed.
+Paid evaluation not rerun, so published results predate these changes.
+No blockers. Pushed as branch review-fixes, not main. Not deployed. Session 2 is next.
+Evidence: implementation-plans/07-4-review-fixes.md#session-1-record

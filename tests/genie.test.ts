@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db } from "mongodb";
-import { acceptsPreview, affirmative, explicitRules, followUp } from "../server/genie";
+import { acceptsPreview, followUp } from "../server/genie";
+import { affirmative, explicitRules } from "../server/statements";
 import { classify } from "../server/intent";
 
 test("only unqualified consent and explicit edits", () => {

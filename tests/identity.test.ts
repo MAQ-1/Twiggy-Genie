@@ -36,15 +36,17 @@ test("diet matrix, allergen exclusions, aliases and unknowns", () => {
     { ...item, allergens: [] }), "unsupported_allergen");
 });
 
-test("conversation rules intersect and limits only tighten", () => {
+test("diets and allergens accumulate, a newly stated limit replaces the old one", () => {
   const strict = { value: 300, inclusive: false };
   const inclusive = { value: 30, inclusive: true };
   const rules = tighten(tighten(empty, { diet: "veg", allergens: ["nuts"], price: strict, minutes: inclusive }),
     { diet: "jain", allergens: ["soy"], price: { ...strict, inclusive: true }, minutes: { ...inclusive, value: 60 } });
-  assert.deepEqual(rules.limits, { price: strict, minutes: inclusive });
-  assert.equal(within(300, rules.limits.price), false);
-  assert.equal(within(30, rules.limits.minutes), true);
-  assert.equal(within(30.01, rules.limits.minutes), false);
+  assert.deepEqual(rules.limits, { price: { ...strict, inclusive: true }, minutes: { ...inclusive, value: 60 } });
+  assert.deepEqual(tighten(rules, { diet: "nonveg", allergens: [] }).limits, rules.limits);
+  assert.deepEqual(tighten(rules, { diet: "nonveg", allergens: [] }).allergens, rules.allergens);
+  assert.equal(within(300, strict), false);
+  assert.equal(within(30, inclusive), true);
+  assert.equal(within(30.01, inclusive), false);
   const policy = effective(profile, rules);
   assert.deepEqual(policy.excluded, ["dairy","peanut","tree_nut","soy"]);
   assert.equal(refusal(policy, { veg_type: "veg", jain_friendly: false, allergens: [] }), "diet");
@@ -110,6 +112,16 @@ test("Atlas identity, browser boundary, revocation and durable policy", {
     assert.equal((await post({ action: "limits", limits: {}, version: 1 }, key)).status, 409);
     assert.equal((await post({ action: "limits", limits: {}, version: 3 }, key)).status, 200);
     assert.deepEqual((await fresh.bearer(header)).policy.limits, {});
+    const raised = await fresh.bearer(header, { price: { value: 600, inclusive: true } });
+    assert.equal(raised.policy.limits.price?.value, 600);
+    assert.equal((await post({ action: "reset", version: 0 }, key)).status, 409);
+    assert.equal((await post({ action: "reset", version: raised.version }, first)).status, 401);
+    assert.equal((await post({ action: "reset", version: raised.version }, key)).status, 200);
+    const cleared = await fresh.bearer(header);
+    assert.equal(cleared.version, raised.version + 1);
+    assert.deepEqual(cleared.policy.diets, ["nonveg"]);
+    assert.deepEqual(cleared.policy.excluded, ["dairy"]);
+    assert.equal(cleared.policy.limits.price?.value, 600);
     const second = "Bearer " + await issue();
     await assert.rejects(fresh.bearer(header), Refusal);
     assert.equal((await fresh.bearer(second)).kind, "regular");

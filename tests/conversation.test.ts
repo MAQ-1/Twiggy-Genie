@@ -7,7 +7,7 @@ import {
   wantsPreview,
   wantsSuggestion,
 } from "../server/conversation";
-import { affirmative } from "../server/genie";
+import { affirmative } from "../server/statements";
 
 test("cart replies cannot approve checkout or accept conditions implicitly", () => {
   for (const text of [
