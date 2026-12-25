@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { interpretRequest, impossibleCount, cuisineMatches, similarity } from "../server/request";
+import { tidy } from "../server/intent";
 
 test("vague preferences need clarification, constrained meals do not", () => {
   for (const text of ["Something good!", "suggest anything nice", "something nice"])
@@ -70,4 +71,14 @@ test("preserve specific varieties and separate cuisine searches from restaurant 
   assert.equal(named.dish, "chicken biryani");
   assert.equal(named.action, "suggest");
   assert(similarity("Veg Dum Biryani", named.dish) > similarity("Idli", named.dish));
+});
+
+test("small talk never hides a dish, an edit or an invented limit", () => {
+  const chat = (text: string, extra = {}) => interpretRequest(text, { action: "chat", reply: "Hello!", ...extra }).action;
+  for (const text of ["how are you?", "tell me a joke", "you're so sweet", "main bore ho raha hoon"]) assert.equal(chat(text), "chat", text);
+  for (const text of ["bro just add it na", "remove it yaar", "my friend loves butter chicken"]) assert.equal(chat(text), "clarify", text);
+  const limits = { restrictions: { price: { value: 200, inclusive: true } } };
+  assert.equal(interpretRequest("how are you?", { action: "chat", ...limits }).restrictions?.price, undefined);
+  assert.equal(tidy({ action: "chat", reply: "a".repeat(301) }).reply, undefined);
+  assert.equal(tidy({ action: "chat", reply: "Hello!" }).reply, "Hello!");
 });

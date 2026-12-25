@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  chatReply,
   currentSuggestion,
   relatedness,
   simpleFood,
@@ -65,4 +66,25 @@ test("suggest related food for the Delhi conversation and preserve restrictions"
     assert.equal(simpleFood(text)?.action, "suggest");
   assert.equal(simpleFood("add chocolate without nuts"), undefined);
   assert.equal(simpleFood("chicken kathi roll under 100"), undefined);
+});
+
+test("chat replies stay friendly and never state a fact or an action", () => {
+  for (const text of [
+    "I'm doing great, thanks for asking! What are you craving today?",
+    "Main badhiya hoon! Aaj kya khane ka mann hai?",
+    "Why did the tomato blush? It saw the salad dressing! Feel free to tell me what you're craving.",
+    "I can't write code, but I'm here to help you order. Something spicy, maybe?",
+    "Long day? I'll help you find some comfort food.",
+  ])
+    assert.equal(chatReply(text), text);
+  assert.equal(chatReply("  Hi!\n\nHungry? "), "Hi! Hungry?");
+  for (const text of [
+    undefined, "", "  ",
+    "Done, I've ordered that for you!", "Your order is confirmed.", "Order place ho gaya!", "Maine add kar diya.",
+    "I'll add that to your cart.", "I’m placing your order now.", "Your food is on its way!", "Main abhi order kar deta hoon.",
+    "Try our Butter Chicken!", "Sweet Corner 85 is lovely.", "Lunch for just ₹99!", "You get 20 percent off.", "Here is a coupon for you.",
+    "Don't worry, it is safe for you.", "That has no peanuts.", "It's nut-free.", "All our food is gluten free.", "It is vegetarian.",
+    "See https://example.org", "**Hello**",
+  ])
+    assert.equal(chatReply(text), undefined, text);
 });

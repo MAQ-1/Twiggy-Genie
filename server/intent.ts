@@ -16,6 +16,7 @@ const intent = z.strictObject({
     "track",
     "cancel",
     "clarify",
+    "chat",
   ]),
   dish: z.string().max(100).optional(),
   restaurant: z.string().max(100).optional(),
@@ -25,6 +26,8 @@ const intent = z.strictObject({
   checkout: z.boolean().optional(),
   hinglish: z.boolean().optional(),
   restrictions: restriction.optional(),
+  // Shown only for chat, and only after chatReply has checked it.
+  reply: z.string().max(300).optional(),
 });
 export type Intent = z.infer<typeof intent>;
 
@@ -66,7 +69,7 @@ export async function classify(db: Db, message: string, signal: AbortSignal, met
     messages: [
       {
         role: "system",
-        content: `Extract only the current food request. Omit absent properties. Copy dish and restaurant verbatim including size. Omit pronouns. Use suggest for generic recommendations even if phrased order something. Use preview for order this. Use set for make it two. Swap means milder replacement, dish names the old item. Use list for places (dessert cuisine is Desserts). Explicit quantity and named dish for office means add with checkout true. Only explicit status requests are track. Other questions clarify. Extract every new dietary or allergy restriction and price or time cap. Under is exclusive, in or tak inclusive. Never remove restrictions. Mark Hinglish. Context, when given, lists known dishes and is not a request. If the message clearly refers to one of them without naming it, copy that dish name exactly.`,
+        content: `Extract only the current food request. Omit absent properties. Copy dish and restaurant verbatim including size. Omit pronouns. Use suggest for generic recommendations even if phrased order something. Use preview for order this. Use set for make it two. Swap means milder replacement, dish names the old item. Use list for places (dessert cuisine is Desserts). Explicit quantity and named dish for office means add with checkout true. Only explicit status requests are track. Other food questions clarify. For small talk, moods or off-topic messages, never hunger or food requests, use chat and write reply: 1-2 warm sentences as food assistant Genie, in the user's language, then invite a craving. Reply never names dishes, restaurants or prices, gives health advice or claims an action. Decline non-food tasks. Extract every new dietary or allergy restriction and price or time cap. Under is exclusive, in or tak inclusive. Never remove restrictions. Mark Hinglish. Context, when given, lists known dishes and is not a request. If the message clearly refers to one of them without naming it, copy that dish name exactly.`,
       },
       ...(context ? [{ role: "system", content: "Context\n" + context }] : []),
       { role: "user", content: message },
@@ -157,5 +160,6 @@ export function tidy(data: Record<string, unknown>) {
   const next = clean(data);
   if (next.restrictions) next.restrictions = clean(next.restrictions as Record<string, unknown>);
   if (!intent.shape.quantity.safeParse(next.quantity).success) delete next.quantity;
+  if (!intent.shape.reply.safeParse(next.reply).success) delete next.reply;
   return next;
 }

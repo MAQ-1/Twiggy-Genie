@@ -84,6 +84,8 @@ export function interpretRequest(text: string, model: Intent): Intent {
     }
   }
   if (vague.test(text.trim())) return { ...input, action: "clarify" };
+  // A dish or an edit is never small talk, so ask instead of chatting past it.
+  if (input.action === "chat") return named.length || edits.test(text) ? { ...input, action: "clarify" } : input;
   const cuisine = cuisineNames.find((name) =>
     new RegExp("\\b" + name.replace(/s$/, "") + "s?\\b", "i").test(text),
   );

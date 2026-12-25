@@ -26,7 +26,7 @@ Sign in and ask for a dish. When Genie offers a single dish and invites you to a
 
 Run `npm run test:conversation` with the seeded Atlas database to replay the Delhi chat through the local API. The command disables model access, creates a temporary account, verifies cart and checkout state and removes the fixture.
 
-Genie handles common replies directly and uses the model for open-ended requests. Only the server selects tool calls and renders validated results. A turn has a 30-second deadline, at most eight distinct calls, one inference and no provider retries. Each account has 60 chat turns before model access stops. The shared aiAllowance record uses integer micro-rupees. The app adds 10% to catalogue prices, rounds up per token and reconciles reported token counts. Interrupted calls keep their full reservation. The ledger measures conservative usage in this app and cannot see unrelated spending on the same key.
+Genie handles common replies directly and uses the model for open-ended requests. Only the server selects tool calls and renders validated results. The model writes replies to small talk only. The server drops any that mention a price, a dish, food safety or an action. A turn has a 30-second deadline, at most eight distinct calls, one inference and no provider retries. Each account has 60 chat turns before model access stops. The shared aiAllowance record uses integer micro-rupees. The app adds 10% to catalogue prices, rounds up per token and reconciles reported token counts. Interrupted calls keep their full reservation. The ledger measures conservative usage in this app and cannot see unrelated spending on the same key.
 
 ## Accounts
 

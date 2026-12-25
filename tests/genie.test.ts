@@ -63,3 +63,16 @@ test("silence, questions, wrong stages and expired previews never authorize plac
   assert.equal(acceptsPreview("yes", "stage-2", preview), true);
   assert.equal(acceptsPreview("yes", "stage-2", { ...preview, expires: new Date(0).toISOString() }), false);
 });
+
+test("the longest message fits the model request, even in Hindi script or with context", async (t) => {
+  process.env.AICREDITS_API_KEY = "test";
+  process.env.AICREDITS_MODEL = "test/model";
+  const db = { collection: () => ({ updateOne: async () => ({ modifiedCount: 1 }) }) } as unknown as Db;
+  const model = { id: "test/model", is_active: true, endpoints: ["/v1/chat/completions"], input_cost_per_token_inr: 1e-9, output_cost_per_token_inr: 1e-9 };
+  t.mock.method(globalThis, "fetch", async (url: string) =>
+    url.endsWith("models") ? Response.json({ data: [model] }) : new Response(null, { status: 503 }),
+  );
+  // 503 means the request was built and sent. The chat route accepts at most 400 characters.
+  for (const [message, context] of [["क".repeat(400), ""], ["a".repeat(400), "c".repeat(600)]])
+    await assert.rejects(classify(db, message, AbortSignal.timeout(1000), undefined, context), /503/);
+});

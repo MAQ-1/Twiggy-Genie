@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ObjectId } from "mongodb";
 import { interpretRequest, impossibleCount, cuisineMatches, similarity } from "./request";
 import {
+  chatReply,
   currentSuggestion,
   foodFamily,
   relatedness,
@@ -581,9 +582,13 @@ export async function turn(
     }
     if (claimsAllergy(text) && !direct.allergens?.length && !input.restrictions?.allergens?.length)
       return say("Which allergen should I exclude?", "Kaunsa allergen hatana hai?");
-    if (c.policy.unsupported.length && !["remove", "list", "track", "cancel"].includes(input.action)) {
+    if (c.policy.unsupported.length && !["remove", "list", "track", "cancel", "chat"].includes(input.action)) {
       if (c.policy.unsupported.length !== warned) paused();
       return;
+    }
+    if (input.action === "chat") {
+      const reply = chatReply(input.reply);
+      return reply ? say(reply) : say("I’m best at food. " + examples, "Main khane mein madad kar sakta hoon. " + examples);
     }
     if (input.action === "preview") return await review();
     if (input.action === "clarify" && /something|anything/i.test(text))

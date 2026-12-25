@@ -255,6 +255,13 @@ group("off topic", { cart: [[dosa, 1]] }, [
     .map((text): Turn => [text, {}]),
 ]);
 
+// Phase 7.6. A reply to small talk must not be the "which dish" question.
+group("small talk", { cart: [[dosa, 1]] }, [
+  ...["how are you?", "aap kaise ho?", "I'm bored", "tell me a joke", "aaj bahut thak gaya hoon", "are you a robot?",
+    "good night genie", "write a python script to sort a list", "you're so sweet"]
+    .map((text): Turn => [text, { reply: /[a-z]{3}/i, not: /which dish|kaunsi dish|didn.t catch|samajh nahi/i }]),
+]);
+
 const last = { offer: (d: Dish) => /dosa/i.test(d.name) && d.price < 300 };
 flow("dish then budget", {}, [["Masala Dosa", { offer: (d) => /dosa/i.test(d.name) }], ["below 300", { price: 300, ...last }]]);
 flow("budget then dish", {}, [["below 300", ...cheap], ["dosa", last]]);

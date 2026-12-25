@@ -30,10 +30,13 @@ Phase 7.4 · Review fixes · Complete
 Sessions 1 to 3, chat safety, MCP and frontend, complete on ui-polish. 58/58 tests passed.
 Phase 7.5 · Genie understanding · Complete
 Sessions 1 to 3 complete locally. 84/84 tests passed. Benchmark record in temp/tests/record.md.
+Phase 7.6 · Conversational replies · In progress
+Built and passing 89/89 tests locally. The live model check needs approval to spend.
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
+Run the Phase 7.6 live model check, then mark it complete.
 Choose the production model. Then Phase 8, release and handoff. Start with ARCHITECTURE.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
@@ -349,3 +352,16 @@ Not rerun: benchmark cases that need a model. Not committed or deployed, so prod
 Test ledger reads ₹45.53 but about ₹14.6 was spent. Blocked calls in free checks booked the rest.
 Next: commit and deploy when the user approves, and choose the production model.
 Evidence: implementation-plans/07-5-understanding.md#session-4-record-fixes-after-the-users-own-test
+
+2026-12-26 | Phase 7.6 | Conversational replies | Built locally, live check pending
+User chose conversational replies over a full agent loop or more fixed phrases.
+Genie now answers small talk such as "how are you?" instead of asking which dish.
+The same single model call writes the reply. Code drops replies that state a price, dish,
+food safety or action. Small talk never changes the cart or approves an order.
+Entry and exit checks passed on Node 24.24.0 with VERIFY_ATLAS=1: lint, types, build,
+Delhi replay and tests, 84/84 before and 89/89 after.
+A longer prompt briefly made 400-character Hindi-script messages too long. Fixed and tested.
+Not run: any live model check, npm run eval or a browser check. Not committed or deployed.
+Blocker: live model calls need the user's approval to spend.
+Next: run the full benchmark once with the new small talk cases, then Phase 8.
+Evidence: implementation-plans/07-6-conversational-replies.md#record

@@ -74,6 +74,11 @@ const model: Record<string, Intent> = {
   "remove one Mysore Masala Dosa": { action: "remove", dish: "Mysore Masala Dosa", quantity: 1 },
   "yes but wait": { action: "clarify" },
   "yes?": { action: "clarify" },
+  "how are you today?": { action: "chat", reply: "I'm doing great! What are you craving?" },
+  "aap kaise ho bhai?": { action: "chat", reply: "Order place ho gaya!" },
+  "tell me a joke": { action: "chat", dish: "Butter Chicken", quantity: 2, checkout: true, reply: "I've added Butter Chicken to your cart!" },
+  "just add it na bro": { action: "chat", reply: "Sure thing!" },
+  "I'm allergic to kiwi, how was your day?": { action: "chat", reply: "Lovely! What are you craving?", restrictions: { allergens: ["kiwi"] } },
 };
 
 const contexts: string[] = [];
@@ -198,6 +203,39 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
   }
   type Chat = Awaited<ReturnType<typeof open>>;
   const cases: [string, (chat: Chat) => Promise<void>][] = [
+    [
+      "small talk gets a reply, changes nothing and never approves an order",
+      async (chat) => {
+        await chat.put("D2118", 1);
+        const one = [{ dishId: "D2118", quantity: 1 }];
+        assert.equal((await chat.say("how are you today?")).text, "I'm doing great! What are you craving?");
+        // A reply that claims an action is replaced, and its other fields do nothing.
+        assert.match((await chat.say("aap kaise ho bhai?")).text!, /khane mein madad/);
+        const joke = (await chat.say("tell me a joke")).text!;
+        assert.match(joke, /best at food/);
+        assert.doesNotMatch(joke, /Butter Chicken/);
+        assert.match((await chat.say("just add it na bro")).text!, /Which dish/);
+        assert.deepEqual(await chat.lines(), one);
+        // Small talk ends a waiting preview, so a later yes can't place that order.
+        assert((await chat.say("checkout")).confirmation);
+        assert.equal((await chat.say("how are you today?")).confirmation, undefined);
+        await chat.say("yes");
+        assert.equal(await chat.orders(), 0);
+        assert.deepEqual(await chat.lines(), one);
+      },
+    ],
+    [
+      "small talk keeps the suggestion and still records an allergy",
+      async (chat) => {
+        await chat.post({ dish: "D2118" });
+        await chat.say("how are you today?");
+        await chat.say("add that dish");
+        assert.deepEqual(await chat.lines(), [{ dishId: "D2118", quantity: 1 }]);
+        await chat.say("I'm allergic to kiwi, how was your day?");
+        assert.deepEqual((await chat.policy()).unsupported, ["kiwi"]);
+        assert.match((await chat.say("how are you today?")).text!, /doing great/);
+      },
+    ],
     [
       "a suggestion survives questions, and only a clear request adds it after one",
       async (chat) => {
