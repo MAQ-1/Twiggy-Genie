@@ -24,13 +24,13 @@ Phase 7.1 · Genie accuracy improvements · Complete
 36/40 original tasks, 16/16 extras, zero observed violations. 24/24 tests passed.
 Local changes await release. Four unexercised tasks remain in docs/evaluations.md.
 Phase 7.2 · Genie conversation follow-ups · Complete
-Delhi API and Edge replays passed. 27/27 tests passed. Site deployment pending.
-Phase 7.3 · Frontend polish · Complete on ui-polish
+Delhi API and Edge replays passed. 27/27 tests passed. Production verification pending.
+Phase 7.3 · Frontend polish · Complete and pushed to GitHub main at ea794b6
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Verify Phase 7.3 and evaluation evidence before Phase 8 in a separate session.
+Verify Phase 7.3 and evaluation evidence, then confirm the Vercel deployment during Phase 8.
 
 IMPLEMENTATION HISTORY
 
@@ -233,3 +233,8 @@ Edge at 320–1440 px verified restrictions, cart and one explicitly confirmed
 test order. Fixtures removed. Local skill scripts still affect root lint.
 Phase 8 release and deployment pending. No open product blockers.
 Evidence: implementation-plans/07-3-frontend.md#completion-record
+
+2026-12-25 | Phase 7.3 | GitHub main updated
+Verified that GitHub main advanced from a8da9e9 to ea794b6.
+The local skills commit 2c7e1d0 stayed on ui-polish.
+Vercel deployment and production checks remain unverified. Phase 8 is pending.
