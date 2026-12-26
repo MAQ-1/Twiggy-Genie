@@ -44,6 +44,8 @@ UI polish · Scrollbars, logo contrast and fixed panel actions · Complete local
 Frontend only. 161/161 tests and browser checks at four sizes passed. Not committed or deployed.
 Phase 7.10 · Chat continuity · Complete locally
 Genie resumes within ten minutes, then starts afresh with one card. Live order card, Order Again. 170/170 tests passed. Not committed or deployed.
+Theme switcher · Light, Dark and System · Complete locally
+Frontend only. 173/173 tests and browser checks in both themes passed. Not committed or deployed.
 Phase 9 · Voice in · Complete locally, built before Phase 8 with approval
 Mic button in Genie. Voice out not built. 159/159 tests passed. Not committed or deployed.
 Phase 8 is pending.
@@ -543,3 +545,19 @@ Phase 7.9 cart card journeys. Test accounts removed. No model calls, so no spend
 Not run: npm run eval, live model replies in the browser, Node 24, Safari, Firefox, real phones.
 Next: user review, commit and deploy with approval, then Phase 8.
 Evidence: implementation-plans/07-10-chat-continuity.md#record
+
+2026-12-26 | Theme switcher | Light, Dark and System | Complete locally, not committed or deployed
+Not a phase. Server, API, MCP, routes and checkout rules unchanged. No new dependencies.
+A sun and moon button beside the profile, and on checkout, opens the three choices. The choice is kept in localStorage.
+New visitors start on System. A small script in the page head sets the theme before the first paint.
+Every colour in app/globals.css now lives in two token blocks, light and dark. A test fails if one is written elsewhere.
+The change is a 300 ms fade of the whole page, or instant with reduced motion or in browsers without view transitions.
+Header: below 375 px the Twiggy logo stands without its name, and below 360 px the checkout back button shows only its arrow.
+Search in the header now starts at 1220 px, was 1200. The cart label starts at 1300 px, was 1280.
+Entry on Node 20.19.3: lint, types, 88 passed and 6 Atlas tests skipped.
+Exit: lint, types, build, 173/173 tests with VERIFY_ATLAS=1 and the Phase 7.10 journeys.
+Edge at 1440 and 375 px in both themes: every screen, text contrast, hover states, no flash on reload, System, two tabs, blocked storage.
+Header at 21 widths from 320 to 1440 px. Light screens matched the old ones apart from the header, times, IDs and animations.
+Test accounts removed. No model calls.
+Not run: Firefox, Safari, real phones, Node 24, the error page and the second-assistant approval dialog in dark.
+Next: user review, commit and deploy with approval, then Phase 8.

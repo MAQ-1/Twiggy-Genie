@@ -3,6 +3,7 @@
 import { ArrowLeft, ChevronDown, MapPin, Search, ShoppingBag, UserRound } from "lucide-react";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
+import { ThemeSwitch } from "./theme-switch";
 import { Logo } from "./ui";
 
 export type Tab = "Discover" | "Restaurants" | "Featured Menu" | "Orders";
@@ -84,6 +85,7 @@ export function Header({
             Search dishes…
           </button>
           {cart}
+          <ThemeSwitch />
           {signedIn ? (
             <button className="profile" aria-label="Your profile" onClick={() => open()}>
               <UserRound />
@@ -116,7 +118,9 @@ export function CheckoutHeader({ back, home }: { back: () => void; home: () => v
           <Logo />
           Twiggy Checkout
         </button>
-        <span className="balance" />
+        <div className="balance">
+          <ThemeSwitch />
+        </div>
       </div>
     </header>
   );
