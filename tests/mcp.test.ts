@@ -177,8 +177,11 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
         await a.set(revision++, restaurant.dishes[0].id);
         const preview = await a.call("preview_order", { revision });
         assert.equal(preview.address.line, "Bengaluru city centre (simulated)");
-        const refused = await a.place(preview.confirmationId, undefined, "approval");
-        assert.match(refused.message, /evaluation: \{ stage: "first", accept: .*acceptBudget: /);
+        // An ID alone is enough for an eval account since 2026-12-26, but not when there is a warning to accept.
+        if (preview.warnings.length) {
+          const refused = await a.place(preview.confirmationId, undefined, "approval");
+          assert.match(refused.message, /evaluation: \{ stage: "first", accept: .*acceptBudget: /);
+        }
         await a.call("add_to_cart", { edit: { operation: "remove", revision: revision++, dishId: "all" } });
       }
       await a.call("place_order", {}, "invalid_input");

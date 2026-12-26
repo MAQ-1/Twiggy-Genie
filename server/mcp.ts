@@ -141,7 +141,7 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
       return { ...result, approval, expires: result.expires.toISOString() };
     });
   tool("place_order",
-    "After approval use the single-use preview confirmationId. Signed-in users must approve in Twiggy. Only simulated evaluation accounts send evaluation with stage, accept and explicit acceptBudget. Above INR 2000 confirm_again requires a fresh decision and new ID within original expiry. Never auto-confirm. already_placed means a retry reached a finished order, so use track_order.",
+    "After approval use the single-use preview confirmationId. Signed-in users must approve in Twiggy. Only simulated evaluation accounts may send evaluation with stage, accept and acceptBudget. They need it to accept preview warnings or to decline. Without warnings their confirmationId is enough. Above INR 2000 confirm_again requires a fresh decision and new ID within original expiry. Never auto-confirm. already_placed means a retry reached a finished order, so use track_order.",
     placement, placed, async input => {
       const result = await commerce.placeOrder(owner, input);
       return result.outcome === "confirm_again"

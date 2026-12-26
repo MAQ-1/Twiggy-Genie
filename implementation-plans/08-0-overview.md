@@ -1,6 +1,6 @@
 # Phase 8 overview
 
-[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 to 8.5 are complete, the rest is pending
+[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 to 8.6 are complete, the rest is pending
 
 Phase 8 fixes what the audit found, proves what was never proven on the current code, then deploys, measures and submits. The stack, the architecture and the eight tools stay as they are.
 
@@ -15,7 +15,7 @@ Phase 8 fixes what the audit found, proves what was never proven on the current 
 | [8.3 Cart transactions](08-3-cart-transactions.md) | P1 | 8.2 | F12, F16, V05 | 25–40 min | [Complete](08-3-cart-transactions.md#24-evidence-and-completion-record) |
 | [8.4 Genie correctness](08-4-genie-correctness.md) | P1 | 8.1, 8.3 | F13–F15, V13–V15 | 40–60 min | [Complete](08-4-genie-correctness.md#24-evidence-and-completion-record) |
 | [8.5 Frontend sync](08-5-frontend-sync.md) | P1 | 8.2, 8.3, 8.4 | F17–F21, F28 | 45–70 min | [Complete](08-5-frontend-sync.md#24-evidence-and-completion-record) |
-| [8.6 MCP and integration](08-6-mcp-integration.md) | P0 | 8.1–8.5 | V06–V12, V16 | 30–45 min | Pending |
+| [8.6 MCP and integration](08-6-mcp-integration.md) | P0 | 8.1–8.5 | V06–V12, V16 | 30–45 min | [Complete](08-6-mcp-integration.md#24-evidence-and-completion-record) |
 | [8.7 Evaluation harness](08-7-eval-harness.md) | P1 | 8.6 | F22–F25 | 20–30 min | Pending |
 | [8.8 Regression and release candidate](08-8-regression.md) | P1 | 8.1–8.7 | V17, V18 | 45–75 min | Pending |
 | [8.9 Deployment](08-9-deployment.md) | P0 | 8.8 | V19–V22, live V10–V12, V15 | 30–60 min | Pending |
@@ -34,7 +34,7 @@ Effort is AI session time, about 5.5 to 9 hours in total. It excludes your revie
 | | Question | Recommended | Needed by |
 |---|---|---|---|
 | Q1 | "I might be allergic to nuts." What should happen? | Exclude the possible foods straight away and ask one question. The other option is to pause all ordering until answered. With the first, a wrong guess can be cleared only in the profile, as already approved. **Answered 2026-12-26: recommended option** | 8.1 |
-| Q2 | May an eval account place an order by sending only the confirmation ID, as the brief describes? | Yes, for eval accounts with no warnings. The second confirmation above ₹2,000 stays. The other option keeps today's required `evaluation` field, and a hidden test that doesn't send it can't finish an order | 8.6 |
+| Q2 | May an eval account place an order by sending only the confirmation ID, as the brief describes? | Yes, for eval accounts with no warnings. The second confirmation above ₹2,000 stays. The other option keeps today's required `evaluation` field, and a hidden test that doesn't send it can't finish an order. **Answered 2026-12-26: recommended option** | 8.6 |
 | Q3 | "Swap it for something less spicy" with two in the cart: both or one? | Both, as named swaps do. "Swap one" still moves one. **Answered 2026-12-26: both** | 8.4 |
 | Q4 | May `add_to_cart` gain a `set_many` operation, so several dishes change in one step? | Yes. It adds an input option and changes no existing one. **Answered 2026-12-26: yes** | 8.3 |
 | Q5 | Approvals: test database use, commits, push and deploy, a paid run (last one about ₹0.77) | Ask at each point | 8.1, 8.8, 8.9, 8.10 |
@@ -201,7 +201,7 @@ A later failure reopens the subphase that owns it and pauses everything after it
 - [x] Failed cart changes leave the cart alone · 8.3
 - [x] Long chats, unavailable food and combined conditions behave · 8.4
 - [x] The page follows changes made by other clients · 8.5
-- [ ] All Atlas suites pass with none skipped · 8.6
+- [x] All Atlas suites pass with none skipped · 8.6
 - [ ] Evaluation cost, scoring and provenance are right · 8.7
 - [ ] A clean copy installs, builds and passes on Node 24 · 8.8
 - [ ] The deployed commit is the release candidate · 8.9

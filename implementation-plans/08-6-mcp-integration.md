@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-MCP contract and backend integration testing. **Pending.** Nothing here is implemented.
+MCP contract and backend integration testing. **Complete** locally on 2026-12-26. See [section 24](#24-evidence-and-completion-record).
 
 ## 2. Objective
 
@@ -66,18 +66,18 @@ Not applicable until a test fails. Suites are skipped by design when no test dat
 
 ## 11. Checklist
 
-- [ ] **Verify** · Entry conditions in section 19
-- [ ] **Verify** · Run all six skipped suites with none skipped
-- [ ] **Verify** · V10 exact eval-token contract through the HTTP handler
-- [ ] **Verify** · V11 eight tools, both protocol versions, typed inputs and outputs
-- [ ] **Verify** · V06 confirmation owner, expiry, replay, changed cart and changed rules
-- [ ] **Verify** · V07 simultaneous placement with one ID, and with two previews of one cart
-- [ ] **Verify** · V08 ₹2,000, ₹2,001 and above, for eval and regular accounts
-- [ ] **Verify** · V09 cancel just before and at 45 seconds, and competing cancels
-- [ ] **Verify** · V12 all eight injected restaurants, with state compared before and after
-- [ ] **Verify** · V16 a cancelled or timed-out turn releases the lock and applies no change twice
-- [ ] **Docs** · Q2: record the decision in `docs/contract.md`, and apply step 9.4 only if approved
-- [ ] **Regress** · Direct refusals for allergen, diet, price, time, closed and conflict, with no model
+- [x] **Verify** · Entry conditions in section 19
+- [x] **Verify** · Run all six skipped suites with none skipped
+- [x] **Verify** · V10 exact eval-token contract through the HTTP handler
+- [x] **Verify** · V11 eight tools, both protocol versions, typed inputs and outputs
+- [x] **Verify** · V06 confirmation owner, expiry, replay, changed cart and changed rules
+- [x] **Verify** · V07 simultaneous placement with one ID, and with two previews of one cart
+- [x] **Verify** · V08 ₹2,000, ₹2,001 and above, for eval and regular accounts
+- [x] **Verify** · V09 cancel just before and at 45 seconds, and competing cancels
+- [x] **Verify** · V12 all eight injected restaurants, with state compared before and after
+- [x] **Verify** · V16 a cancelled or timed-out turn releases the lock and applies no change twice
+- [x] **Docs** · Q2: record the decision in `docs/contract.md`, and apply step 9.4 only if approved
+- [x] **Regress** · Direct refusals for allergen, diet, price, time, closed and conflict, with no model
 
 ## 12. Edge cases and failures
 
@@ -164,12 +164,48 @@ OAuth, new tools, load testing, Claude Desktop or Cursor certification (Inspecto
 
 ## 24. Evidence and completion record
 
-- Entry: _pending_
-- Suite counts and skipped: _pending_
-- Tests added, faults found and fixed: _pending_
-- Q2 decision: _pending_
-- Checks not run, and why: _pending_
-- Completion (date, revision, reviewer): _pending_
+**Entry, 2026-12-26, 4161c7a, Node 20.19.3, Windows 11.** The 8.5 checklist and record are complete. Database check, lint, types, build and the Delhi replay passed. `VERIFY_ATLAS=1 npm test`: 277 passed, 0 failed, 0 skipped. This run used the system's Node 20 by mistake. The exit run used Node 24.
+
+**Q2 decision, 2026-12-26: yes, if there are no warnings.** An eval account may place an order with only the confirmation ID. A preview with a warning is still refused with `approval` until the client sends `acceptBudget: true`. Above ₹2,000 the first call still creates no order and returns a new ID. Regular accounts still approve in the app. Changed `placeOrder`, the `place_order` description, the [contract](../docs/contract.md) and the README. One earlier test expected every bare ID to be refused. It now expects that only for previews with warnings.
+
+**Faults found:** none beyond Q2. The new contract tests failed on the old code only because of Q2.
+
+**Tests added.** `tests/contract.test.ts` uses only the two HTTP handlers. `tests/interrupted.test.ts` drives the chat route with a model that never answers.
+
+| Check | Proven by |
+|---|---|
+| V06 owner, expiry, replay, changed cart, rules and price | "V06 an ID ends with…", "V08 exactly…", and the checkout and MCP suites |
+| V07 ten calls with one ID, two previews of one cart, ten first calls above ₹2,000 | "V07 simultaneous placement makes one order" |
+| V08 exactly ₹2,000 and ₹2,001, eval and regular | "V08 exactly ₹2,000 needs one confirmation…" |
+| V09 cancel at 44.999 s and 45 s, five cancels at once | "V09 cancelling works until 45 seconds…" |
+| V10 the brief's exact JSON, bad tokens, an unsupported allergen | "V10 V11 the exact eval request…", "V10 bad tokens…", and the identity suite |
+| V11 eight tools, both protocol versions, typed inputs and outputs | The MCP suite, once per version. "V10 V11" adds a real `initialize` |
+| V12 all eight injected restaurants | "V12 text hidden in restaurant data…" checks every sentence, and compares the account, cart, previews and orders before and after |
+| V16 disconnect, 30-second limit, double send, stopped server | "V16 interrupted turns", eight cases |
+| Q2 | "Q2 a confirmation ID is enough for an eval account…" |
+| Direct refusals with no model | The MCP suite: allergen, diet, price, eta, closed, restaurant_conflict |
+
+**Exit, 2026-12-26, uncommitted changes on 4161c7a, Node 24.24.0**
+
+| Check | Result |
+|---|---|
+| Lint | 0 errors, 0 warnings |
+| Types, build | Passed |
+| All test files with `VERIFY_ATLAS=1` | 295 passed, 0 failed, 0 skipped |
+| Delhi replay | Passed, zero orders |
+| Inspector's client (0.15.0), eval token | Eight tools. Order placed with the ID alone, tracked and cancelled |
+| Inspector's client, personal token | ₹2,176 with a ₹500 budget needed two approvals, both given in Edge. One order |
+
+The Inspector checks ran on the local production build and the test database. `seed --test` ran after them and confirmed that the test catalogue matches the dataset. Test accounts removed.
+
+**Known limits**
+- If a server is stopped in the middle of a chat message, that chat answers "Please wait" for up to a minute, then works again. Left as it is.
+- After approving the first step above ₹2,000, the page can offer the old approval for about 6 seconds. Opening it is refused and nothing changes.
+- The live `/mcp` still has the old rule until 8.9 deploys.
+
+**Not run:** The Inspector web page, live model replies, `npm run eval`, the deployed service. No model spending.
+
+**Completion:** 2026-12-26. Awaiting user review and commit.
 
 ## 25. Next
 

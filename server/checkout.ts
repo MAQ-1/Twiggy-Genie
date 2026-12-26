@@ -153,7 +153,9 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
           return { outcome: "declined" as const };
         }
       } else if (account.kind === "eval") {
-        reject("approval", "Ask the user, then resend this confirmationId with evaluation: { stage: \"" + preview.stage +
+        // The brief's clients send only the ID. It accepts the current step, but never a warning.
+        if (preview.snapshot.warnings.length)
+          reject("approval", "This preview has warnings. Ask the user, then resend this confirmationId with evaluation: { stage: \"" + preview.stage +
           "\", accept: true or false, acceptBudget: true or false }. acceptBudget: true accepts every preview warning.");
       } else if (evaluation || !preview.approved || account.kind !== "regular") {
         reject("approval", "Approve this step and any warnings before placing the order.");
