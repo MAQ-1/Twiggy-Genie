@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-Cart consistency and transactional operations. **Pending.** Nothing here is implemented.
+Cart consistency and transactional operations. **Complete.** See [section 24](#24-evidence-and-completion-record).
 
 ## 2. Objective
 
@@ -69,14 +69,14 @@ Rejected: undoing earlier edits from Genie. A crash or timeout between steps wou
 
 ## 11. Checklist
 
-- [ ] **Verify** · Entry conditions in section 19
-- [ ] **Verify** · V05 cart survives reload and a second login, and competing edits resolve cleanly
-- [ ] **Fix** · Failing test: second dish refused after the first commits
-- [ ] **Fix** · F12 `set_many` in `cart.ts` and `checkout.ts`
-- [ ] **Fix** · F12 `addAll` and `reorder` use one call
-- [ ] **Fix** · F16 tracking button uses the same Order Again flow
-- [ ] **Regress** · `set`, `remove`, `swap`, `replace` and flat `dishId` with `quantity` behave as before
-- [ ] **Docs** · Describe `set_many` in `docs/contract.md` and the tool description
+- [x] **Verify** · Entry conditions in section 19
+- [x] **Verify** · V05 cart survives reload and a second login, and competing edits resolve cleanly
+- [x] **Fix** · Failing test: second dish refused after the first commits
+- [x] **Fix** · F12 `set_many` in `cart.ts` and `checkout.ts`
+- [x] **Fix** · F12 `addAll` and `reorder` use one call
+- [x] **Fix** · F16 tracking button uses the same Order Again flow
+- [x] **Regress** · `set`, `remove`, `swap`, `replace` and flat `dishId` with `quantity` behave as before
+- [x] **Docs** · Describe `set_many` in `docs/contract.md` and the tool description
 
 ## 12. Edge cases and failures
 
@@ -152,10 +152,41 @@ A ninth tool, carts from several restaurants, reordering without review, saved b
 
 ## 24. Evidence and completion record
 
-- Entry: _pending_
-- Tests added and results: _pending_
-- Checks not run, and why: _pending_
-- Completion (date, revision, reviewer): _pending_
+**Entry, 2026-12-26, 914a456, Node 24.24.0, Windows 11.** The 8.2 checklist and record are complete. Lint (F28 warning only), types, build and the Delhi replay passed. `VERIFY_ATLAS=1 npm test`: 248 passed, 0 failed, 0 skipped. Q4 answered the same day: add `set_many`.
+
+**F12 before the fix.** A past order of two dishes was waiting to replace a full cart. A new allergy arrived before the yes and ruled out the second dish. Genie said the dish was refused, but the old cart was already gone and one new dish was in its place.
+
+**Changes**
+- `set_many` in `server/cart.ts`, with the shape proposed in section 9. `restarts()` marks the edits that begin from an empty cart, and `server/checkout.ts` gives those the full checks.
+- `addAll` in `server/genie.ts` makes one call for group plans and Order Again. The loop, its partial cart branch and the raised limit of 60 calls are gone, so a turn is back to at most eight tool calls.
+- When the cart or settings change at the last moment, Genie says so and changes nothing. More than 50 of one dish is refused before any call.
+- F16: the tracking button sends the chat's own Order Again request and opens the chat. It is disabled while another request runs.
+- `docs/contract.md`, the tool description and the README describe `set_many`.
+
+**Tests.** 3 new: one in `tests/checkout.test.ts`, one in `tests/multiturn.test.ts`, and `tests/cart.test.ts`, which holds the Atlas checks from section 14. The MCP test gained `set_many` calls and its schema in both protocol versions. Two multi-turn cases now also check for one revision. No earlier expectation changed.
+
+**V05.** Passed. A second login finds the same cart, and of two edits at one revision one succeeds whole and the other is `stale`.
+
+**Exit, 2026-12-26, uncommitted changes on 914a456, Node 24.24.0**
+
+| Check | Result |
+|---|---|
+| Lint | 0 errors, the F28 warning remains for 8.5 |
+| Types, build | Passed |
+| All test files with `VERIFY_ATLAS=1` | 251 passed, 0 failed, 0 skipped |
+| `npm run test:conversation` | Passed, zero orders |
+| Edge on the production build, section 16 | Passed: Order Again from the chat and from tracking at 1280 and 390 px, and a cart changed in a second tab |
+| Edge, 7.9 and 7.10 journeys | Passed |
+
+The test files ran as four processes at once to save time: each MCP protocol version, the multi-turn chats, and everything else.
+
+**Known limits**
+- The deployed `/mcp` does not know `set_many` yet, so `npm run eval` waits for 8.9.
+- A past order from another city can be put back in the cart. The city warning appears once it is in the cart and in the preview, not in the question before.
+
+**Not run:** live model replies, `npm run eval`, Firefox, Safari, real phones. No model spending.
+
+**Completion:** 2026-12-26. Awaiting user review and commit.
 
 ## 25. Next
 

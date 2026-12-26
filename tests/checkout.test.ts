@@ -4,7 +4,7 @@ import test from "node:test";
 import type { ObjectId } from "mongodb";
 import { readCatalogue } from "../scripts/catalogue";
 import { withDatabases } from "../scripts/database";
-import { needsSecond, propose, reduces, status } from "../server/cart";
+import { edit, needsSecond, propose, reduces, status, type Line } from "../server/cart";
 import { centres } from "../server/catalogue";
 import { travelMinutes } from "../server/search";
 import { checkout } from "../server/checkout";
@@ -32,6 +32,30 @@ test("whole rupees, quantity and cancellation boundaries", () => {
     if (i) assert.equal(status(new Date(0), false, at - 1), states[i-1]);
     assert.equal(status(new Date(0), true, at), "CANCELLED");
   }
+});
+
+test("several dishes in one edit", () => {
+  const cart = { revision: 3, restaurantId: "R085", lines: [{ dishId: "D2114", quantity: 2 }, { dishId: "D2118", quantity: 1 }] };
+  const many = (lines: Line[], more: object = {}) => propose(cart, { operation: "set_many", lines, ...more });
+  const line = (dishId: string, quantity = 1) => ({ dishId, quantity });
+  // Quantities are exact, dishes left out stay, and the whole edit is one revision.
+  assert.deepEqual(many([line("D2118", 4), line("D2112")]),
+    { revision: 4, restaurantId: "R085", lines: [line("D2114", 2), line("D2118", 4), line("D2112")] });
+  assert.deepEqual(many([line("D0001", 3), line("D0002")], { clear: true, revision: 3 }),
+    { revision: 4, restaurantId: null, lines: [line("D0001", 3), line("D0002")] });
+  assert.deepEqual(many([line("D2114")], { clear: false }).lines, [line("D2114"), line("D2118")]);
+  assert.throws(() => many([line("D2112")], { revision: 2 }), { reason: "stale" });
+  assert.ok(reduces(cart, many([line("D2114"), line("D2118")])));
+  assert.ok(!reduces(cart, many([line("D2114"), line("D2118", 2)])));
+  const menu = Array.from({ length: 26 }, (_, i) => line("D" + (1000 + i)));
+  assert.equal(many(menu.slice(1), { clear: true }).lines.length, 25);
+  for (const lines of [[], menu, [line("D2114"), line("D2114", 2)], [line("D2114", 51)], [line("D2114", 0)], [line("secret")]])
+    assert.throws(() => many(lines), { name: "ZodError" });
+  assert.throws(() => many([line("D2114")], { clear: "yes" }), { name: "ZodError" });
+  // Every earlier shape is still accepted as it was.
+  for (const old of [{ operation: "set", dishId: "D2114", quantity: 1 }, { operation: "remove", dishId: "all" },
+    { operation: "swap", dishId: "D2114", replacement: "D2118", quantity: 1 }, { operation: "replace", revision: 3, dishId: "D2114", quantity: 1 }])
+    assert.deepEqual(edit.parse(old), old);
 });
 
 const profile = { city: "Bengaluru", diet: "veg", allergens: ["peanut"], budget: 500 };

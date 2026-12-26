@@ -329,6 +329,9 @@ export default function Genie({
     again: () => void send("preview", { label: "Preview again" }),
   };
 
+  const orderAgain = (order: { id: string; name: string }) =>
+    void send("Order again from " + order.name, { again: order.id });
+
   const actions: Actions = {
     cart: current,
     locked,
@@ -558,7 +561,8 @@ export default function Genie({
               initial={url.order}
               account={account.id}
               ended={ended}
-              menu={(restaurant) => go("Explore", { restaurant })}
+              again={orderAgain}
+              busy={busy || loading}
               browse={() => browse()}
             />
           ) : pending || account ? (
@@ -609,7 +613,7 @@ export default function Genie({
               viewCart={showCart}
               restore={chats.restore}
               dismiss={chats.dismiss}
-              again={(order) => void send("Order again from " + order.name, { again: order.id })}
+              again={orderAgain}
             />
           )
         }

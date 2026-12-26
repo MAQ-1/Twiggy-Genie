@@ -1,6 +1,6 @@
 # Phase 8 overview
 
-[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 and 8.2 are complete, the rest is pending
+[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 to 8.3 are complete, the rest is pending
 
 Phase 8 fixes what the audit found, proves what was never proven on the current code, then deploys, measures and submits. The stack, the architecture and the eight tools stay as they are.
 
@@ -12,7 +12,7 @@ Phase 8 fixes what the audit found, proves what was never proven on the current 
 |---|---|---|---|---|---|
 | [8.1 Safety capture and limits](08-1-safety-capture.md) | P0 | Phases 1–7.10 | F01–F07, M1 | 35–50 min | [Complete](08-1-safety-capture.md#24-evidence-and-completion-record) |
 | [8.2 Account isolation and privacy](08-2-account-isolation.md) | P0 | 8.1 | F08–F11, V01–V04 | 30–45 min | [Complete](08-2-account-isolation.md#24-evidence-and-completion-record) |
-| [8.3 Cart transactions](08-3-cart-transactions.md) | P1 | 8.2 | F12, F16, V05 | 25–40 min | Pending |
+| [8.3 Cart transactions](08-3-cart-transactions.md) | P1 | 8.2 | F12, F16, V05 | 25–40 min | [Complete](08-3-cart-transactions.md#24-evidence-and-completion-record) |
 | [8.4 Genie correctness](08-4-genie-correctness.md) | P1 | 8.1, 8.3 | F13–F15, V13–V15 | 40–60 min | Pending |
 | [8.5 Frontend sync](08-5-frontend-sync.md) | P1 | 8.2, 8.3, 8.4 | F17–F21, F28 | 45–70 min | Pending |
 | [8.6 MCP and integration](08-6-mcp-integration.md) | P0 | 8.1–8.5 | V06–V12, V16 | 30–45 min | Pending |
@@ -36,7 +36,7 @@ Effort is AI session time, about 5.5 to 9 hours in total. It excludes your revie
 | Q1 | "I might be allergic to nuts." What should happen? | Exclude the possible foods straight away and ask one question. The other option is to pause all ordering until answered. With the first, a wrong guess can be cleared only in the profile, as already approved. **Answered 2026-12-26: recommended option** | 8.1 |
 | Q2 | May an eval account place an order by sending only the confirmation ID, as the brief describes? | Yes, for eval accounts with no warnings. The second confirmation above ₹2,000 stays. The other option keeps today's required `evaluation` field, and a hidden test that doesn't send it can't finish an order | 8.6 |
 | Q3 | "Swap it for something less spicy" with two in the cart: both or one? | Both, as named swaps do. "Swap one" still moves one | 8.4 |
-| Q4 | May `add_to_cart` gain a `set_many` operation, so several dishes change in one step? | Yes. It adds an input option and changes no existing one | 8.3 |
+| Q4 | May `add_to_cart` gain a `set_many` operation, so several dishes change in one step? | Yes. It adds an input option and changes no existing one. **Answered 2026-12-26: yes** | 8.3 |
 | Q5 | Approvals: test database use, commits, push and deploy, a paid run (last one about ₹0.77) | Ask at each point | 8.1, 8.8, 8.9, 8.10 |
 | Q6 | Do you have the organizer's official unlock time? | Save the message or page | 8.9 |
 
@@ -198,7 +198,7 @@ A later failure reopens the subphase that owns it and pauses everything after it
 
 - [x] Allergies, diets and limits hold with no model available · 8.1
 - [x] No account can see another's data, in the server or the page · 8.2
-- [ ] Failed cart changes leave the cart alone · 8.3
+- [x] Failed cart changes leave the cart alone · 8.3
 - [ ] Long chats, unavailable food and combined conditions behave · 8.4
 - [ ] The page follows changes made by other clients · 8.5
 - [ ] All Atlas suites pass with none skipped · 8.6

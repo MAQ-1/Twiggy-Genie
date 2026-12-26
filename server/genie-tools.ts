@@ -51,8 +51,8 @@ export async function genieTools(
     auth: Promise.resolve({ ...api, bearer, admit: async () => {} }),
   });
   const seen = new Set<string>();
-  // Stops a runaway turn. Adding a whole order back takes one call per dish, so that raises it by a known amount.
-  let most = 8;
+  // Stops a runaway turn.
+  const most = 8;
   async function call<T>(name: keyof typeof steps, args: object, schema: z.ZodType<T>): Promise<T> {
     signal.throwIfAborted();
     const key = JSON.stringify([name, args]);
@@ -129,7 +129,6 @@ export async function genieTools(
   const waiting = (revision: number) => deps.commerce.waiting(owner.userId, revision, owner.version);
   // Names this login without revealing its cookie, so a conversation ends with it.
   const session = createHash("sha256").update("chat:" + cookie).digest("base64url").slice(0, 22);
-  const allow = (calls: number) => void (most = Math.max(most, Math.min(calls, 60)));
-  return { owner, session, call, allow, waiting, browser: (input: object) => api.browser(input, cookie, "genie") };
+  return { owner, session, call, waiting, browser: (input: object) => api.browser(input, cookie, "genie") };
 }
 export type Tools = Awaited<ReturnType<typeof genieTools>>;

@@ -139,6 +139,9 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       login: async () => { ({ cookie } = await api.browser({ action: "login", ...login }, undefined, "multi-" + randomUUID())); shown = {}; },
       browser: (data: object) => api.browser(data, cookie, "multi-" + owner.toHexString()),
       policy: async () => (await api.sessionOwner(cookie!)).policy,
+      // What an MCP client's `restrictions` does while the chat is open.
+      restrict: (change: Parameters<typeof api.sessionOwner>[1]) => api.sessionOwner(cookie!, change),
+      cart: () => db.collection("carts").findOne({ _id: owner }),
       lines: async () => (await db.collection("carts").findOne({ _id: owner }))?.lines ?? [],
       orders: () => db.collection("orders").countDocuments({ owner }),
       turns: () => db.collection("genieTurns").countDocuments({ owner }),
@@ -279,11 +282,34 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       assert.deepEqual(await chat.lines(), [{ dishId: item.id, quantity: 1 }]);
     }],
     ["ordering again adds a big order in one go", {}, async (chat) => {
-      // It needs more tool calls than a normal message may make.
       const { again, item, record, menu } = await ordered(chat);
       await record({ "snapshot.items": menu.slice(0, 10).map((d) => ({ ...item, id: d.id, name: d.name, price: d.price })) });
+      const { revision } = (await chat.cart())!;
       await again();
       assert.equal((await chat.lines()).length, 10);
+      assert.equal((await chat.cart())!.revision, revision + 1);
+    }],
+    ["a past order that can't be added in full leaves the cart exactly as it was", {}, async (chat) => {
+      const { again, item, record, menu } = await ordered(chat);
+      const nutty = menu.find((d) => d.allergens.includes("peanut"))!;
+      const both = [item, { ...item, id: nutty.id, name: nutty.name, price: nutty.price }];
+      await record({ "snapshot.items": both });
+      await chat.post({ edit: { operation: "set", dishId: "D0056", quantity: 2 } });
+      const { confirmation } = await chat.post({ text: "checkout" });
+      // Another client edits the cart between the question and the yes.
+      assert.match((await again()).text!, /Replace your cart from/);
+      await chat.post({ edit: { operation: "set", dishId: "D0056", quantity: 3 } });
+      const edited = await chat.cart();
+      assert.match(await chat.say("yes"), /cart changed/);
+      assert.deepEqual(await chat.cart(), edited);
+      // The first dish still fits the new rule and the second doesn't.
+      assert.match((await again()).text!, /Replace your cart from/);
+      const before = await chat.cart();
+      await chat.restrict({ allergens: ["peanut"] });
+      assert.match(await chat.say("yes"), /conflicts with your restrictions.*old cart is unchanged/);
+      assert.deepEqual(await chat.cart(), before);
+      assert(confirmation);
+      assert.equal(await chat.orders(), 1);
     }],
     ["ordering again respects limits, closed kitchens and new allergies", {}, async (chat) => {
       const { again, item, record, menu } = await ordered(chat);
@@ -323,6 +349,7 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       await chat.say("add all");
       const lines: { quantity: number }[] = await chat.lines();
       assert.equal(lines.reduce((n, l) => n + l.quantity, 0), 4);
+      assert.equal((await chat.cart())!.revision, 1);
       await chat.say("add all");
       assert.deepEqual(await chat.lines(), lines);
       assert.equal(await chat.orders(), 0);

@@ -102,7 +102,15 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
       for (const tool of list.tools) {
         assert.equal(tool.inputSchema.type, "object");
         assert.equal(tool.outputSchema.type, "object");
-        if (tool.name === "add_to_cart") assert.equal(tool.inputSchema.properties.edit.type, "object");
+        if (tool.name === "add_to_cart") {
+          const { edit } = tool.inputSchema.properties;
+          assert.equal(edit.type, "object");
+          type Shape = { properties: { operation: { const: string }; lines?: { minItems: number; maxItems: number } } };
+          const shapes: Shape[] = edit.oneOf ?? edit.anyOf;
+          assert.deepEqual(shapes.map(s => s.properties.operation.const).sort(), ["remove", "replace", "set", "set_many", "swap"]);
+          const { lines } = shapes.find(s => s.properties.lines)!.properties;
+          assert.deepEqual([lines!.minItems, lines!.maxItems], [1, 25]);
+        }
         if (tool.name === "search_restaurants") {
           assert.ok(tool.inputSchema.properties.city.enum.includes("Mumbai"));
           assert.ok(tool.inputSchema.properties.cuisine.enum.includes("Street Food"));
@@ -140,6 +148,12 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
       await invalid("add_to_cart", { dishId: "D2114" }, /Send either dishId with quantity, or edit/);
       await invalid("add_to_cart", { edit: { operation: "secret" } }, /^edit\.operation: .*'set'/);
       await invalid("add_to_cart", { edit: { operation: "remove", dishId: "secret" } }, /^edit\.dishId: Use a dish ID like D2114, or all\.$/);
+      const several = (...lines: object[]) => ({ edit: { operation: "set_many", lines } });
+      const one = { dishId: "D2114", quantity: 1 };
+      await invalid("add_to_cart", several(one, { dishId: "D2118", quantity: 51 }), /^edit\.lines\.1\.quantity: Choose at most 50/);
+      await invalid("add_to_cart", several(one, { ...one, quantity: 2 }), /^edit\.lines: List each dish once\.$/);
+      await invalid("add_to_cart", several(), /^edit\.lines: Send 1 to 25 dishes\.$/);
+      await invalid("add_to_cart", { ...several(one), ...one }, /Send either dishId with quantity, or edit/);
       await invalid("view_cart", { secret: 1 }, /^Remove fields/);
       await invalid("place_order", { confirmationId: randomUUID(), evaluation: { accept: "secret" } },
         /evaluation\.stage: .*evaluation\.accept: .*evaluation\.acceptBudget: /);
@@ -173,6 +187,16 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
       assert.equal(plain.revision, ++revision);
       await a.call("add_to_cart", { dishId: "D2114", quantity: 3, revision: 0 }, "stale");
       await a.set(revision, "D0056", 1, "restaurant_conflict");
+      // Several dishes are one edit. When any of them is refused, `call` checks that nothing stored has changed.
+      const pair = [{ dishId: "D2114", quantity: 1 }, { dishId: "D2118", quantity: 2 }];
+      const both = await a.call("add_to_cart", { edit: { operation: "set_many", revision, lines: pair } });
+      assert.equal(both.revision, ++revision);
+      assert.deepEqual(both.items.map((d: { id: string; quantity: number }) => [d.id, d.quantity]), [["D2114", 1], ["D2118", 2]]);
+      await a.call("add_to_cart", { edit: { operation: "set_many", revision: revision - 1, lines: pair } }, "stale");
+      for (const clear of [false, true])
+        await a.call("add_to_cart", { edit: { operation: "set_many", clear, lines: [pair[0], { dishId: "D0056", quantity: 1 }] } }, "restaurant_conflict");
+      const fresh = await a.call("add_to_cart", { edit: { operation: "set_many", clear: true, lines: [{ dishId: "D2114", quantity: 2 }] } });
+      assert.deepEqual([fresh.revision, fresh.items.length], [++revision, 1]);
       const previous = await a.call("preview_order", { revision });
       await venues.updateOne({ id: "R085" }, { $set: { is_open: false } });
       await a.place(previous.confirmationId, first, "closed");

@@ -23,7 +23,7 @@ Measure the deployed release once, publish those exact numbers, finish the READM
 | ID | Problem | Evidence |
 |---|---|---|
 | F26 | README results don't match the saved report | README: 11.07 s, ₹0.018892 mean, ₹0.776800 total. Recalculated from the rows: 4.437 s, ₹0.018759 mean, ₹0.750362 for the 40, ₹0.770954 for all 56. The pass counts, 36/40 and 16/16, agree |
-| F27 | Documentation disagrees with the code | `AICREDITS_BASE_URL` in `.env.example` isn't read anywhere in `server/` or `scripts/`. README says at most eight tool calls per turn, but `server/genie-tools.ts:132` allows up to 60 for multi-dish adds, unless [8.3](08-3-cart-transactions.md) removes that |
+| F27 | Documentation disagrees with the code | `AICREDITS_BASE_URL` in `.env.example` isn't read anywhere in `server/` or `scripts/`. README says at most eight tool calls per turn, which is right again since [8.3](08-3-cart-transactions.md) removed the higher limit for multi-dish adds |
 | M2 | `ARCHITECTURE.md` lacks the data model and release sections | Line 3: "Phase 8 completes the data model and release sections". PRD R8 requires the data model, order flow and why guardrails can't be bypassed |
 | M3 | No evaluation of the code being submitted | The saved source hash doesn't match the current files. Genie, checkout and memory have changed since |
 

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { ClientSession, Db, ObjectId } from "mongodb";
 import { z } from "zod";
-import { type edit, propose, needsSecond, quote, reduces, reject, status, type Cart, type Quote } from "./cart";
+import { type edit, propose, needsSecond, quote, reduces, reject, restarts, status, type Cart, type Quote } from "./cart";
 import type { Account } from "./identity";
 
 type Stage = "first" | "second";
@@ -75,8 +75,8 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     return transaction(owner, async (session, account, cart) => {
       const next = propose(cart, input);
       // Placement locks and rechecks the menu. Locking here would queue everyone ordering from one restaurant.
-      // A replacement adds its dish afresh, so it always gets the full checks.
-      const result = await quote(db, session, account, next, false, input.operation !== "replace" && reduces(cart, next), prefix);
+      // A cart that starts again adds its dishes afresh, so it always gets the full checks.
+      const result = await quote(db, session, account, next, false, !restarts(input) && reduces(cart, next), prefix);
       next.restaurantId = result.restaurantId;
       await guard(owner, account.version, session);
       const saved = await carts.replaceOne({ _id: owner, revision: cart.revision }, next,

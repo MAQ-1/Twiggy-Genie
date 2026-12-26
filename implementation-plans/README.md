@@ -26,7 +26,7 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [8. Release and handoff](08-release.md) | Day 3 · 3h, now split below | R8 and final R1–R7 verification | Pending | [Phase 8 overview](08-0-overview.md) |
 | [8.1. Safety capture and limits](08-1-safety-capture.md) | Session · 35–50 min | R5, R6 | Complete | [Checks and limits](08-1-safety-capture.md#24-evidence-and-completion-record) |
 | [8.2. Account isolation and privacy](08-2-account-isolation.md) | Session · 30–45 min | R1, R5 | Complete | [Checks and limits](08-2-account-isolation.md#24-evidence-and-completion-record) |
-| [8.3. Cart transactions](08-3-cart-transactions.md) | Session · 25–40 min | R3, R6 | Pending | — |
+| [8.3. Cart transactions](08-3-cart-transactions.md) | Session · 25–40 min | R3, R6 | Complete | [Checks and limits](08-3-cart-transactions.md#24-evidence-and-completion-record) |
 | [8.4. Genie correctness](08-4-genie-correctness.md) | Session · 40–60 min | R2, R6 | Pending | — |
 | [8.5. Frontend sync](08-5-frontend-sync.md) | Session · 45–70 min | R6 | Pending | — |
 | [8.6. MCP and integration](08-6-mcp-integration.md) | Session · 30–45 min | R3–R5 | Pending | — |
@@ -36,7 +36,7 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [8.10. Benchmark and submission](08-10-submission.md) | Session · 30–50 min | R7, R8 | Pending | — |
 | [9. Optional browser voice](09-voice.md) | Voice in before release, approved 2026-12-26 | §4 | Voice in complete locally. Voice out not built | [Checks and limits](09-voice.md#record) |
 
-Phase 8 rows were planned on 2026-12-26. 8.1 and 8.2 are complete locally and 8.3 is next. Their estimates are AI session time, without your reviews and approvals. The [Phase 8 overview](08-0-overview.md) holds the order, findings, open decisions and submission checklist. Row 8 becomes Complete only after 8.10.
+Phase 8 rows were planned on 2026-12-26. 8.1 to 8.3 are complete locally and 8.4 is next. Their estimates are AI session time, without your reviews and approvals. The [Phase 8 overview](08-0-overview.md) holds the order, findings, open decisions and submission checklist. Row 8 becomes Complete only after 8.10.
 
 ## How to advance
 

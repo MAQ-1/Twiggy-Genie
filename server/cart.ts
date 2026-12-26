@@ -18,6 +18,9 @@ const dishId = dish.shape.id;
 export const maxQuantity = 50;
 const tooMany = "Choose at most " + maxQuantity + " of one dish";
 export const quantity = z.int().positive().max(maxQuantity, tooMany);
+// The size of a full menu.
+const maxLines = 25;
+const count = "Send 1 to " + maxLines + " dishes";
 // Without a revision the edit applies to the current cart.
 const revision = z.int().nonnegative().optional();
 export const edit = z.discriminatedUnion("operation", [
@@ -26,20 +29,30 @@ export const edit = z.discriminatedUnion("operation", [
   z.strictObject({ revision, operation: z.literal("swap"), dishId, replacement: dishId, quantity }),
   // Empties the cart and sets this dish in one step, so a dish that can't be added leaves the cart as it was.
   z.strictObject({ revision, operation: z.literal("replace"), dishId, quantity }),
+  // Sets several dishes in one step, all or none. `clear` starts from an empty cart.
+  z.strictObject({ revision, operation: z.literal("set_many"), clear: z.boolean().optional(),
+    lines: z.array(z.strictObject({ dishId, quantity })).min(1, count).max(maxLines, count)
+      .refine(lines => new Set(lines.map(line => line.dishId)).size === lines.length, "List each dish once") }),
 ]);
+type Edit = z.infer<typeof edit>;
 
-export function propose(cart: Cart, input: z.infer<typeof edit>): Cart {
+// True when an edit starts from an empty cart, so everything in the result counts as newly added.
+export function restarts(change: Edit) {
+  return change.operation === "replace" || (change.operation === "set_many" && !!change.clear);
+}
+
+export function propose(cart: Cart, input: Edit): Cart {
   const change = edit.parse(input);
   if (change.revision !== undefined && cart.revision !== change.revision) reject("stale", "Review your updated cart.");
-  const lines = new Map(cart.lines.map(line => [line.dishId, line.quantity]));
-  const count = lines.get(change.dishId) ?? 0;
-  if (change.operation === "replace")
-    return { revision: cart.revision + 1, restaurantId: null, lines: [{ dishId: change.dishId, quantity: change.quantity }] };
-  if (change.operation === "set") lines.set(change.dishId, change.quantity);
+  const from = restarts(change) ? { restaurantId: null, lines: [] } : cart;
+  const lines = new Map(from.lines.map(line => [line.dishId, line.quantity]));
+  if (change.operation === "set_many") for (const line of change.lines) lines.set(line.dishId, line.quantity);
+  else if (change.operation === "set" || change.operation === "replace") lines.set(change.dishId, change.quantity);
   else if (change.operation === "remove") {
     if (change.dishId === "all") lines.clear();
     else if (!lines.delete(change.dishId)) reject("missing_dish", "Select a dish in your cart.");
   } else {
+    const count = lines.get(change.dishId) ?? 0;
     if (change.quantity > count || change.dishId === change.replacement)
       reject("swap", "Choose a different dish and a quantity in your cart.");
     if (change.quantity === count) lines.delete(change.dishId);
@@ -48,7 +61,7 @@ export function propose(cart: Cart, input: z.infer<typeof edit>): Cart {
     if (moved > maxQuantity) reject("quantity", tooMany + ".");
     lines.set(change.replacement, moved);
   }
-  return { revision: cart.revision + 1, restaurantId: lines.size ? cart.restaurantId : null,
+  return { revision: cart.revision + 1, restaurantId: lines.size ? from.restaurantId : null,
     lines: Array.from(lines, ([dishId, quantity]) => ({ dishId, quantity })) };
 }
 

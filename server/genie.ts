@@ -44,7 +44,7 @@ import {
   wantsCheckout,
   wantsSeveral,
 } from "./replies";
-import { maxQuantity, type edit } from "./cart";
+import { maxQuantity, restarts, type edit } from "./cart";
 import { checkout } from "./checkout";
 import {
   affirmative,
@@ -493,7 +493,7 @@ export async function turn(
     await view(Object.keys(direct).length ? direct : undefined);
     // The cart before this turn's first edit.
     let before: Cart | undefined;
-    // Returns false when a replacement was refused, after saying why.
+    // Returns false when a replacement or a change of several dishes was refused, after saying why.
     const apply = async (edit: Change) => {
       const fewer = "quantity" in edit && edit.operation === "set" && edit.quantity <= (c.items.find((i) => i.id === edit.dishId)?.quantity ?? 0);
       if (holding && edit.operation !== "remove" && !fewer) {
@@ -506,10 +506,22 @@ export async function turn(
         c = next;
         return true;
       } catch (error) {
-        if (edit.operation !== "replace" || !(error instanceof Refusal) || error.reason === "unavailable") throw error;
-        replacing = true;
+        const whole = restarts(edit) || edit.operation === "set_many";
+        if (!whole || !(error instanceof Refusal) || error.reason === "unavailable") throw error;
+        // Another client changed something after this turn read the cart. That cart is not "the old one".
+        if (error.reason === "stale") {
+          say(
+            "Your cart or settings changed, so I didn’t update anything. What should I change?",
+            "Aapka cart ya settings badal gayi hain, isliye maine kuch update nahi kiya. Kya change karun?",
+          );
+          return false;
+        }
+        replacing = restarts(edit);
         const why = error.reason === "closed" ? "That restaurant isn’t taking orders right now." : error.message;
-        say(why + unchanged(false), why + unchanged(true));
+        say(
+          why + (unchanged(false) || " Your cart is unchanged."),
+          why + (unchanged(true) || " Aapke cart mein koi change nahi hua."),
+        );
         return false;
       }
     };
@@ -1097,24 +1109,19 @@ export async function turn(
         },
       });
     }
-    // Adds several dishes, or replaces the cart with them.
+    // Adds several dishes, or replaces the cart with them, in one step. Either all go in or nothing changes.
     async function addAll(items: { id: string; quantity: number }[]) {
-      tools.allow(items.length + 4);
-      let added = 0;
-      try {
-        // Exact quantities, each tied to the cart revision, so no step can apply twice.
-        for (const { id, quantity } of items) {
-          const already = c.items.find((i) => i.id === id)?.quantity ?? 0;
-          const operation = replacing && !added ? "replace" : "set";
-          if (!(await apply({ operation, revision: c.revision, dishId: id, quantity: already + quantity }))) return;
-          added++;
-        }
-      } catch (error) {
-        if (!(error instanceof Refusal)) throw error;
-        say(error.message);
-        if (!added) return;
-      }
-      return updated();
+      const lines = items.map(({ id, quantity }) => ({
+        dishId: id,
+        quantity: quantity + (c.items.find((i) => i.id === id)?.quantity ?? 0),
+      }));
+      if (lines.some(({ quantity }) => quantity > maxQuantity))
+        return say(
+          "I can add up to " + maxQuantity + " of one dish. Your cart is unchanged.",
+          "Ek dish " + maxQuantity + " tak add ho sakti hai. Cart mein koi change nahi hua.",
+        );
+      // Exact quantities, tied to the cart revision, so a retry can't add them twice.
+      if (await apply({ operation: "set_many", revision: c.revision, clear: replacing, lines })) updated();
     }
     // Puts a past order back in the cart, checked against today's menu, prices and restrictions.
     // Anything that differs, or a cart to replace, needs a yes first. It never places an order.

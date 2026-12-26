@@ -9,7 +9,9 @@ type Orders = NonNullable<Discovery>["orders"];
 type Session = {
   account: string;
   ended: (error: unknown) => boolean;
-  menu: (restaurant: string) => void;
+  // Asks Genie to put a past order back in the cart, as the chat's own Order Again does.
+  again: (order: Orders[number]) => void;
+  busy: boolean;
 };
 const steps = [
   { icon: ReceiptText, hint: "Sent to the kitchen" },
@@ -58,7 +60,7 @@ export function Tracking({
     </div>
   );
 }
-function Live({ order, account, ended, menu }: Session & { order: Orders[number] }) {
+function Live({ order, account, ended, again, busy }: Session & { order: Orders[number] }) {
   const [state, set] = useState("");
   const [checked, check] = useState("");
   const [error, fail] = useState("");
@@ -156,7 +158,7 @@ function Live({ order, account, ended, menu }: Session & { order: Orders[number]
           <p>{done ? "Delivery address" : "Delivering to"}: {order.address}</p>
           <small>Rider details and a live map aren’t available for simulated orders.</small>
           <div className="inline">
-            <button className="outline" onClick={() => menu(order.restaurant)}>
+            <button className="outline" disabled={busy} onClick={() => again(order)}>
               Order again
             </button>
             {["PLACED", "ACCEPTED"].includes(state) && (

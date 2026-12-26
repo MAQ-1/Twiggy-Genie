@@ -54,12 +54,14 @@ Phase 8 · Release · In progress, split into 8.1 to 8.10
 Phase 8.1 · Safety capture and limits · Complete locally
 Allergies and limits are read without a model. 243/243 tests passed. On main as a1b4444, not deployed.
 Phase 8.2 · Account isolation and privacy · Complete locally
-Page data belongs to one account. Saved chats and memory hold no address. 248/248 tests passed. Not committed or deployed.
+Page data belongs to one account. Saved chats and memory hold no address. 248/248 tests passed. On main as 914a456, not deployed.
+Phase 8.3 · Cart transactions · Complete locally
+Several dishes change in one step or not at all. Order Again works the same everywhere. 251/251 tests passed. Not committed or deployed.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
 Commit and deploy when the user approves. On Vercel set AICREDITS_MODEL=meta/muse-ember-1.1 and add GROQ_API_KEY.
-Then Phase 8.3, cart transactions, which needs an answer to Q4. Order and open decisions are in implementation-plans/08-0-overview.md.
+Then Phase 8.4, Genie correctness, which needs an answer to Q3. Order and open decisions are in implementation-plans/08-0-overview.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -605,3 +607,16 @@ Limit: memory rows written before this change can hold an address until they exp
 Not run: live model replies, npm run eval, Firefox, Safari, real phones.
 Next: user review and commit with approval, then Phase 8.3 in a new session. It needs a decision on Q4, the set_many operation.
 Evidence: implementation-plans/08-2-account-isolation.md#24-evidence-and-completion-record
+
+2026-12-26 | Phase 8.3 | Cart transactions | Complete locally, not committed or deployed
+Fixed F12 and F16. The user approved Q4: add_to_cart gained set_many, which sets 1 to 25 dishes in one step or refuses them all. Still eight tools.
+Before, a group plan or past order went in dish by dish, so a refusal halfway lost the old cart. A failing test showed this first.
+Genie now makes one call and one revision, and a turn is back to at most eight tool calls. Any refusal leaves the cart and its preview alone.
+Order again on the tracking page now opens the chat and uses the same flow. It asks before replacing a cart and never orders.
+V05 passed: the cart survives a second login, and of two edits at once one wins whole. Contract, README and tool description updated.
+Entry on 914a456, Node 24.24.0: lint, types, build, 248/248 tests with VERIFY_ATLAS=1 and the Delhi replay.
+Exit: lint, types, build, 251/251 tests with VERIFY_ATLAS=1 and none skipped, the Delhi replay, and Edge journeys for 8.3, 7.9 and 7.10. Test accounts removed. No model calls.
+Limit: the live /mcp does not know set_many yet, so run npm run eval only after 8.9 deploys it.
+Not run: live model replies, npm run eval, Firefox, Safari, real phones.
+Next: user review and commit with approval, then Phase 8.4 in a new session. It needs a decision on Q3, how many a swap moves.
+Evidence: implementation-plans/08-3-cart-transactions.md#24-evidence-and-completion-record
