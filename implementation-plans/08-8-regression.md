@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-End-to-end testing and regression verification. **In progress** since 2026-12-26.
+End-to-end testing and regression verification. **Complete** on 2026-12-27. Release candidate: `9135ff5`.
 
 ## 2. Objective
 
@@ -60,7 +60,7 @@ Keep browser runs and the Atlas suite apart. They slowed each other enough to fa
 ## 11. Checklist
 
 - [x] **Verify** · Entry conditions in section 19
-- [ ] **External** · Your approval to commit the Phase 8 work
+- [x] **External** · Your approval to commit the Phase 8 work
 - [x] **Verify** · V18 fresh clone: `npm ci`, lint, types, tests and build on Node 24
 - [x] **Regress** · Full Atlas suite with none skipped, and the Delhi replay
 - [x] **Regress** · Guest journey: city, search, filters, menu, closed kitchen, sign-up
@@ -71,8 +71,8 @@ Keep browser runs and the Atlas suite apart. They slowed each other enough to fa
 - [x] **Verify** · V17 light, dark and system themes at 320, 375, 390, 768 and 1440 px
 - [x] **Verify** · V17 keyboard only: search, dialogs, chat, checkout and focus return
 - [x] **Verify** · Error page and approval dialog in dark mode
-- [ ] **External** · One real phone, if you can lend one to the check
-- [ ] **Docs** · Record the release candidate commit
+- [ ] **External** · One real phone, if you can lend one to the check. Not run, gap accepted by the user on 2026-12-27
+- [x] **Docs** · Record the release candidate commit
 - [ ] **Optional** · A CI workflow for lint, types, offline tests and build. None exists today
 
 ## 12. Edge cases and failures
@@ -204,8 +204,23 @@ The Decline fault was fixed here, not by reopening its phase, because it is one 
 
 **Not run:** a real phone, real Safari, screen readers, live model replies, `npm run eval`, your own look at the app.
 
-- **Release candidate commit:** _pending your approval to commit_
-- Completion (date, reviewer): _pending_
+**Repeat on the committed fixes, 2026-12-27, 9135ff5, Node 24.24.0.** A new clone, with npm itself also on Node 24. A first install had npm on Node 20 and was repeated.
+
+| Check | Result |
+|---|---|
+| `npm ci` | 376 packages, 0 vulnerabilities |
+| Lint, types, build | Passed. No tracked file changed |
+| Offline tests | 115 passed, 13 skipped as expected. Run on the first install |
+| Seed dry run | 120 restaurants, 3,000 dishes |
+| `VERIFY_ATLAS=1` | 304 passed, 0 failed, 0 skipped |
+| Delhi replay | Passed, zero orders |
+| Production start | Home 200, `/mcp` without a token 401, unknown page 404 |
+
+The browser journeys were not repeated. The `app`, `server` and `public` folders of the copy they ran on match 9135ff5. Both copies were deleted.
+
+- **Release candidate commit:** `9135ff525aca10fa72903f4893ec7537b1b5e925`, on `origin/main`. Later commits may change records only. A code change ends the freeze
+- Accepted by the user on 2026-12-27: no real phone check and no look at the app by the user yet. Both can be done on the live site in 8.9
+- Completion: 2026-12-27, automated checks by Claude, gaps accepted by the user
 
 ## 25. Next
 

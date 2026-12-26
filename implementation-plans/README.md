@@ -31,12 +31,12 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [8.5. Frontend sync](08-5-frontend-sync.md) | Session · 45–70 min | R6 | Complete | [Checks and limits](08-5-frontend-sync.md#24-evidence-and-completion-record) |
 | [8.6. MCP and integration](08-6-mcp-integration.md) | Session · 30–45 min | R3–R5 | Complete | [Checks and limits](08-6-mcp-integration.md#24-evidence-and-completion-record) |
 | [8.7. Evaluation harness](08-7-eval-harness.md) | Session · 20–30 min | R7 | Complete | [Checks and limits](08-7-eval-harness.md#24-evidence-and-completion-record) |
-| [8.8. Regression and release candidate](08-8-regression.md) | Session · 45–75 min | R1–R6, R8 | In progress | [Checks so far](08-8-regression.md#24-evidence-and-completion-record) |
+| [8.8. Regression and release candidate](08-8-regression.md) | Session · 45–75 min | R1–R6, R8 | Complete | [Checks and limits](08-8-regression.md#24-evidence-and-completion-record) |
 | [8.9. Deployment](08-9-deployment.md) | Session · 30–60 min | R4, R8 | Pending | — |
 | [8.10. Benchmark and submission](08-10-submission.md) | Session · 30–50 min | R7, R8 | Pending | — |
 | [9. Optional browser voice](09-voice.md) | Voice in before release, approved 2026-12-26 | §4 | Voice in complete locally. Voice out not built | [Checks and limits](09-voice.md#record) |
 
-Phase 8 rows were planned on 2026-12-26. 8.1 to 8.7 are complete locally. 8.8 has passed its checks and waits for a commit to name. Their estimates are AI session time, without your reviews and approvals. The [Phase 8 overview](08-0-overview.md) holds the order, findings, open decisions and submission checklist. Row 8 becomes Complete only after 8.10.
+Phase 8 rows were planned on 2026-12-26. 8.1 to 8.8 are complete. The release candidate is `9135ff5`. Their estimates are AI session time, without your reviews and approvals. The [Phase 8 overview](08-0-overview.md) holds the order, findings, open decisions and submission checklist. Row 8 becomes Complete only after 8.10.
 
 ## How to advance
 
