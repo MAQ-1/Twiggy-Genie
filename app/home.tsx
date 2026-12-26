@@ -97,7 +97,7 @@ function CheckoutReview({ account, ended, initial }: {
     {(preview || !initial) && <form onSubmit={submit}>
       {!preview ? <>
         <label>Confirmation ID from your assistant<input spellCheck={false} autoComplete="off" required name="confirmationId" /></label>
-        <button disabled={busy}>Review order</button>
+        <div className="actions"><button disabled={busy}>Review order</button></div>
       </> : <>
         <h3>{preview.stage === "second" ? "Confirm again for orders above ₹2,000" : "Confirm your order"}</h3>
         <strong>{preview.restaurantName}</strong>
@@ -105,9 +105,11 @@ function CheckoutReview({ account, ended, initial }: {
         <p>₹{preview.total} · {preview.etaMinutes} min · {preview.address.line}, {preview.address.city}</p>
         <small>Expires {new Date(preview.expires).toLocaleTimeString()}</small>
         {preview.warnings.map(w => <label key={w}><input style={{width:"auto"}} type="checkbox" name="budget" required /> {w} I accept.</label>)}
+        <div className="actions">
         <button value="yes" disabled={busy}>{preview.stage === "second" ? "Approve again" : "Approve checkout"}</button>
         <button formNoValidate disabled={busy} value="no" className="link">Decline</button>
         {!initial && <button type="button" disabled={busy} className="link" onClick={() => setPreview(null)}>Back</button>}
+        </div>
       </>}
     </form>}
     {notice && <p role="status">{notice}</p>}
@@ -256,8 +258,8 @@ export default function Home({ discovery }: { discovery: Discovery }) {
           </>}
           {(account || signup) && <ProfileFields value={account?.profile} city={discovery?.city} />}
           {failed && <p role="alert">{failed}</p>}
-          <button aria-busy={entering}>{entering ? <><span className="spin" />{signup ? "Creating account…" : "Logging in…"}</>
-            : account ? "Save profile" : signup ? "Create account" : "Log in"}</button>
+          <div className="actions"><button aria-busy={entering}>{entering ? <><span className="spin" />{signup ? "Creating account…" : "Logging in…"}</>
+            : account ? "Save profile" : signup ? "Create account" : "Log in"}</button></div>
         </form>
         {!account && <button className="link" onClick={() => { setSignup(!signup); setNotice(""); setFailed(""); }}>
           {signup ? "Already registered? Log in" : "New to Twiggy? Create account"}</button>}

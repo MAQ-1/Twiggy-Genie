@@ -60,7 +60,7 @@ export function Header({
             onClick={() => (signedIn ? open() : chooseCity())}
           >
             <MapPin />
-            {city ?? "City"}
+            <span>{city ?? "City"}</span>
             <ChevronDown />
           </button>
         </div>

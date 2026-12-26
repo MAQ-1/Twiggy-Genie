@@ -81,25 +81,29 @@ export function Basket({
       ) : (
         <>
           <h3>{c.restaurantName}</h3>
-          <Lines cart={c} menus={menus} actions={actions} />
-          <div className="row total">
-            Subtotal <strong>₹{c.total}</strong>
-          </div>
-          <Budget total={c.total} budget={budget} />
-          <p>
-            <Clock3 /> {c.etaMinutes} min
-          </p>
-          <p>
-            <MapPin /> {c.address.line}, {c.address.city}
-          </p>
-          {c.warnings.map((w) => (
-            <p role="alert" key={w}>
-              {w}
+          <div className="scroll">
+            <Lines cart={c} menus={menus} actions={actions} />
+            <p>
+              <Clock3 /> {c.etaMinutes} min
             </p>
-          ))}
-          <button className="wide" disabled={actions.locked} onClick={checkout}>
-            Proceed to checkout
-          </button>
+            <p>
+              <MapPin /> {c.address.line}, {c.address.city}
+            </p>
+            {c.warnings.map((w) => (
+              <p role="alert" key={w}>
+                {w}
+              </p>
+            ))}
+          </div>
+          <div className="basketEnd">
+            <div className="row total">
+              Subtotal <strong>₹{c.total}</strong>
+            </div>
+            <Budget total={c.total} budget={budget} />
+            <button className="wide" disabled={actions.locked} onClick={checkout}>
+              Proceed to checkout
+            </button>
+          </div>
         </>
       )}
     </div>

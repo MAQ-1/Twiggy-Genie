@@ -31,6 +31,7 @@ Genie answers a cart change with an interactive card instead of plain text.
 
 - 161/161 tests, run in parallel parts. Two are new. One more assertion was then added for swaps, and its case was rerun and passed.
 - Edge: add, budget banner, card stepper, an edit from another tab, Preview Cart, reload, then one confirmed order. No sideways scrolling or cut-off text. Test accounts removed.
+- `npm run eval` with Muse alone, against the live `/mcp`: 36/40 and 16/16, zero violations, about ₹0.77. Same score and same four misses (5, 15, 29, 34) as the previous run. Mean time per original case was 4.4 s, down from 11.1 s. The card cannot explain that. The Mumbai region move is the likely cause but was not isolated. [Results](../docs/evaluations.md).
 - One browser run stalled at login and did not recur. The cause was not found.
 - Known before this change: opening the chat in the moment before the account loads closes it again, because `Genie` is keyed by account in `app/home.tsx`.
-- Not run: `npm run eval`, the Delhi replay, live model replies, Node 24, Safari, Firefox and real phones. Not committed or deployed.
+- Not run: the Delhi replay, live model replies in the browser, Node 24, Safari, Firefox and real phones. The code is on main as bbb7cad. The card has not been checked on the live site.

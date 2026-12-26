@@ -39,7 +39,9 @@ Phase 7.8 · Stitch frontend · Complete locally
 Five Stitch designs live in the app on real data. 136/136 tests and five browser journeys passed.
 Not committed or deployed.
 Phase 7.9 · Genie cart card · Complete locally
-Cart changes in chat show a live card with a Preview Cart button. 161/161 tests passed. Not committed or deployed.
+Cart changes in chat show a live card with a Preview Cart button. 161/161 tests passed. On main as bbb7cad, live site not checked.
+UI polish · Scrollbars, logo contrast and fixed panel actions · Complete locally
+Frontend only. 161/161 tests and browser checks at four sizes passed. Not committed or deployed.
 Phase 9 · Voice in · Complete locally, built before Phase 8 with approval
 Mic button in Genie. Voice out not built. 159/159 tests passed. Not committed or deployed.
 Phase 8 is pending.
@@ -499,13 +501,29 @@ Not run: a person on a real microphone, spoken Hinglish, Safari, Firefox, phones
 Next: try it by voice in English and Hinglish, commit and deploy with approval, then Phase 8.
 Evidence: implementation-plans/09-voice.md#record
 
-2026-12-26 | Phase 7.9 | Genie cart changes shown as a live card | Complete locally, not committed or deployed
+2026-12-26 | Phase 7.9 | Genie cart changes shown as a live card | Complete, on main as bbb7cad
 Replies that change the cart now carry the stored cart and what changed. The chat draws a card with photos, quantities,
 subtotal, delivery time, a warning banner and Preview Cart, which closes Genie and opens checkout.
 The newest card follows the live cart. Earlier ones shrink to one line. MCP, routes, cart rules and checkout unchanged.
 Entry: lint, types, 159/159 tests with VERIFY_ATLAS=1. Exit on Node 20.19.3: lint, types, build, 161/161 tests.
 Edge journeys on the production build at 1280, 390 and 320 px. Test accounts removed.
-Not run: npm run eval, the Delhi replay, live model replies, Node 24, Safari, Firefox, real phones.
+npm run eval with Muse alone: 36/40 and 16/16, zero violations, about ₹0.77. Same four misses as before. App ledger ₹9.16 of ₹50.
+Not run: the Delhi replay, live model replies in the browser, Node 24, Safari, Firefox, real phones.
 Problem: opening the chat before the account loads closes it again. This is older than the card. Not fixed.
-Next: user review, commit and deploy with approval, then Phase 8.
+Next: commit the new eval results and records, check the card on the live site, then Phase 8.
 Evidence: implementation-plans/07-9-cart-card.md#record
+
+2026-12-26 | UI polish | Scrollbars, logo contrast, fixed panel actions | Complete locally, not committed or deployed
+Not a phase. Server, API, MCP, routes and checkout rules unchanged.
+Logo: the global button hover rule painted dark green behind dark green text, 1.36:1. The logo is now cream on a green pill
+in every state. That rule no longer outranks a button's own colours, which also fixed Back and the selected diet chip.
+Scrollbars: 6px, rounded, no arrows, clear track. Firefox gets its own thin style.
+Dialogs, cart drawer and menu cart: the header and main action stay put while the content scrolls. The page behind does not move.
+Header: one row from 320 to 1440 px with the longest city name. The hero photo no longer adds a brief sideways scrollbar.
+The browser tab icon now matches the logo.
+Entry on Node 20.19.3: lint, types, 85 passed and 6 Atlas tests skipped.
+Exit: lint, types, build, 161/161 tests with VERIFY_ATLAS=1. Only CSS breakpoints changed after the tests.
+Edge at 1440, 820, 375 and 320 px: contrast, hover, scrolling, dialogs, cart, checkout and Genie. Test accounts removed.
+When the Atlas tests ran at the same time, signup took over 12 s and the browser run timed out. It passed alone.
+Not run: Firefox, Safari, real phones, Node 24, the assistant approval dialog, live model replies.
+Next: user review, commit and deploy with approval, then Phase 8.

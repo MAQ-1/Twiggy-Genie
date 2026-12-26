@@ -40,8 +40,15 @@ export function Panel({
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
+    // Locking the page hides its scrollbar. Keep that width so nothing behind the dialog moves.
+    const { body, documentElement } = document;
+    const before = body.style.paddingRight;
+    body.style.paddingRight = window.innerWidth - documentElement.clientWidth + "px";
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      body.style.paddingRight = before;
+    };
   }, []);
   return (
     <dialog ref={ref} className={drawer ? "drawer" : undefined} onCancel={close} aria-label={title}>
@@ -51,7 +58,7 @@ export function Panel({
           <X />
         </button>
       </div>
-      {children}
+      <div className="panelBody scroll">{children}</div>
     </dialog>
   );
 }
