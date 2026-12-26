@@ -1,22 +1,27 @@
 "use client";
 
 import { X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 export function Logo() {
   return (
-    <svg className="logo" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-      <rect width="28" height="28" rx="8" fill="#153D35" />
-      <path d="M9 19C9 13.5 13.5 9 19 9C19 14.5 14.5 19 9 19Z" fill="#BFE3BD" />
-      <circle cx="18.5" cy="18.5" r="2.2" fill="#DCD2EB" />
+    <svg className="logo" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+      <rect width="30" height="30" rx="9" fill="#3d5c3f" />
+      <path d="M8 20C8 13.4 13.4 8 20 8C20 14.6 14.6 20 8 20Z" fill="#BECF99" />
+      <circle cx="20" cy="20" r="2.6" fill="#F1EBAB" />
     </svg>
   );
 }
+
 export function GenieMark() {
   return (
     <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="#BFE3BD" />
-      <circle cx="18.5" cy="5.5" r="1.5" fill="#DCD2EB" />
+      <path
+        d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"
+        fill="#DCE4AB"
+      />
+      <circle cx="19" cy="5" r="1.8" fill="#F1EBAB" />
     </svg>
   );
 }
@@ -33,7 +38,6 @@ export function Panel({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  // Closing before React removes the dialog lets the browser return focus to the opener.
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -54,23 +58,33 @@ export function Panel({
 
 export function SectionHead({ title, hint, children }: { title: string; hint?: string; children?: ReactNode }) {
   return (
-    <div className="sectionHead">
+    <motion.div
+      className="sectionHead"
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, ease: [0.2, 0, 0, 1] }}
+    >
       <div>
         <h2>{title}</h2>
         {hint && <p>{hint}</p>}
       </div>
       {children}
-    </div>
+    </motion.div>
   );
 }
 
-// Also used for errors, with an action to recover.
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="empty">
+    <motion.div
+      className="empty"
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <h2>{title}</h2>
       {children}
-    </div>
+    </motion.div>
   );
 }
 
@@ -78,8 +92,28 @@ export function Skeleton({ cards = 6 }: { cards?: number }) {
   return (
     <div role="status" aria-label="Loading menus" className="grid three">
       {Array.from({ length: cards }, (_, i) => (
-        <div key={i} className="skeleton" />
+        <motion.div
+          key={i}
+          className="skeleton"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: i * 0.06, duration: 0.4 }}
+        />
       ))}
     </div>
+  );
+}
+
+/** Animated section wrapper — fades + slides up on scroll. */
+export function FadeSection({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.55, ease: [0.2, 0, 0, 1], delay }}
+    >
+      {children}
+    </motion.div>
   );
 }

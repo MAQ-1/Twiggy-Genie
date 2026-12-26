@@ -1,4 +1,7 @@
+"use client";
+
 import { CheckCircle2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Meal, Restaurant, type Actions, type Venues } from "./discovery";
 import { Reply } from "./reply";
 import type { Update } from "./stream";
@@ -7,7 +10,6 @@ type Props = {
   menus?: Venues;
   actions: Actions;
   suggestion?: string;
-  // The confirmation the user can still approve.
   confirmation?: string;
   review: () => void;
   orders: (id?: string) => void;
@@ -15,7 +17,12 @@ type Props = {
 
 function Step({ activity: a }: { activity: NonNullable<Update["activity"]> }) {
   return (
-    <details className="activity">
+    <motion.details
+      className="activity"
+      initial={{ opacity: 0, x: -8 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.25 }}
+    >
       <summary>
         {a.state === "Completed" && <CheckCircle2 />}
         {a.label} · {a.state}
@@ -26,7 +33,7 @@ function Step({ activity: a }: { activity: NonNullable<Update["activity"]> }) {
       {a.state === "Completed" && ["preview_order", "add_to_cart"].includes(a.name) && (
         <small>Diet and declared allergens verified</small>
       )}
-    </details>
+    </motion.details>
   );
 }
 
@@ -44,7 +51,12 @@ function Answer({ line, menus, actions, suggestion, confirmation, review, orders
   });
   const tracking = line.text?.match(/^(?:Order placed · )?([a-f0-9-]{36})(?: · [A-Z_]+)?$/);
   return (
-    <div className="reply">
+    <motion.div
+      className="reply"
+      initial={{ opacity: 0, y: 12, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.32, ease: [0.2, 0, 0, 1] }}
+    >
       {line.error ? (
         <p role="alert">{line.error}</p>
       ) : line.dishId && cards[0] ? (
@@ -65,20 +77,30 @@ function Answer({ line, menus, actions, suggestion, confirmation, review, orders
       )}
       {tracking && <button onClick={() => orders(tracking[1])}>Open live tracker</button>}
       {line.orders && <button onClick={() => orders()}>Check Orders</button>}
-    </div>
+    </motion.div>
   );
 }
 
 export function Thread({ messages, ...props }: Props & { messages: Update[] }) {
-  return messages.map((line, i) =>
-    line.activity ? (
-      <Step key={i} activity={line.activity} />
-    ) : line.mine ? (
-      <p key={i} className="mine">
-        {line.text}
-      </p>
-    ) : (
-      <Answer key={i} line={line} {...props} />
-    ),
+  return (
+    <AnimatePresence initial={false}>
+      {messages.map((line, i) =>
+        line.activity ? (
+          <Step key={i} activity={line.activity} />
+        ) : line.mine ? (
+          <motion.p
+            key={i}
+            className="mine"
+            initial={{ opacity: 0, x: 20, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
+          >
+            {line.text}
+          </motion.p>
+        ) : (
+          <Answer key={i} line={line} {...props} />
+        ),
+      )}
+    </AnimatePresence>
   );
 }

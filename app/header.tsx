@@ -1,4 +1,7 @@
+"use client";
+
 import { ArrowLeft, ChevronDown, MapPin, Search, ShoppingBag, UserRound } from "lucide-react";
+import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { Logo } from "./ui";
 
@@ -9,9 +12,15 @@ export function CartButton({ count, showCart }: { count: number; showCart: () =>
     <button className="bag" aria-label={"Cart, " + count + (count === 1 ? " item" : " items")} onClick={showCart}>
       <ShoppingBag />
       <span className="bagLabel">Cart</span>
-      <span className="count" key={count}>
+      <motion.span
+        className="count"
+        key={count}
+        initial={{ scale: 1.5 }}
+        animate={{ scale: 1 }}
+        transition={{ type: "spring", stiffness: 400, damping: 18 }}
+      >
         {count}
-      </span>
+      </motion.span>
     </button>
   );
 }
@@ -55,13 +64,20 @@ export function Header({
             <ChevronDown />
           </button>
         </div>
+
         <nav aria-label="Primary navigation">
           {tabs.map(({ name, go, disabled }) => (
-            <button key={name} aria-current={name === tab ? "page" : undefined} disabled={disabled} onClick={go}>
+            <button
+              key={name}
+              aria-current={name === tab ? "page" : undefined}
+              disabled={disabled}
+              onClick={go}
+            >
               {name}
             </button>
           ))}
         </nav>
+
         <div className="end">
           <button className="searchLink" onClick={search}>
             <Search />
@@ -111,7 +127,9 @@ export function Footer({ city, links }: { city?: string; links: [string, () => v
     <footer>
       <div className="wrap">
         <p>
-          <strong>Twiggy</strong> {city && "• " + city + " "}• Powered by Genie
+          <strong>Twiggy</strong>
+          {city && " • " + city}
+          {" • "}Powered by Genie
         </p>
         <div>
           {links.map(([name, go]) => (
