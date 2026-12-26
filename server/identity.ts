@@ -1,17 +1,27 @@
 import "server-only";
 import { checkout, decision } from "./checkout";
 import { Refusal } from "./refusal";
-import { argon2, createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { isDeepStrictEqual, promisify } from "node:util";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+import { argon2id } from "@noble/hashes/argon2";
 import { MongoServerError, type Db, type Filter, type ObjectId, type UpdateFilter, type WithId } from "mongodb";
 import { z } from "zod";
 import { effective, evalRequest, limits, profile, tighten, type Profile, type Rules } from "./policy";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const secret = () => randomBytes(32).toString("base64url");
-const derive = promisify(argon2);
-function passwordHash(message: string, nonce: string) {
-  return derive("argon2id", { message, nonce, memory: 65536, passes: 3, parallelism: 4, tagLength: 32 });
+function passwordHash(message: string, nonce: string): Promise<Buffer> {
+  // argon2id from @noble/hashes is synchronous; wrap in a promise to keep the
+  // same async interface as the previous node:crypto argon2 promisify call.
+  return Promise.resolve(
+    Buffer.from(
+      argon2id(
+        Buffer.from(message),
+        Buffer.from(nonce),
+        { m: 65536, t: 3, p: 4, dkLen: 32 },
+      ),
+    ),
+  );
 }
 
 export const lifetime = 7 * 86400;
