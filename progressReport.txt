@@ -50,12 +50,14 @@ Header search · Typing, live suggestions and one search shared with Explore · 
 Frontend only. 177/177 tests and browser checks passed. Not committed or deployed.
 Phase 9 · Voice in · Complete locally, built before Phase 8 with approval
 Mic button in Genie. Voice out not built. 159/159 tests passed. Not committed or deployed.
-Phase 8 is pending.
+Phase 8 · Release · In progress, split into 8.1 to 8.10
+Phase 8.1 · Safety capture and limits · Complete locally
+Allergies and limits are read without a model. 243/243 tests passed. Not committed or deployed.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
 Commit and deploy when the user approves. On Vercel set AICREDITS_MODEL=meta/muse-ember-1.1 and add GROQ_API_KEY.
-Then Phase 8, release and handoff. Start with ARCHITECTURE.md.
+Then Phase 8.2, account isolation and privacy. Order and open decisions are in implementation-plans/08-0-overview.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -577,3 +579,15 @@ Exit: lint, types, build, 177/177 tests with VERIFY_ATLAS=1. After them only the
 Edge on the production build at 1440, 1220, 820, 390 and 320 px, guest and signed in, light and dark. Test account removed. No model calls.
 Not run: Firefox, Safari, real phones, Node 24, live Genie replies.
 Next: user review, commit and deploy with approval, then Phase 8.
+
+2026-12-26 | Phase 8.1 | Safety capture and limits | Complete locally, not committed or deployed
+Fixed F01 to F07 and built M1. Reactions, intolerances and every known food are read without a model. No model failure or daily limit loses an allergy.
+An unsure allergy leaves the food out and asks one question, as the user chose. With no food named, that chat adds and checks out nothing until answered.
+Negated, quoted and questioning limits are ignored. "Don't go over 300" and "300 including delivery" are read. Of two limits the stricter one holds.
+Merging, commerce, MCP tools and frontend unchanged. Contract updated.
+Entry on c3a8e97, Node 24.24.0: lint, types, build, 177/177 tests with VERIFY_ATLAS=1.
+Exit: lint, types, build, 243/243 tests with VERIFY_ATLAS=1 and none skipped, the Delhi replay and an Edge check with no model keys. Test accounts removed. No model calls.
+Now stricter: "no mustard" or "no sesame" pauses ordering, because Twiggy can't check those foods.
+Not run: live model replies, Firefox, Safari, real phones.
+Next: user review and commit with approval, then Phase 8.2 in a new session.
+Evidence: implementation-plans/08-1-safety-capture.md#24-evidence-and-completion-record

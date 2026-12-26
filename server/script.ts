@@ -10,6 +10,8 @@ const hindiWords: Record<string, string> = {
   झींगा: "jhinga", सोया: "soya", ग्लूटेन: "gluten", गेहूं: "wheat", गेहूँ: "wheat", मैदा: "maida", मछली: "fish",
   मांस: "meat", मीट: "meat", नहीं: "nahi", नही: "nahi", मत: "mat", बिना: "bina", खाता: "khata", खाती: "khati", खाते: "khate",
   चलेगा: "chalega", चाहिए: "chahiye", डालना: "daalna", और: "aur", या: "ya", मुझे: "mujhe", मैं: "main", से: "se", है: "hai", तक: "tak",
+  दिक्कत: "dikkat", तकलीफ: "takleef", परेशानी: "pareshani", समस्या: "problem", प्रॉब्लम: "problem", रिएक्शन: "reaction", खुजली: "khujli", उल्टी: "ulti",
+  शायद: "shayad", खाने: "khane", पीने: "peene",
 };
 export function latin(text: string) {
   return text

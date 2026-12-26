@@ -1,20 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  allergyAnswer,
   approves,
   asksAbout,
   claimsAllergy,
+  deniesAllergy,
   explicitRules,
+  hasAllergy,
   hinglish,
   liftsLimit,
   mentionsDiet,
+  namedAllergy,
   newLimit,
   onlyNamesDish,
   removeCount,
   statedAllergens,
+  statedLimits,
   trimAllergen,
+  unsureAllergy,
 } from "../server/statements";
 import { menuPhrase, withoutDishNames } from "../server/catalogue";
+import { normalize } from "../server/policy";
 import { interpretRequest } from "../server/request";
 import { followUp, politeRequest } from "../server/genie";
 
@@ -227,4 +234,167 @@ test("Hinglish refusals, meat and vegan statements tighten restrictions", () => 
   assert.deepEqual(explicitRules("I'm not vegan"), {});
   for (const text of ["I don't eat meat", "non-veg nahi khata", "no non-veg please"])
     assert.equal(explicitRules(text).diet, "veg", text);
+});
+
+test("reactions and intolerances count as allergies", () => {
+  const cases: [string, string[]][] = [
+    ["Peanuts make me swell up", ["peanuts"]],
+    ["Peanuts give me a reaction", ["peanuts"]],
+    ["I cannot tolerate dairy", ["dairy"]],
+    ["I react badly to shellfish", ["shellfish"]],
+    ["I can't digest milk", ["milk"]],
+    ["I can’t digest milk", ["milk"]],
+    ["I get hives from eggs", ["eggs"]],
+    ["peanuts could kill me", ["peanuts"]],
+    ["I have celiac disease", ["gluten"]],
+    ["I'm coeliac", ["gluten"]],
+    ["kaju se problem hoti hai", ["kaju"]],
+    ["mujhe doodh se dikkat hai", ["doodh"]],
+    ["मुझे दूध से दिक्कत है", ["doodh"]],
+    ["doodh khane se pet dard hota hai", ["doodh"]],
+    ["doodh hazam nahi hota", ["doodh"]],
+    ["My throat closes when I eat peanuts", ["peanuts"]],
+    ["When I eat eggs I get a rash", ["eggs"]],
+    ["dairy doesn't agree with me", ["dairy"]],
+    ["milk and eggs make me sick", ["eggs", "milk"]],
+    ["peanut butter gives me hives", ["peanut"]],
+    ["Prawn curry gives me hives", ["prawn"]],
+    ["I'm sensitive to gluten", ["gluten"]],
+    ["I've got a problem with dairy and eggs", ["dairy", "eggs"]],
+    ["fish curry makes me vomit", ["fish"]],
+    ["Is this ok? Peanuts give me a reaction", ["peanuts"]],
+    ["Peanuts make me sick but I love eggs", ["peanuts"]],
+  ];
+  for (const [text, expected] of cases) {
+    assert(claimsAllergy(text), text);
+    assert.deepEqual(explicitRules(text), { allergens: explicitRules(text).allergens }, text);
+    assert.deepEqual([...(explicitRules(text).allergens ?? [])].sort(), expected, text);
+  }
+  assert.deepEqual(normalize(["celiac", "Coeliac disease"]), { excluded: ["gluten"], unsupported: [] });
+  // A food Twiggy can't check is still named, so ordering can pause.
+  assert.equal(namedAllergy("Kiwi gives me hives"), "Kiwi");
+  assert.equal(namedAllergy("I react badly to kiwi"), "kiwi");
+  assert.equal(namedAllergy("I might be allergic to something"), undefined);
+  assert.equal(namedAllergy("it gives me a rash"), undefined);
+  assert(claimsAllergy("it gives me a rash"));
+});
+
+test("avoiding a food reads every food Twiggy knows", () => {
+  const cases: [string, string[]][] = [
+    ["No peanuts or cashews please", ["cashews", "peanuts"]],
+    ["I cannot eat cashews", ["cashews"]],
+    ["no cashews", ["cashews"]],
+    ["avoid almonds", ["almonds"]],
+    ["no peanuts, cashews or prawns", ["cashews", "peanuts", "prawns"]],
+    ["wheat free lunch", ["wheat"]],
+    ["bina kaju ke", ["kaju"]],
+    ["काजू नहीं चाहिए", ["kaju"]],
+    ["My son can't have nuts", ["nuts"]],
+    ["my friend is allergic to eggs", ["eggs"]],
+  ];
+  for (const [text, expected] of cases) assert.deepEqual(statedAllergens(text).sort(), expected, text);
+});
+
+test("ordinary sentences never become an allergy", () => {
+  for (const text of [
+    "Does this contain peanuts?",
+    "I love peanuts",
+    "Egg Biryani",
+    "no onion, egg biryani please",
+    "I'm not allergic to milk",
+    "I don't have an allergy",
+    "I don't have a nut allergy",
+    "I'm not lactose intolerant",
+    "I don't have celiac disease",
+    "Pizza is making me happy",
+    "the traffic is killing me",
+    "The delivery was a problem",
+    "I have a problem with my egg fried rice order",
+    "peanuts give me energy",
+    "peanuts don't make me sick",
+    "eggs never give me hives",
+    "doodh se problem nahi hai",
+    "Can eggs make me sick?",
+    "will this make me sick?",
+    "I'm sick of eggs",
+    "I can't handle spicy food",
+    "no paneer please",
+    "this heat makes me tired, show me something cold",
+    "butter chicken makes me happy",
+    "I can't wait for the egg roll",
+    "milk cake dikhao",
+  ]) {
+    assert(!claimsAllergy(text), text);
+    assert.deepEqual(explicitRules(text), {}, text);
+  }
+});
+
+test("an unsure allergy is told apart from a certain one", () => {
+  for (const text of [
+    "I might be allergic to nuts", "nut allergy maybe", "I think I'm allergic to eggs", "I'm allergic to eggs, I think",
+    "not sure if I'm allergic to milk", "I don't know if I'm allergic to soy", "shayad mujhe doodh se allergy hai", "I might be allergic to something",
+  ])
+    assert(unsureAllergy(text), text);
+  for (const text of [
+    "I'm allergic to nuts", "peanuts could kill me", "I'm allergic to nuts, maybe show me a dosa", "maybe a dosa", "I might want nuts",
+  ])
+    assert(!unsureAllergy(text), text);
+  assert.deepEqual(explicitRules("I might be allergic to nuts").allergens, ["nuts"]);
+  for (const text of ["no allergies", "I don't have any allergies", "I'm not allergic to anything", "false alarm", "koi allergy nahi hai"])
+    assert(deniesAllergy(text), text);
+  for (const text of ["I'm not allergic to milk", "no allergies except peanuts", "no", "do you check allergies?", "I'm allergic to nuts"])
+    assert(!deniesAllergy(text), text);
+  for (const text of ["I have an allergy", "I might be allergic to something", "I'm allergic to something, what can I eat?", "it gives me a rash"])
+    assert(hasAllergy(text), text);
+  for (const text of ["what allergens do you check?", "which allergens can I filter by?", "do you handle allergies?", "I have no allergies"])
+    assert(!hasAllergy(text), text);
+  assert.deepEqual(allergyAnswer("peanuts"), ["peanuts"]);
+  assert.deepEqual(allergyAnswer("I think nuts and milk"), ["nuts", "milk"]);
+  assert.deepEqual(allergyAnswer("shayad kaju"), ["kaju"]);
+  for (const text of ["paneer dish dikhao", "add egg biryani", "dosa", "are nuts ok?"]) assert.equal(allergyAnswer(text), undefined, text);
+});
+
+test("only a limit the user means is read", () => {
+  const price = (value: number, inclusive = false) => ({ price: { value, inclusive } });
+  const minutes = (value: number, inclusive = true) => ({ minutes: { value, inclusive } });
+  const cases: [string, object][] = [
+    ["Keep it under ₹300, not under ₹500", price(300)],
+    ["keep it under 300 not under 500", price(300)],
+    ["not under 500 but under 300", price(300)],
+    ["Don't change my limit to under ₹600", {}],
+    ["don’t change it from under 300 to under 600", {}],
+    ["within 30 minutes, not within 60 minutes", minutes(30)],
+    ["under 600 nahi, under 300", price(300)],
+    ["Is this under ₹500?", {}],
+    ["Does it arrive within 60 minutes?", {}],
+    ["can it arrive within 60 minutes?", {}],
+    ["Is this ok? under 300 please", price(300)],
+    ["What can I get under ₹900?", price(900)],
+    ["₹300 including delivery", price(300, true)],
+    ["total 300 all inclusive", price(300, true)],
+    ["300 all in", price(300, true)],
+    ["under 300 including delivery", price(300)],
+    ["don't go over 300", price(300, true)],
+    ["never above 300", price(300, true)],
+    ["can't spend more than 300", price(300, true)],
+    ["nothing over 300 please", price(300, true)],
+    ["₹300 se zyada nahi", price(300, true)],
+    ["no more than 30 minutes", minutes(30)],
+    ["Under ₹300 or maybe under ₹400", price(300)],
+    ["Earlier I said under 600 but now under 300", price(300)],
+    ["Earlier I said under 300 but now under 600", price(600)],
+    ["My friend's budget is under 900", {}],
+    ["my sister said \"under 900\" to me", {}],
+    ["no peanuts under 300", { ...price(300), allergens: ["peanuts"] }],
+    ["not spicy under 300", price(300)],
+    ["dinner for my friend under 300", price(300)],
+  ];
+  for (const [text, expected] of cases) assert.deepEqual(explicitRules(text), expected, text);
+  for (const text of ["300", "biryani 300", "I can't eat more than 2 rotis", "I don't mind going over 300", "it was 300 yesterday"])
+    assert.deepEqual(explicitRules(text), {}, text);
+  assert.deepEqual(statedLimits("Under ₹300 or maybe under ₹400").conflicts, ["price"]);
+  assert.deepEqual(statedLimits("Keep it under ₹300, not under ₹500").conflicts, []);
+  // A limit the user only mentioned must not come back through the model either.
+  assert.deepEqual(statedLimits("Is this under ₹500?").mentioned, [{ kind: "price", value: 500 }]);
+  assert.deepEqual(statedLimits("under ₹500").mentioned, []);
 });

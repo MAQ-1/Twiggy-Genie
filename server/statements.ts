@@ -106,7 +106,7 @@ const noMeat =
 // "Is this vegetarian?" asks about a dish. It is not a statement about the user, unless they make one too.
 export function asksAbout(text: string) {
   const said = text.trim().replace(/^(?:(?:ok(?:ay)?|so|and|wait|but|hey|hi)[, ]+)+/i, "");
-  if (/\b(?:i|i['’]?m|mujhe|main|we|no|without|avoid|bina)\b|allerg|intoleran/i.test(said)) return false;
+  if (/\b(?:i|i['’]?m|mujhe|main|we|no|without|avoid|bina)\b/i.test(said) || claimsAllergy(said)) return false;
   return (
     /^(?:is|are|was|does|do|did|has|will)(?:n['’]?t)? (?:this|that|it|these|those|the|my)\b/i.test(said) ||
     /^(?:kya )?(?:isme(?:in)?|is me|yeh|ye)\b/i.test(said) ||
@@ -129,6 +129,85 @@ const others =
 // Also food names. Read only directly after "allergic to".
 const foods = "(?:paneer|cheese|ghee|butter|curd|tofu|soybeans?|fish|seafood|crabs?|lobsters?|mushrooms?)";
 const anyAllergen = `(?:${allergens}|${others}|${foods})`;
+// What an avoidance phrase can name. "No paneer" is a preference, so foods stay out.
+const avoidable = `(?:${allergens}|${others})`;
+
+// Reactions said without the word allergy: "peanuts make me swell up", "doodh se dikkat hai".
+const some = "(?:(?:the|any|all|some|raw|fresh|even|cow['’]?s?|plain)\\s+)*";
+const oneFood = `${some}\\b${anyAllergen}\\b(?:\\s+(?:products?|items?|based food|oil|stuff)\\b)?`;
+const foodList = `${oneFood}(?:(?:\\s*[,&/]\\s*(?:(?:and|or)\\s+)?|\\s+(?:and|or|aur|ya)\\s+)${oneFood})*`;
+const eating = "(?:(?:eat(?:ing)?|ate|have|having|had|drink(?:ing)?|drank|consum(?:e|ing)|touch(?:ing)?|smell(?:ing)?)\\s+)";
+const adverbs =
+  "(?:\\s+(?:always|usually|often|sometimes|really|also|just|literally|can|could|will|would|might|may|probably|definitely|nearly|almost|is|are|have|has|seems? to|tends? to))*";
+// These only describe a body reacting. The milder ones need a known food beside them.
+const strong = "(?:swell(?:s|ing)?|hives|rash(?:es)?|itch(?:y|es|ing)?|anaphyla\\w+|(?:allergic )?reactions?|break(?:ing)? out)";
+const mild =
+  "(?:sick|ill|unwell|vomit(?:ing)?|throw(?:ing)? up|nause\\w+|bloat(?:ed|ing)?|(?:stomach ?|tummy ?)?(?:aches?|cramps)|diarrh?oea|migraines?|choke|faint|wheez\\w+)";
+const trouble = "(?:trouble|problems?|issues?)";
+const throat = "throat\\s+(?:clos(?:es?|ing)|swells?|itch(?:es)?|tightens?)";
+const makes = (effect: string) =>
+  `(?:ma(?:kes?|king|de)\\s+(?:me|my \\w+)(?:\\s+(?:feel|get|really|very|so|a bit|quite))*\\s+${effect}|` +
+  `(?:g[ia]ves?|giving|caus(?:es?|ed|ing)|trigger(?:s|ed)?)\\s+me\\s+(?:(?:an?|some|bad|severe|mild|nasty|horrible|terrible|serious|really|skin)\\s+)*${effect})\\b`;
+const harms =
+  "(?:kill(?:s|ed)?\\s+me|(?:do|does)(?:\\s+not|n['’]?t)\\s+(?:agree|sit(?:\\s+well)?)\\s+with\\s+me|" +
+  "(?:is|are)\\s+(?:an?\\s+)?(?:(?:big|real|serious|very|really)\\s+)*(?:problem|dangerous|poison(?:ous)?|deadly)\\s+(?:for|to)\\s+me|" +
+  "(?:upsets?|irritates?)\\s+my\\s+\\w+|(?:sends?|sent|puts?)\\s+me\\s+(?:to|in)\\s+(?:the\\s+)?hospital)\\b";
+const denied = "(?<!(?:n['’]?t|\\b(?:not|never|no|dont))\\s+(?:\\w+\\s+){0,2})";
+const badly = "(?:(?:very|really|so|quite|badly|poorly|severely|strongly|terribly|bad)\\s+)*";
+const reacts = `\\b${denied}(?:react(?:s|ed)?|reactions?)\\s+${badly}(?:to|from|with|after)\\s+`;
+const reactions = [
+  `${foodList}(?:\\s+(?:curry|biryani|rolls?|rice|masala|fry|sauce|dish(?:es)?))?${adverbs}\\s+(?:${makes(`(?:${strong}|${mild}|${trouble}|close)`)}|${harms})`,
+  `${reacts}${eating}?${foodList}`,
+  `(?:\\b(?:can|could|do|does)\\s*not|\\b(?:ca|could|do|does)n['’]?t|unable to|not able to|\\bnever)\\s+(?:(?:really|even|properly|seem to)\\s+)*(?:tolerate|digest|handle|process)\\s+${foodList}`,
+  `\\bsensitiv(?:e|ity)\\s+to\\s+${foodList}`,
+  `${foodList}\\s+sensitiv(?:e|ity)\\b`,
+  `\\b${denied}(?:${strong}|${mild}|${throat})(?:\\s+\\w+){0,3}?\\s+(?:from|after|when|whenever|if|because of|due to)\\s+(?:(?:i|he|she|we|there (?:is|are))\\s+)?(?:(?:ever|even|accidentally|just)\\s+)?${eating}?${foodList}`,
+  `\\b(?:when|whenever|if|after|every time)\\s+(?:(?:i|we|he|she|my \\w+)\\s+)?${eating}${foodList}[^.!?]{0,40}?\\b${denied}(?:${strong}|${mild}|${throat})\\b`,
+  `${foodList}(?:\\s+(?:khane|khaane|peene))?\\s+(?:se|ke karan|ki wajah se)\\s+(?:(?:mujhe|mujhko|mereko|hume|thod[ia]|bahut|bohot|badi|kaafi|pet|skin|mein|me)\\s+)*` +
+    "(?:problem|dikkat|takleef|taklif|pareshani|reaction|khujli|rash(?:es)?|ulti|sujan|soojan|dard)\\b(?!\\s+(?:nahin?|na|mat)\\b)",
+  `${foodList}\\s+(?:(?:mujhe|mereko)\\s+)?(?:(?:suit|digest|hazam|hajam)\\s+nahin?|nahin?\\s+(?:suit|digest|hazam|hajam|pach\\w*)|pacht[aie]\\s+nahin?)\\b`,
+].map((source) => new RegExp(source, "gi"));
+// A complaint about an order also says "I have a problem with the egg fried rice", so this reads no dish names.
+const troubled = new RegExp(
+  `\\b(?:i|i['’]?ve|my \\w+|he|she)\\s+(?:have|has|had|got|gets?)\\s+(?:(?:an?|some|big|bad|serious|real)\\s+)*(?:${trouble}|difficulty)\\s+(?:with|digesting|tolerating|eating)\\s+${some}\\b${avoidable}\\b(?:\\s*(?:,|\\band\\b|\\bor\\b)\\s*${avoidable}\\b)*(?!\\s+(?!and\\b|or\\b|but\\b|so\\b|products?\\b)\\w)`,
+  "gi",
+);
+const celiac = new RegExp(`${denied}\\bco?eliac\\b`, "i");
+// A strong reaction to anything else, such as "kiwi gives me hives". The name may be a dish or only "it".
+const unknown = new RegExp(`([\\p{L}]{2,}(?:\\s+[\\p{L}]{2,})?)${adverbs}\\s+${makes(strong)}`, "iu");
+const nameless =
+  /^(?:it|its|this|that|they|these|those|them|he|she|you|which|what|something|anything|everything|nothing|some|any|one|food|foods|things?|a|an|my|your|few|a few|many|several|certain|kuch|kis|kya|spicy|spice|oily|fried|heavy|not|dont|never)\b/i;
+
+function sentences(text: string) {
+  return text.split(/(?<=[!?]|(?<!\brs)\.)\s+/i);
+}
+// "Can eggs make me sick?" is a question, not something the user said about themselves.
+function reacting(text: string) {
+  return sentences(text.replace(/\b(peanut|almond|cashew|soya?)\s+(?:butter|milk|sauce)\b/gi, "$1")).filter(
+    (s) => !(/^\W*(?:can|could|do|does|did|will|would|kya)\b[^]*\?/i.test(s) && !/\bi\b/i.test(s)),
+  );
+}
+function reactionFoods(text: string) {
+  const found = reacting(text).flatMap((said) => {
+    const matches = [
+      ...reactions.flatMap((rule) => said.match(rule) ?? []),
+      ...(withoutDishNames(said).match(troubled) ?? []),
+    ].flatMap((match) => match.match(new RegExp(`\\b${anyAllergen}\\b`, "gi")) ?? []);
+    return celiac.test(said) ? [...matches, "gluten"] : matches;
+  });
+  // "Prawn curry gives me hives" names a dish, and the food is inside it.
+  return found.length ? found : (strongReaction(text)?.match(new RegExp(`\\b${anyAllergen}\\b`, "gi")) ?? []);
+}
+// What a strong reaction was to, in the user's words. Empty when they only said "it".
+function strongReaction(text: string) {
+  for (const said of reacting(text)) {
+    const subject = unknown.exec(said)?.[1];
+    if (subject === undefined) continue;
+    if (/\b(?:not|never|dont|doesnt)$/i.test(subject)) continue;
+    const name = subject.replace(/^(?:(?:eating|drinking|having|the|and|but|because|since|when|as|even|raw|fresh|ki|ke)\s+)+/i, "");
+    return nameless.test(name) || /\s(?:it|this|that|they|which)$/i.test(name) ? "" : name;
+  }
+}
 
 function listed(rest: string, words: string) {
   const start = `^(?:(?:any|the|added|all|both) )*(${words})\\b`;
@@ -167,7 +246,7 @@ function allergyText(text: string) {
   return text
     .replace(
       new RegExp(
-        `\\b(?:no|any|without)\\s+(?:(?:known|food|other|more)\\s+)*allerg(?:y|ies)\\b(?![^.!?]*\\b(?:except|but|other than|apart from|besides|only)\\b[^.!?]*\\b${anyAllergen}\\b)`,
+        `(?:\\b(?:no|any|without)|(?:\\bnot|n['’]?t) have (?:an?|the)(?: ${anyAllergen})?)\\s+(?:(?:known|food|other|more)\\s+)*allerg(?:y|ies)\\b(?![^.!?]*\\b(?:except|but|other than|apart from|besides|only)\\b[^.!?]*\\b${anyAllergen}\\b)`,
         "gi",
       ),
       " ",
@@ -175,10 +254,54 @@ function allergyText(text: string) {
     .replace(
       /(?:\bnot|n[’']t)\s+allergic\b(?:\s+to\b(?:(?!\b(?:but|and|though|however)\b)[^,.;!?])*)?/gi,
       " ",
-    );
+    )
+    .replace(new RegExp(`\\bnot\\s+(?:${anyAllergen}\\s+)?intoleran(?:t|ce)\\b`, "gi"), " ")
+    .replace(/\ballergy\s+nahin?(?=\s+h(?:ai|e)\b|\s*(?:[.,!]|$))/gi, " ");
 }
+const saysAllergy = /allerg|intoleran/i;
 export function claimsAllergy(text: string) {
-  return /allerg|intoleran/i.test(allergyText(latin(text)));
+  text = latin(text);
+  return saysAllergy.test(allergyText(text)) || strongReaction(text) !== undefined || reactionFoods(text).length > 0 ||
+    new RegExp(reacts + "[\\p{L}]", "iu").test(text);
+}
+// "What allergens do you check?" speaks of allergies without claiming one, so it must not hold up an order.
+export function hasAllergy(text: string) {
+  text = latin(text);
+  return claimsAllergy(text) &&
+    (!text.includes("?") || /\b(?:i|i['’]?m|i['’]?ve|my|me|we|our|mujhe|mujhko|mereko|main|hume|mer[aie])\b/i.test(text)) &&
+    !/^\W*(?:what|which|do you|can you|show|list)\b[^.!?]*\ballergens?\b/i.test(text);
+}
+// "I might be allergic to nuts". Twiggy leaves the food out all the same, and asks.
+const hedge =
+  /\b(?:might|may ?be|may|perhaps|possibly|probably|could be|not (?:\w+ )?(?:sure|certain)|(?:not|don['’]?t|do not) (?:\w+ )?know|unsure|i (?:think|guess|suspect)|shayad|lagta hai|pata nahin?|ho sakta)\b/i;
+const onlyHedge = /^(?:but )?(?:maybe|perhaps|possibly|probably|shayad|i (?:think|guess|suspect)|(?:i['’]?m )?not (?:\w+ )?(?:sure|certain))(?: though)?$/i;
+export function unsureAllergy(text: string) {
+  return sentences(latin(text)).some((said) => {
+    const parts = said.split(/[,;.!?]|\bbut\b/).map((part) => part.trim()).filter(Boolean);
+    const claimed = parts.filter(claimsAllergy);
+    return claimed.some((part) => hedge.test(part)) || (claimed.length > 0 && parts.some((part) => onlyHedge.test(part)));
+  });
+}
+// Takes back an allergy as a whole. "Not allergic to milk" says nothing about other foods.
+export function deniesAllergy(text: string) {
+  text = latin(text).trim();
+  if (/\?/.test(text) || claimsAllergy(text)) return false;
+  return (
+    /(?:\b(?:no|without)|(?:\bnot|n['’]?t) have (?:an?|any))\s+(?:(?:known|food|other|more)\s+)*allerg(?:y|ies)\b(?!\s+to\b)/i.test(text) ||
+    /(?:\bnot|n['’]t)\s+allergic\b(?:\s+to\s+any(?:thing|\s+food)\b|(?!\s+to\b))/i.test(text) ||
+    /\bkoi allergy nahin?\b|^(?:mujhe )?allergy nahin?\b/i.test(text) ||
+    /^(?:it was a |just a )?false alarm[.!]?$/i.test(text)
+  );
+}
+// A short reply to "Which food?" and nothing else. "Paneer dish dikhao" is a search.
+const answers = new RegExp(
+  "^(?:(?:i think|i guess|it['’]?s|yes|yeah|haan|maybe|probably|possibly|mostly|shayad|just|only|also|and|to|like)[, ]+)*" +
+    `(${foodList})(?:[, ]+(?:i think|i guess|maybe|probably|shayad|too|also|only|mostly|please|se|hai))*[.!]?$`,
+  "i",
+);
+export function allergyAnswer(text: string): string[] | undefined {
+  const match = answers.exec(latin(text).trim());
+  return match ? match[1].match(new RegExp(`\\b${anyAllergen}\\b`, "gi"))!.map((name) => name.toLowerCase()) : undefined;
 }
 
 // Whatever follows "allergic to", known or not, for when the model misses it or can't be reached.
@@ -186,28 +309,30 @@ export function namedAllergy(text: string) {
   text = latin(text);
   const match =
     /\ballerg(?:ic|y|ies)\s+to\s+(?:the |any |all )?([\p{L}][\p{L} -]{1,40}?)(?=\s*(?:[,.!?]|$|\b(?:and|but|so|please|or|what|show|add)\b))/iu.exec(allergyText(text)) ??
-    /\b([\p{L}]{3,30})\s+(?:se|ki)\s+allerg/iu.exec(allergyText(text));
-  const name = match?.[1].trim();
-  return name && !/^(?:some|a few|few|many|several|certain|it|this|that|these|those|them|food|things?|kuch|kis|kya)\b/i.test(name) ? name : undefined;
+    /\b([\p{L}]{3,30})\s+(?:se|ki)\s+allerg/iu.exec(allergyText(text)) ??
+    new RegExp(reacts + "([\\p{L}][\\p{L} -]{1,40}?)(?=\\s*(?:[,.!?]|$|\\b(?:and|but|so|please|or|what|show|add)\\b))", "iu").exec(text);
+  const name = match?.[1].trim() || strongReaction(text);
+  return name && !nameless.test(name) ? name : undefined;
 }
 
 export function statedAllergens(text: string) {
   text = latin(text);
   const source = allergyText(text);
   const found: string[] = [];
+  found.push(...reactionFoods(text));
   const all = (words: string, from = source) =>
     found.push(...(from.match(new RegExp(`\\b${words}\\b`, "gi")) ?? []));
-  if (claimsAllergy(text)) {
-    all(`(?:${allergens}|${others})`);
+  if (saysAllergy.test(source)) {
+    all(avoidable);
     for (const [, rest] of source.matchAll(/\ballergic\s+to\s+(?=([^.!?]*))/gi))
       found.push(...listed(rest, anyAllergen));
     for (const [match] of source.matchAll(new RegExp(`\\b${anyAllergen}\\s+(?:allerg|intoleran)`, "gi")))
       all(anyAllergen, match);
-  } else if (/\bavoid|\bmat (?:daal|dal)/i.test(source)) all(allergens);
+  } else if (/\bavoid|\bmat (?:daal|dal)/i.test(source)) all(avoidable);
   for (const [, rest] of source.matchAll(
-    /\b(?:no|without|bina|skip|free (?:of|from)|(?:can['’]?t|cannot|don['’]?t) (?:eat|have))\s+(?=([^.!?]*))/gi,
+    /\b(?:no|without|bina|skip|free (?:of|from)|(?:can['’]?t|cannot|can not|don['’]?t|do not|never) (?:eat|have|drink))\s+(?=([^.!?]*))/gi,
   ))
-    found.push(...listed(rest, allergens));
+    found.push(...listed(rest, avoidable));
   // "Main anda nahi khata", "doodh aur kaju nahi chalega".
   for (const [match] of source.matchAll(
     new RegExp(
@@ -218,9 +343,9 @@ export function statedAllergens(text: string) {
   ))
     all(anyAllergen, match);
   for (const [match] of source.matchAll(
-    new RegExp(`\\b${allergens}(?:\\s*(?:,|&|/|\\band\\b|\\bor\\b)\\s*${allergens})*[\\s-]*free\\b`, "gi"),
+    new RegExp(`\\b${avoidable}(?:\\s*(?:,|&|/|\\band\\b|\\bor\\b)\\s*${avoidable})*[\\s-]*free\\b`, "gi"),
   ))
-    all(allergens, match);
+    all(avoidable, match);
   return [...new Set(found.map((name) => name.toLowerCase()))];
 }
 
@@ -233,6 +358,67 @@ export function onlyNamesDish(allergen: string, text: string) {
 }
 
 const cap = new RegExp("\\b(under|below|less than|within|in|up ?to|max(?:imum)?|at most)\\s*" + amount, "gi");
+// "Don't go over 300", "300 se zyada nahi" and "300 including delivery" all mean up to 300. Delivery is free.
+const over = new RegExp(
+  "(?:\\b(?:not|never|no|nothing|cannot|without|dont|cant)|n['’]t)\\s+(?:[a-z]+\\s+){0,4}?(?:more than|over|above|beyond|exceed(?:ing)?|cross(?:ing)?)\\s*(?=" + amount + ")",
+  "gi",
+);
+const sum = "((?:₹|\\brs\\.?|\\binr)?\\s*\\d+(?:\\.\\d+)?(?:\\s*(?:k|₹|/-|rs|inr|rupees?|rupaye|bucks|m(?:in(?:ute)?s?)?|hours?))?)";
+const noMore = new RegExp(sum + "\\s+se\\s+(?:zyada|jyada|zyaada|upar)\\s+(?:k[aie]\\s+)?(?:nahin?|mat|na)\\b", "gi");
+const allIn = new RegExp(
+  "(?<!\\b(?:under|below|less than|within|up ?to|max(?:imum)?|at most)\\s*)(?<![\\d.₹]|\\brs\\.?\\s?)" + sum +
+    ",?\\s+(?:(?:total|max|only)\\s+)?(?=all[ -]?in(?:clusive|cluded)?\\b(?!\\s*\\d)|(?:incl(?:uding|usive of|\\.)?|with)\\s+(?:the\\s+)?(?:free\\s+)?(?:delivery|tax(?:es)?|gst|everything)\\b|(?:delivery|tax(?:es)?|everything)\\s+included\\b)",
+  "gi",
+);
+const fillers = "(?:(?:my|the|it|that|this|price|spending|time|delivery|limit|budget|cap|to|as|at|be|stay|go|only|from\\s+(?:under|below|up to|within)?\\s*₹?\\d+)\\s+)*";
+const refusing = new RegExp(
+  "(?:\\b(?:not|never|no longer|rather than|instead of|dont)|n['’]t)\\s+(?:(?:change|raise|increase|set|move|reset|update|bump|keep|make|switch|use|want|need|say|said|mean)\\s+)?" + fillers + "(?:from\\s+)?$",
+  "i",
+);
+const refusedAfter = /^\s*(?:₹|\/-|rs\b\.?|inr\b|rupees?\b|rupaye\b|m(?:in(?:ute)?s?)?\b|hours?\b)?\s*(?:(?:nahin?|mat)\b|is (?:too|not)\b)/i;
+const past = /\b(?:earlier|previously|last time|used to)\b/i;
+const someoneElse =
+  /\b(?:(?:my|his|her|their) \w+|he|she|they|someone|somebody)(?:['’]s)?\s+(?:budget|limit|cap|spent|spends|paid|pays|ordered)\b/i;
+const asksLimit = /^(?:can|could|would|should) (?:this|that|it|these|those|they)\b(?!.*\bi\b)/i;
+
+type Kind = "price" | "minutes";
+// The limits a message sets, the ones it only mentions, and where it named two.
+// "Under 300, not under 500" sets 300. "Is this under 500?" sets nothing. Of two limits the stricter one holds.
+export function statedLimits(text: string) {
+  const limits: Pick<z.infer<typeof restriction>, Kind> = {};
+  const mentioned: { kind: Kind; value: number }[] = [];
+  const conflicts = new Set<Kind>();
+  const said = plain(withoutRestaurants(latin(text)))
+    .replace(over, (match, prefix, value, suffix) => {
+      const { unit } = measure(prefix, value, suffix);
+      // "Can't eat more than 2 rotis" counts food, and "don't mind going over 300" is the opposite.
+      return /\b(?:mind|care|problem)\b/i.test(match) || (unit === "none" && Number(value) < 50) ? match : " up to ";
+    })
+    .replace(noMore, " up to $1 ")
+    .replace(allIn, " up to $1 ");
+  for (const sentence of sentences(said)) {
+    const asking = asksAbout(sentence) || asksLimit.test(sentence.trim());
+    for (const match of sentence.matchAll(cap)) {
+      const [whole, mode, prefix, value, suffix] = match;
+      const limit = measure(prefix, value, suffix);
+      if (!limit.value || limit.unit === "other" || (limit.unit === "none" && /^(?:in|within)$/i.test(mode))) continue;
+      const kind = limit.unit === "minutes" ? "minutes" : "price";
+      const before = sentence.slice(0, match.index),
+        after = sentence.slice(match.index + whole.length);
+      const clause = before.split(/[,;]|\b(?:but|now|so|and|or|lekin|par|ab)\b/i).at(-1)!;
+      const quoted = (before.match(/["“”]/g)?.length ?? 0) % 2 === 1 && /[\p{L}]/u.test(before);
+      if (asking || quoted || refusing.test(before) || refusedAfter.test(after) || past.test(clause) || someoneElse.test(clause)) {
+        mentioned.push({ kind, value: limit.value });
+        continue;
+      }
+      const next = { value: limit.value, inclusive: !/under|below|less/i.test(mode) };
+      const now = limits[kind];
+      if (now && (now.value !== next.value || now.inclusive !== next.inclusive)) conflicts.add(kind);
+      if (!now || next.value < now.value || (next.value === now.value && !next.inclusive)) limits[kind] = next;
+    }
+  }
+  return { limits, mentioned, conflicts: [...conflicts] };
+}
 export function explicitRules(text: string) {
   const rules: z.infer<typeof restriction> = {};
   text = withoutRestaurants(latin(text));
@@ -247,13 +433,5 @@ export function explicitRules(text: string) {
   // The closest the catalogue can check. Genie says what it can't.
   if (vegan) excluded.push(...["dairy", "egg"].filter((name) => !excluded.includes(name)));
   if (excluded.length) rules.allergens = excluded;
-  for (const [, mode, prefix, value, suffix] of plain(text).matchAll(cap)) {
-    const limit = measure(prefix, value, suffix);
-    if (!limit.value || limit.unit === "other" || (limit.unit === "none" && /^(?:in|within)$/i.test(mode))) continue;
-    rules[limit.unit === "minutes" ? "minutes" : "price"] = {
-      value: limit.value,
-      inclusive: !/under|below|less/i.test(mode),
-    };
-  }
-  return rules;
+  return { ...rules, ...statedLimits(text).limits };
 }

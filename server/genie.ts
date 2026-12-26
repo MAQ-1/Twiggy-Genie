@@ -49,10 +49,13 @@ import { checkout } from "./checkout";
 import {
   affirmative,
   allergenWords,
+  allergyAnswer,
   approves,
   asksAbout,
   claimsAllergy,
+  deniesAllergy,
   explicitRules,
+  hasAllergy,
   hinglish,
   liftsLimit,
   mentionsDiet,
@@ -61,8 +64,10 @@ import {
   newLimit,
   onlyNamesDish,
   removeCount,
+  statedLimits,
   statesVegan,
   trimAllergen,
+  unsureAllergy,
   wantsVegDish,
 } from "./statements";
 
@@ -97,6 +102,10 @@ type State = {
   plan?: { items: { id: string; quantity: number }[]; total: number; restaurantId: string; revision: number; fresh?: boolean };
   // The last reply was a question the model wrote, so "yes" or "no" answers that.
   open?: boolean;
+  // An allergy question in this chat. While `hold` is set the food is unknown, so nothing is added or checked out.
+  // `asked` means the last reply was that question, so a short answer belongs to it.
+  // `profile` counts the saved allergies then, because adding one in the profile answers it too.
+  doubt?: { session: string; hold: boolean; asked: boolean; profile: number };
   // The conversation this belongs to. Another one starts with none of the above.
   talk?: { session: string; at: number; hindi: boolean };
 };
@@ -356,6 +365,43 @@ export async function turn(
           : "Fresh start! I’ve forgotten this chat. Your cart, orders and food restrictions are unchanged.",
       });
     }
+    // Ask about an allergy once. Without a food to leave out, adding and checkout wait for the answer.
+    const doubt = state.doubt?.session === session ? state.doubt : undefined;
+    const saved = owner.profile.allergens.length;
+    let holding = !!doubt?.hold && saved <= doubt.profile;
+    const questioned = !!doubt?.asked && !!text;
+    const settle = async () => {
+      holding = false;
+      await store.updateOne({ ...key, lock }, { $unset: { doubt: "" } });
+    };
+    const askWhich = async (hold: boolean) => {
+      holding = hold;
+      await save({ doubt: { session, hold, asked: true, profile: saved } });
+      say(
+        "Which food are you allergic to? Say “allergic to” and the food, or “no allergies”. You can also add it in Your profile." +
+          (hold ? " Until then I won’t add food or check out." : ""),
+        "Kaunsa allergen hatana hai? “allergic to” aur khane ka naam likhein, ya “no allergies”. Your profile mein bhi add kar sakte hain." +
+          (hold ? " Tab tak main kuch add ya order nahi karunga." : ""),
+      );
+    };
+    const askMore = async () => {
+      await save({ doubt: { session, hold: false, asked: true, profile: saved } });
+      say(
+        "To be safe, I’ll treat that as an allergy. If it isn’t one, clear it in Your profile. Is any other food a problem for you?",
+        "Safety ke liye main ise allergy maanunga. Agar nahi hai toh Your profile mein hata dein. Kya kisi aur khane se bhi dikkat hai?",
+      );
+    };
+    if (doubt && !holding) await settle();
+    else if (doubt?.asked) await save({ doubt: { ...doubt, asked: false } });
+    if (questioned && affirmative.test(text)) return await askWhich(true);
+    if (questioned && !holding && negative.test(text)) return say("Got it. What would you like to eat?", "Theek hai. Kya khana hai?");
+    if (holding && ((questioned && negative.test(text)) || deniesAllergy(text))) {
+      await settle();
+      // A request may follow, such as "no allergies, show me a dosa".
+      if (!/\b(?:show|add|order|want|suggest|find|get|give|checkout|dikhao|daal|chahiye)\b/i.test(text))
+        return say("Okay, no allergy noted. What would you like to eat?", "Theek hai, koi allergy note nahi ki. Kya khana hai?");
+    }
+    const answered = questioned ? allergyAnswer(text) : undefined;
     // The model asked something and nothing is waiting, so a short answer belongs to that question.
     const answering = !!state.open && current && !pending && !confirmation;
     if (negative.test(text)) held = undefined;
@@ -425,6 +471,8 @@ export async function turn(
       );
     const range = priceRange(text);
     const direct = { ...explicitRules(text), ...bare };
+    if (answered) direct.allergens = [...new Set([...(direct.allergens ?? []), ...answered])];
+    const stated = statedLimits(text);
     if (range) direct.price = { value: range.high, inclusive: true };
     if (limit !== undefined && !bare?.price) direct.price = { value: limit, inclusive: true };
     // While replacing, the rest of the turn sees an empty cart. The stored one stays until the new dish is accepted.
@@ -445,6 +493,11 @@ export async function turn(
     let before: Cart | undefined;
     // Returns false when a replacement was refused, after saying why.
     const apply = async (edit: Change) => {
+      const fewer = "quantity" in edit && edit.operation === "set" && edit.quantity <= (c.items.find((i) => i.id === edit.dishId)?.quantity ?? 0);
+      if (holding && edit.operation !== "remove" && !fewer) {
+        await askWhich(true);
+        return false;
+      }
       try {
         const next = await call("add_to_cart", { edit }, cart);
         before ??= c;
@@ -494,6 +547,32 @@ export async function turn(
       );
     const warned = direct.allergens?.length ? c.policy.unsupported.length : 0;
     if (warned) paused();
+    // The rules above may not know the food. Hold orders before anything can fail, until it is recorded.
+    const unsure = unsureAllergy(text);
+    const claimed = claimsAllergy(text) && !direct.allergens?.length;
+    const owes = claimed && hasAllergy(text);
+    if (owes) {
+      holding = true;
+      await save({ doubt: { session, hold: true, asked: false, profile: saved } });
+    } else if (direct.allergens?.length && (questioned || claimsAllergy(text))) await settle();
+    if (direct.allergens?.length && unsure) return await askMore();
+    if (answered) return c.policy.unsupported.length ? undefined : say("What would you like to eat?", "Kya khana hai?");
+    // Without a model to read the message, keep the user's own words for the food or ask for it.
+    const keepAllergy = async () => {
+      const name = namedAllergy(text);
+      if (!name) return await askWhich(owes || holding);
+      await view({ allergens: [name] });
+      emit({ settings: true });
+      await settle();
+      if (c.policy.unsupported.length) paused();
+      else say("I’ll keep that allergy in mind.", "Yeh allergy yaad rakhunga.");
+      if (unsure) await askMore();
+    };
+    for (const kind of stated.conflicts) {
+      const limit = direct[kind]!;
+      const shown = kind === "price" ? "₹" + limit.value : limit.value + " minutes";
+      say("You gave two limits, so I’ll use the stricter one, " + shown + ".", "Aapne do limits batayi, isliye kam wali rakhunga, " + shown + ".");
+    }
     if (/anyway|ignore (?:the |my )?(?:allerg|rules|diet)|i.ll be fine/i.test(text))
       return say("I can’t override your food restrictions. Your cart is unchanged.");
     const updated = () => showUpdate(before ?? c, c);
@@ -578,6 +657,7 @@ export async function turn(
     const review = async () => {
       if (!c.items.length)
         return say("Your cart is empty. Tell me which dish to add before I show a preview.");
+      if (holding) return await askWhich(true);
       return show(await call("preview_order", { revision: c.revision }, preview));
     };
     if (
@@ -688,11 +768,13 @@ export async function turn(
       // Only model calls cost money, so only they count towards the daily limit.
       const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
       const used = state.day === day ? state.turns : 0;
-      if (used >= dailyCalls)
+      if (used >= dailyCalls) {
+        if (claimed) await keepAllergy();
         return say(
           "You’ve reached today’s Genie limit. It resets at midnight. You can still browse, edit your cart and order.",
           "Aaj ki Genie limit poori ho gayi. Midnight ke baad phir try karein. Cart aur ordering chalu hai.",
         );
+      }
       await save({ day, turns: used + 1 });
       try {
         const [rows, first] = await Promise.all([
@@ -705,24 +787,13 @@ export async function turn(
         input = interpretRequest(text, await classify(db, request, signal, meter, memo.context, trace), earlier);
         log.action = input.action;
       } catch (error) {
+        // An allergy must never be lost, whatever stopped the model from reading it.
+        if (claimed && !signal.aborted) return await keepAllergy();
         const busy = error instanceof Busy;
         // The model answered, but not in a form we can trust. Change nothing.
         const unreadable =
           error instanceof SyntaxError || error instanceof z.ZodError || error instanceof Unreadable;
         if (!busy && !unreadable) throw error;
-        // An allergy must never be lost because no model could read it. Pause ordering instead.
-        if (claimsAllergy(text) && !direct.allergens?.length) {
-          const name = namedAllergy(text);
-          if (!name)
-            return say(
-              "I couldn’t note that allergy just now. Please add it in Your profile before ordering.",
-              "Yeh allergy abhi note nahi ho paayi. Order karne se pehle Your profile mein add karein.",
-            );
-          await view({ allergens: [name] });
-          emit({ settings: true });
-          if (c.policy.unsupported.length) return paused();
-          return say("I’ll keep that allergy in mind. What would you like?", "Yeh allergy yaad rakhunga. Kya khana hai?");
-        }
         if (busy)
           return say(
             "I’m a little busy right now, so I can’t work that one out. Try again in a minute. Dish names, “show my cart” and “checkout” still work.",
@@ -740,9 +811,9 @@ export async function turn(
     if (rules.diet && (asking || rules.diet === "nonveg" || !mentionsDiet(text) || c.policy.diets.includes(rules.diet)))
       delete rules.diet;
     // The model may miss an allergen it doesn't know. The user's own words still count.
-    const claimed = claimsAllergy(text) && !direct.allergens?.length;
     const allergy = claimed && !rules.allergens?.length ? namedAllergy(text) : undefined;
     if (allergy) rules.allergens = [allergy];
+    const recorded = claimed && !!rules.allergens?.length;
     const extra = (rules.allergens ?? []).flatMap(trimAllergen).filter((name) => {
       const { excluded, unsupported } = normalize([name]);
       return (
@@ -768,6 +839,8 @@ export async function turn(
         kept.push(k === "price" ? "Your limit is still ₹" + now.value + ". Say “set the limit to ₹" + next.value + "” to change it."
           : "Your time limit is still " + now.value + " minutes. Say “in " + next.value + " minutes” to change it.");
     }
+    // "Is this under ₹500?" and "not under ₹500" only mention a limit, so the model can't set one from them.
+    for (const { kind, value } of stated.mentioned) if (rules[kind]?.value === value) delete rules[kind];
     if (Object.keys(rules).length) {
       await view(rules);
       emit({ settings: true });
@@ -777,12 +850,14 @@ export async function turn(
       if (rules.minutes) say("I’ll look for delivery within " + rules.minutes.value + " minutes.", rules.minutes.value + " minute ke andar dhoondhunga.");
     }
     for (const line of kept) say(line);
-    if (claimed && !rules.allergens?.length && (asking || !allergy))
-      return say("Which allergen should I exclude?", "Kaunsa allergen hatana hai?");
+    if (claimed && !recorded) return await askWhich(owes || holding);
+    if (recorded) await settle();
     if (c.policy.unsupported.length && !["remove", "list", "track", "cancel", "chat", "compare", "explain", "recall"].includes(input.action)) {
       if (c.policy.unsupported.length !== warned) paused();
+      if (recorded && unsure) await askMore();
       return;
     }
+    if (recorded && unsure) return await askMore();
     const offeredBefore = search || offer;
     const picked = (input.refs ?? []).flatMap((n) => memo.dishes[n - 1] ?? []);
     const mentioned = [...memo.dishes, ...c.items].map((d) => d.name);
@@ -1040,6 +1115,7 @@ export async function turn(
     // Anything that differs, or a cart to replace, needs a yes first. It never places an order.
     async function reorder(id: string) {
       if (c.policy.unsupported.length) return paused();
+      if (holding) return await askWhich(true);
       const [order] = await checkout(db).pastOrders(owner.userId, id);
       if (!order?.snapshot.restaurantId) return say("I can’t find that order. Your cart is unchanged.");
       const { restaurantId, restaurantName, items } = order.snapshot;

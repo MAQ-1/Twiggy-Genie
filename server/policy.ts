@@ -28,7 +28,7 @@ const words: Record<Allergen, string> = {
   tree_nut: "nut tree_nut cashew almond walnut pistachio hazelnut pecan kaju badam akhrot pista",
   dairy: "milk paneer cheese ghee butter curd lactose doodh dahi",
   egg: "egg anda ande",
-  gluten: "wheat maida",
+  gluten: "wheat maida celiac coeliac celiac_disease coeliac_disease",
   soy: "soya soybean tofu",
   shellfish: "prawn shrimp crab lobster seafood jhinga jheenga",
 };
