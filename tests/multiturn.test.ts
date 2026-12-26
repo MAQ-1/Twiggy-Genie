@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
 import { NextRequest } from "next/server";
 import type { Intent } from "../server/intent";
+import { separateLedger } from "./ledger";
 
 // Multi-turn chats through the chat route with a scripted Groq and paid model, and real Atlas state.
 const live = process.env.VERIFY_ATLAS === "1";
@@ -56,6 +57,8 @@ const script: Record<string, Scripted> = {
   "paneer dish dikhao": { action: "list", cuisine: "South Indian", dish: "paneer", hinglish: true, reply: "Sure, ek paneer dish dikhaata hoon!" },
   "bhai 3 paneer dishes suggest karo na": { action: "suggest", dish: "paneer" },
   "surprise me with sushi": { action: "suggest", dish: "sushi", reply: "Sushi night, lovely!" },
+  "order from Spice House 7, whatever they recommend": { action: "list", restaurant: "Spice House 7" },
+  "a dessert below 150 would be nice": { action: "suggest", cuisine: "Desserts", restrictions: { price: { value: 150, inclusive: false } } },
   "add that nice one please bro": { action: "add", refs: [1], quantity: 1 },
 };
 
@@ -97,9 +100,11 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
   const { POST } = await import("../app/api/genie/route");
   const db = database();
   const api = await service();
-  // A live run on this database may have paused Groq.
-  await db.collection<{ _id: string }>("aiStatus").deleteOne({ _id: "groq" });
-  t.after(() => db.client.close());
+  const dropLedger = separateLedger(t, db);
+  t.after(async () => {
+    await dropLedger();
+    await db.client.close();
+  });
 
   async function open(profile: object = {}) {
     const login = { email: randomUUID() + "@example.org", password: randomUUID() };
@@ -334,6 +339,17 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       // Nothing is added until one is picked.
       await chat.say("the second one");
       assert.deepEqual(await chat.lines(), [{ dishId: ids[1], quantity: 1 }]);
+    }],
+    ["a restaurant that can't take orders still leads to something to eat", { allergens: ["peanut"] }, async (chat) => {
+      assert.match(await chat.say("order from Spice House 7, whatever they recommend"), /unavailable here[^]*different option[^]*₹/);
+      const row = await db.collection<{ id: string; allergens: string[] }>("dishes").findOne({ id: chat.shown().dishId });
+      assert(row && !row.allergens.includes("peanut"));
+      assert.deepEqual(await chat.lines(), []);
+    }],
+    ["a city without desserts says so and offers a safe dish within the limit", { city: "Mumbai", diet: "veg", allergens: ["tree_nut"] }, async (chat) => {
+      assert.match(await chat.say("a dessert below 150 would be nice"), /No exact match[^]*Nothing similar is open[^]*different option/);
+      const row = await db.collection<{ id: string; price: number; veg_type: string; allergens: string[] }>("dishes").findOne({ id: chat.shown().dishId });
+      assert(row && row.price < 150 && row.veg_type === "veg" && !row.allergens.includes("tree_nut"));
     }],
     ["more options continue the last search, and a model reading keeps the count", {}, async (chat) => {
       await chat.say("Masala Dosa");

@@ -1220,20 +1220,22 @@ export async function turn(
           ]
         : (await call("search_restaurants", { limit: maxDishes }, z.object({ restaurants: z.array(menu) }))).restaurants;
       const venues = restaurants.filter((r) => r.is_open);
+      const kitchen = venues.find((r) => r.name.toLowerCase() === input.restaurant?.toLowerCase());
+      // The menu of a restaurant that can't take orders becomes a search, which explains and offers an alternative.
+      if (input.action === "list" && !kitchen && literal(input.restaurant)) input = { ...input, action: "suggest" };
       if (input.action === "list" && input.restaurant) {
-        const place = venues.find((r) => r.name.toLowerCase() === input.restaurant!.toLowerCase());
-        if (!place) {
+        if (!kitchen) {
           say("No exact match. That restaurant is unavailable here.");
           return;
         }
-        const dishes = place.dishes
+        const dishes = kitchen.dishes
           .filter((d) => !refusal(policy, d) && within(d.price, policy.limits.price))
           .sort((a, b) => b.rating - a.rating)
           .slice(0, 5);
         emit({ choices: dishes.map((d) => d.id) });
-        showing.push(...dishes.map((d) => shown(d, place)));
+        showing.push(...dishes.map((d) => shown(d, kitchen)));
         say(
-          place.name + "\n" + (dishes.map((d) => d.name + " · ₹" + d.price).join("\n") || "Nothing here fits your restrictions."),
+          kitchen.name + "\n" + (dishes.map((d) => d.name + " · ₹" + d.price).join("\n") || "Nothing here fits your restrictions."),
         );
         return;
       }
@@ -1358,11 +1360,9 @@ export async function turn(
                   : "No exact match within your restrictions.",
         );
         const request = (dishId && blocked?.d.name) || dish || cuisine || text;
-        const family = foodFamily(request);
-        const candidates =
-          family === "dessert"
-            ? safe.filter(({ d }) => foodFamily(d.name) === "dessert")
-            : safe;
+        // Only a dessert answers a sweet craving, unless no open menu here has one.
+        const dessert = ({ d }: (typeof all)[number]) => foodFamily(d.name) === "dessert";
+        const candidates = foodFamily(request) === "dessert" && all.some(dessert) ? safe.filter(dessert) : safe;
         const kin = (x: (typeof all)[number]) =>
           relatedness(request, x.d.name) + similarity(x.d.name, dish) + Number(!!cuisine && cuisineMatches(x.r.cuisine, cuisine));
         const alt = candidates.sort(

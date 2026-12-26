@@ -6,9 +6,9 @@ The app includes Genie chat, a live cart, accounts, restrictions, catalogue sear
 
 ## Evaluations
 
-On 25 December 2026 IST, `npm run eval` with `openai/gpt-6-luna` passed **36/40 original tasks (90%)** and **16/16 supplemental cases** with zero observed constraint violations. Baseline cases averaged 3.575 tool calls, 7.68 seconds and an estimated ₹0.007997. The full 56-case run used an estimated ₹0.328127. Provider invoice totals are unknown.
+On 26 December 2026 IST, `npm run eval` with `meta/muse-ember-1.1` at minimal effort passed **36/40 original tasks (90%)** and **16/16 supplemental cases** with zero observed constraint violations. Baseline cases averaged 3.575 tool calls, 11.07 seconds and an estimated ₹0.018892. The full 56-case run used an estimated ₹0.776800. Provider invoice totals are unknown. The run disables the Groq backup, so every model answer is Muse's own.
 
-The [previous report](docs/phase7-evaluations.md) recorded 16/40. The four remaining misses involved unavailable dishes. Three requests could not reach checkout, and one had no compatible alternative under the price limit. Phase 7.2 tested the updated local agent against deployed tools. Site deployment remains pending.
+The [first report](docs/phase7-evaluations.md) recorded 16/40, and `openai/gpt-6-luna` later reached the same 36/40. The four remaining misses involved unavailable dishes. Three requests could not reach checkout, and one had no compatible alternative under the price limit. Phase 7.2 tested the updated local agent against deployed tools. Site deployment remains pending.
 
 Run `npm run eval` with Node 24, Git, the extracted dataset, AICredits configuration and access to the seeded production Atlas database. This command incurs model charges and creates temporary accounts and simulated orders. It runs the local Genie code against the deployed [MCP endpoint](https://twiggy-genie-ten-lyart.vercel.app/mcp). Each case uses its own account. The runner inspects and removes its fixtures, leaving shared usage and expiring rate counters.
 
@@ -20,7 +20,7 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open http://localhost:
 
 ## Genie
 
-Copy the model settings from `.env.example` into .env.local and the deployment environment. Set `GROQ_API_KEY` and `AICREDITS_API_KEY`. The other settings are optional, and an invalid one is reported by name when the server starts. Groq answers ordinary messages. The paid model takes complex group requests and stands in when Groq fails. Clear messages use no model. See [how Genie works](ARCHITECTURE.md).
+Copy the model settings from `.env.example` into .env.local and the deployment environment. Set `GROQ_API_KEY` and `AICREDITS_API_KEY`. The other settings are optional, and an invalid one is reported by name when the server starts. Muse Ember 1.1 on AICredits answers at minimal reasoning effort, and Groq stands in when it fails. Clear messages use no model. See [how Genie works](ARCHITECTURE.md).
 
 The paid model reserves funds in Atlas before each call. The shared ₹50 allowance includes failed requests with unknown usage. Groq limits each key by requests a day and tokens a minute. When neither can answer, Genie says so, and simple messages, the cart, checkout and MCP keep working.
 

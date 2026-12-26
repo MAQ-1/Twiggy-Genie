@@ -33,7 +33,7 @@ Sessions 1 to 3 complete locally. 84/84 tests passed. Benchmark record in temp/t
 Phase 7.6 · Conversational replies · Complete
 Live check done in Phase 7.7. Small talk passed 9/9.
 Phase 7.7 · Hybrid conversational agent · Complete locally
-Groq first, paid model as backup, chat memory. Several options at once. 136/136 tests passed.
+Muse Ember 1.1 at minimal effort first, Groq as backup, chat memory. Several options at once. 136/136 tests passed.
 Not committed or deployed.
 Phase 7.8 · Stitch frontend · Complete locally
 Five Stitch designs live in the app on real data. 136/136 tests and five browser journeys passed.
@@ -42,9 +42,8 @@ Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Decide on the missed allergy wording in Phase 7.8, then commit and deploy when the user approves. Add GROQ_API_KEY to Vercel.
-Review how scripts/eval.ts scores questions written by the model before the next eval run.
-Choose the production model. Then Phase 8, release and handoff. Start with ARCHITECTURE.md.
+Commit and deploy when the user approves. On Vercel set AICREDITS_MODEL=meta/muse-ember-1.1 and add GROQ_API_KEY.
+Then Phase 8, release and handoff. Start with ARCHITECTURE.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -447,3 +446,27 @@ Changes:
 Checks: npx tsc --noEmit → 0 errors. npx next build → "Compiled successfully".
 Pre-existing server route collection errors (require live Atlas) are unchanged.
 No test run needed — zero logic changes. Next: deploy and browser-verify.
+
+2026-12-26 | UI polish | Genie pill grows into the chat as one element | Complete locally on polish/ui
+The pill and window were two elements crossfading through a shared layoutId, which read as one closing and
+another opening. They are now one element that changes size with a CSS spring. The pill becomes the title bar.
+app/chat.tsx and app/globals.css only. Server, API, MCP and tests unchanged.
+Also fixed: a broken .thread CSS rule that made the page return 500, title bar styles that no longer matched
+and the window's background blur, which the CSS compiler was dropping.
+Checks on Node 20.19.3: lint, types and build passed. 70 tests passed, 6 Atlas tests skipped, 0 failed.
+Edge at 1280 and 390 px, signed out: open, close, reversing midway, focus, Tab order and reduced motion.
+About 60 fps with 60 messages after the first open.
+Not run: VERIFY_ATLAS tests, Node 24, a live signed-in chat, Safari, Firefox, real phones. Not committed.
+Next: user review, commit and deploy with approval, then Phase 8.
+
+2026-12-26 | Phase 7.7 | Muse Ember 1.1 as the main model, test pipeline tightened | Complete locally
+Muse answers first at minimal effort and Groq stands in. At default effort Muse had failed 6 of 6 calls.
+Fixed: an unavailable restaurant or a city without desserts now leads to a safe alternative.
+Eval runner follows group plans, expired previews and model-written questions. Expectations unchanged.
+npm test now finds its files on Node 20 for Windows. Mocked calls no longer spend the test allowance.
+Checks on Node 20.19.3: lint, types, build, 141/141 tests with VERIFY_ATLAS=1.
+npm run eval with Muse alone: 36/40 and 16/16, zero violations. The four misses are dishes the cities don't have.
+App ledger ₹7.89 of ₹50. Test ledger unchanged at ₹49.55.
+Not run: Node 24, browser check of live chat, side-by-side benchmark with Groq. Not committed or deployed.
+Next: commit and deploy with approval, set the model on Vercel, then Phase 8.
+Evidence: implementation-plans/07-7-hybrid-agent.md#muse-as-the-main-model

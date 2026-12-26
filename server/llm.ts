@@ -48,7 +48,8 @@ class Limited extends Error {
 // Integer micro-rupees. Hold the entire reservation on interrupted streams.
 const allowance = 50_000_000,
   inputCap = 14000,
-  outputCap = 512;
+  // Includes reasoning, which is lost along with the answer when this runs out.
+  outputCap = 1024;
 const paidPerDay = 100;
 const rates = z.object({
   id: z.string(),
@@ -169,6 +170,8 @@ async function paid(prompt: Prompt, usage: Usage, signal: AbortSignal, db: Db, m
     stream: true,
     stream_options: { include_usage: true },
     max_completion_tokens: outputCap,
+    // At its default effort Muse spends the whole limit on reasoning and never answers.
+    ...(/\/muse-/.test(config.model) && { reasoning_effort: "minimal" }),
     messages: messages(prompt),
     tools: [{ type: "function", function: { name: prompt.name, parameters: z.toJSONSchema(prompt.schema, { io: "input" }) } }],
     tool_choice: { type: "function", function: { name: prompt.name } },
@@ -251,7 +254,7 @@ async function pause(db: Db, ms: number) {
   const until = new Date(Date.now() + Math.min(ms, 3_600_000));
   await db.collection<Status>("aiStatus").updateOne({ _id: "groq" }, { $max: { until } }, { upsert: true });
 }
-// With Groq as the default, neither a long outage nor a run of complex requests may use the paid model without limit.
+// When Groq is the main provider, neither a long outage nor a run of complex requests may use the paid model without limit.
 async function mayPay(db: Db) {
   const store = db.collection<Status>("aiStatus");
   const day = "fallback:" + new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });

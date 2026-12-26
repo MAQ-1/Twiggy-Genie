@@ -14,7 +14,7 @@
     "build": "next build --webpack",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsx --conditions=react-server --test tests/*.test.ts",
+    "test": "tsx --conditions=react-server scripts/test.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "seed": "tsx --conditions=react-server scripts/seed.ts",
     "db:check": "tsx --conditions=react-server scripts/check-db.ts"

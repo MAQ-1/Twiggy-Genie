@@ -10,8 +10,8 @@ flowchart TD
   T -->|clear message| D[Rules, no model]
   T -->|anything else| C[Context: verified state + memory]
   C --> L["think() in server/llm.ts"]
-  L -->|default| G[Groq gpt-oss-20b]
-  L -->|complex, or Groq failed| P[Paid model on AICredits]
+  L -->|default| P[Muse Ember 1.1 on AICredits]
+  L -->|Muse failed or out of funds| G[Groq gpt-oss-20b]
   G --> V[Validate the proposed action]
   P --> V
   D --> E[Resolve to dish IDs, limits and quantities]
@@ -38,13 +38,12 @@ Diet, allergen, budget, availability, revision and confirmation checks run insid
 | Message | Path | Model calls |
 |---|---|---:|
 | Buttons, cart, tracking, quantities, yes or no, checkout, a menu name | Rules | 0 |
-| Ordinary conversation, follow-ups, Hinglish, references | Groq | 1 |
-| A group with two or more conditions, or a long message with four | Paid model | 1 |
-| Groq is limited, down or unreadable | Groq, then paid | 2 at most |
-| The paid model fails or its funds run out | Paid, then Groq | 2 at most |
+| Everything else: conversation, follow-ups, Hinglish, references, groups | Muse | 1 |
+| Muse fails, is unreadable or its funds run out | Muse, then Groq | 2 at most |
 
 - `MAX_LLM_CALLS_PER_TURN` counts retries and fallbacks. A fallback happens before any tool changes anything, so it can't repeat a change.
-- After a rate limit, Groq is paused for every server instance until the time it gave. With Groq as the default, paid calls of any kind stop at 100 a day and at the ₹50 ledger. With no provider left, Genie says it is busy and rules keep working.
+- After a rate limit, Groq is paused for every server instance until the time it gave. Paid calls stop at the ₹50 ledger, and each account has 60 model turns a day. Setting `PRIMARY_LLM_PROVIDER=groq` puts Groq first, sends only complex requests and Groq failures to the paid model and caps those at 100 a day. With no provider left, Genie says it is busy and rules keep working.
+- Muse is sent `reasoning_effort: "minimal"`. At its default effort it spent the whole output limit on reasoning and never returned an action.
 - The paid ledger reserves the most a call can cost before sending it, then settles to reported tokens. It is never reset.
 
 ## Memory

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
 import { NextRequest } from "next/server";
 import type { Intent } from "../server/intent";
+import { separateLedger } from "./ledger";
 
 // Conversation regressions through the chat route, with a stubbed model and real Atlas state.
 // Accounts are temporary. The catalogue is only read and touched as a normal cart does.
@@ -129,7 +130,11 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
   const { checkout } = await import("../server/checkout");
   const db = database();
   const api = await service();
-  t.after(() => db.client.close());
+  const dropLedger = separateLedger(t, db);
+  t.after(async () => {
+    await dropLedger();
+    await db.client.close();
+  });
 
   async function open() {
     const source = "turns-" + randomUUID();

@@ -26,7 +26,7 @@ const options = {
   GROQ_API_KEY: [z.string().regex(/^\S{8,}$/), undefined],
   GROQ_BASE_URL: [z.url({ protocol: /^https$/ }), "https://api.groq.com/openai/v1"],
   GROQ_MODEL: [z.string().regex(/^[\w./:-]{1,100}$/), "openai/gpt-oss-20b"],
-  PRIMARY_LLM_PROVIDER: [z.enum(["groq", "paid", "aicredits"]).transform((name) => (name === "groq" ? "groq" : "paid")), "groq"],
+  PRIMARY_LLM_PROVIDER: [z.enum(["groq", "paid", "aicredits"]).transform((name) => (name === "groq" ? "groq" : "paid")), "paid"],
   ENABLE_PAID_FALLBACK: [flag, true],
   // Groq reserves this against the tokens-per-minute limit, so keep it small. It includes reasoning.
   GROQ_MAX_TOKENS: [whole(200, 4096), 500],

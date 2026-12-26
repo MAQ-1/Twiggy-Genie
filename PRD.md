@@ -117,7 +117,7 @@ Start only when R1 to R8 are done.
 - One Next.js app in TypeScript, in one repo, on one Vercel URL.
 - MongoDB Atlas for storage.
 - The official MCP TypeScript SDK over Streamable HTTP at `/mcp`, serving both `2026-07-28` and `2025-11-25` protocol clients.
-- Approved 2026-12-26. Ordinary messages go to Groq. Complex requests and Groq failures go to the paid model on AICredits (`https://api.aicredits.in/v1`). Both are OpenAI-compatible, and the models are configuration, not code.
+- Approved 2026-12-26, replacing Groq first. Messages that need a model go to `meta/muse-ember-1.1` on AICredits (`https://api.aicredits.in/v1`) at minimal reasoning effort. Groq is the backup. Both are OpenAI-compatible, and the models are configuration, not code.
 - Total LLM spend stays within the builder's prepaid credits. Runaway agent loops must be impossible.
 - API keys stay on the server. Passwords are never recoverable from storage or logs.
 - No feature may depend on a process that stays alive between requests.

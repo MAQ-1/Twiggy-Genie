@@ -29,7 +29,7 @@ function memory() {
   return { db: { collection } as unknown as Db, rows };
 }
 const priceList = {
-  data: [{ id: "test/model", is_active: true, endpoints: ["/v1/chat/completions"], input_cost_per_token_inr: 1e-9, output_cost_per_token_inr: 1e-9 }],
+  data: ["test/model", "meta/muse-ember-1.1"].map((id) => ({ id, is_active: true, endpoints: ["/v1/chat/completions"], input_cost_per_token_inr: 1e-9, output_cost_per_token_inr: 1e-9 })),
 };
 const usage = { prompt_tokens: 900, completion_tokens: 60, prompt_tokens_details: { cached_tokens: 512 }, completion_tokens_details: { reasoning_tokens: 20 } };
 const say = (intent: object) => () => Response.json({ choices: [{ message: { content: JSON.stringify(intent) } }], usage });
@@ -47,7 +47,7 @@ function setup(t: TestContext, answers: { groq?: (() => Response)[]; paid?: (() 
   const before = names.map((name) => [name, process.env[name]] as const);
   t.after(() => before.forEach(([name, value]) => (value === undefined ? delete process.env[name] : (process.env[name] = value))));
   for (const name of names) delete process.env[name];
-  Object.assign(process.env, { GROQ_API_KEY: "test-groq-key", AICREDITS_API_KEY: "test", AICREDITS_MODEL: "test/model", ...env });
+  Object.assign(process.env, { GROQ_API_KEY: "test-groq-key", AICREDITS_API_KEY: "test", AICREDITS_MODEL: "test/model", PRIMARY_LLM_PROVIDER: "groq", ...env });
   const { db, rows } = memory();
   const sent: { to: string; body: Record<string, unknown> }[] = [];
   t.mock.method(globalThis, "fetch", async (url: string, init?: RequestInit) => {
@@ -144,6 +144,32 @@ test("an exhausted allowance blocks paid calls but not Groq", async (t) => {
   assert.deepEqual(sent.map((s) => s.to), ["groq"]);
   await assert.rejects(ask(), Busy);
   assert.equal(rows.get("shared")?.used, 50_000_000);
+});
+
+const muse = { AICREDITS_MODEL: "meta/muse-ember-1.1", PRIMARY_LLM_PROVIDER: "" };
+test("by default the main model answers alone, and Muse is told to reason as little as possible", async (t) => {
+  const { ask, sent, trace } = setup(t, { paid: [stream(wanted)] }, muse);
+  assert.deepEqual(await ask(), wanted);
+  assert.deepEqual(sent.map((s) => s.to), ["paid"]);
+  assert.equal(sent[0].body.reasoning_effort, "minimal");
+  assert.equal(trace.reason, "primary");
+});
+test("other paid models keep their own reasoning setting", async (t) => {
+  const { ask, sent } = setup(t, { paid: [stream(wanted)] }, { PRIMARY_LLM_PROVIDER: "paid" });
+  await ask();
+  assert.equal("reasoning_effort" in sent[0].body, false);
+});
+test("Groq answers when Muse runs out of tokens, fails or has no funds", async (t) => {
+  // What Muse returned at its default effort: all reasoning and no tool call.
+  const spentOnReasoning = () =>
+    new Response("data: " + JSON.stringify({ choices: [{ delta: {}, finish_reason: "length" }], usage }) + "\n\ndata: [DONE]\n\n");
+  const { ask, sent, trace, rows } = setup(t, { paid: [spentOnReasoning, down], groq: [say(wanted), say(wanted), say(wanted)] }, muse);
+  assert.deepEqual(await ask(), wanted);
+  assert.equal(trace.reason, "paid unreadable");
+  assert.deepEqual(await ask(), wanted);
+  rows.set("shared", { used: 50_000_000 });
+  assert.deepEqual(await ask(), wanted);
+  assert.deepEqual(sent.map((s) => s.to), ["paid", "groq", "paid", "groq", "groq"]);
 });
 
 test("only requests with many conditions are complex", () => {

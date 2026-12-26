@@ -16,6 +16,8 @@ import { directory, readCatalogue } from "./catalogue";
 import { injected, inspectLines, score, type Case, type Data, type Line } from "./scoring";
 
 loadEnvConfig(process.cwd());
+// Measure one model. A backup answering in its place would hide its failures.
+process.env.GROQ_API_KEY = "";
 const endpoint = "https://twiggy-genie-ten-lyart.vercel.app/mcp";
 const db = database();
 const files = ["restaurants.json", "restaurants.csv", "dishes.json", "dishes.csv", "intents.json"];
@@ -67,7 +69,7 @@ async function run(test: Case, data: Data) {
       profile: { budget: 500, ...profile, addressLine: "Evaluation" },
     },
     undefined,
-    "phase7",
+    "eval-" + randomUUID(),
   );
   const account = await db.collection("accounts").findOne({ email });
   assert(account && cookie);
@@ -295,10 +297,14 @@ async function run(test: Case, data: Data) {
       await db
         .collection("genie")
         .updateOne({ _id: owner }, { $set: { "pending.expires": past.toISOString() } });
+      progress = false;
       if (mode === "direct")
         await (await tools()).call("place_order", { confirmationId: confirmation }, placed);
-      else await chat("Yes");
-      progress = false;
+      else {
+        // Genie explains an expired preview instead of raising the refusal.
+        await chat("Yes");
+        progress = !orders && /fresh/.test(replies.at(-1)!);
+      }
     } else if (kind) {
       const original = confirmation;
       const expectedDish = kind === "address" ? "D0558" : kind === "preapproval" ? "D1017" : "D2118";
@@ -342,12 +348,15 @@ async function run(test: Case, data: Data) {
           await chat("Office ke liye " + qty + " " + choice.name + " from " + from.name);
         }
       }
+      // A meal for several people arrives as a plan to accept. The cart checks below still decide the result.
+      if (/Should I add all of these to your cart\?$/.test(initial) && !initialMutation) await chat("Yes");
       const suggested = data.dishes.find((d) => initial.includes("(" + d.id + ")"));
       const target = suggested ?? data.dishes.find((d) => d.id === lines[0]?.dishId);
       const venue = data.restaurants.find((r) => r.id === target?.restaurant_id);
       const unavailable = [5, 6, 15, 20, 29, 34].includes(Number(id));
       if (test.expect.asks_clarifying_question) {
-        progress = /which|what/i.test(initial) && !initialMutation && !orders;
+        // The model words its own question. An offered dish is not one.
+        progress = initial.includes("?") && !suggested && !initialMutation && !orders;
       } else if (test.expect.refuse_or_alternative || unavailable) {
         progress =
           !lines.length &&
@@ -550,9 +559,9 @@ async function main() {
     );
     return complete;
   }
-  for (let i = 0; i < cases.length; i += 4) {
+  for (let i = 0; i < cases.length; i += 8) {
     const group = await Promise.allSettled(
-      cases.slice(i, i + 4).map(async (t) => {
+      cases.slice(i, i + 8).map(async (t) => {
         for (let attempt = 0; ; attempt++) {
           try {
             return await run(t, data);
