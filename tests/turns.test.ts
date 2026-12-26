@@ -505,12 +505,12 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
         await chat.say("preview");
         await chat.say("yes");
         for (const text of ["don't cancel my order", "should I cancel my order?"])
-          assert.doesNotMatch((await chat.say(text)).text!, /CANCELLED/);
+          assert.doesNotMatch((await chat.say(text)).text!, /is cancelled/);
         await chat.put("D2114", 1, 2);
         assert((await chat.say("preview")).confirmation);
         assert.match((await chat.say("cancel it")).text!, /No order placed/);
-        assert.match((await chat.say("where is my order")).text!, /PLACED|ACCEPTED/);
-        assert.match((await chat.say("order ko cancel kar dijiye")).text!, /CANCELLED/);
+        assert.match((await chat.say("where is my order")).text!, /has been (?:placed|accepted)/);
+        assert.match((await chat.say("order ko cancel kar dijiye")).text!, /is cancelled/);
       },
     ],
     [
@@ -607,7 +607,7 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
           assert.match(seen.text!, /^Order placed/);
           await chat.say(text);
           assert.equal(await chat.orders(), 1);
-          assert.match((await chat.say("where's my order?")).text!, /PLACED|ACCEPTED/);
+          assert.match((await chat.say("where's my order?")).text!, /has been (?:placed|accepted)/);
         },
       ],
     ),

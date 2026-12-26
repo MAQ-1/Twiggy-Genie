@@ -25,6 +25,23 @@ export function resume(chats: Chats, time = Date.now()): Chats {
   return { now: now.lines.length ? blank() : now, before: kept };
 }
 
+/**
+ * Adds the note that an order arrived, once, to the chat that placed it. An order from another client has no such chat,
+ * so its note joins the one on screen, but only when this page watched it arrive (`watched`).
+ */
+export function deliver(chats: Chats, order: { id: string; name: string }, watched: boolean, time = Date.now()): Chats {
+  const { now, before } = chats;
+  const has = (match: (line: Update) => boolean) => (chat?: Conversation) => !!chat?.lines.some(match);
+  const told = has((line) => line.delivered === order.id);
+  const placed = has((line) => line.placed?.orderId === order.id);
+  if (told(now) || told(before)) return chats;
+  const note: Update = { text: "Your order from " + order.name + " has been delivered. Enjoy your meal!", delivered: order.id, time };
+  // The user didn't do this, so a chat keeps the time it was last used.
+  const add = (chat: Conversation): Conversation => ({ ...chat, at: chat.lines.length ? chat.at : time, lines: [...chat.lines, note] });
+  if (before && placed(before) && !placed(now)) return { now, before: add(before) };
+  return placed(now) || watched ? { ...chats, now: add(now) } : chats;
+}
+
 // Older saved chats have the delivery address on its own line under the total.
 const oldAddress = /^(₹\d+ · \d+ min)\n[^]*, (?:Bengaluru|Chennai|Delhi|Hyderabad|Mumbai|Pune)$/m;
 // Consent and addresses are never kept, so an old preview can't be approved.
@@ -96,9 +113,10 @@ export function describe({ lines }: Conversation): string {
   const asked = lines.findLast((line) => line.mine && line.text && !reply.test(line.text.trim()))?.text;
   let outcome = "";
   for (let i = lines.length - 1; i >= 0 && !outcome; i--) {
-    const { text = "", updated, mine, suggestion, dishId, placed } = lines[i];
+    const { text = "", updated, mine, suggestion, dishId, placed, delivered } = lines[i];
     if (mine) continue;
-    if (placed) outcome = "Order placed";
+    if (delivered) outcome = "Order delivered";
+    else if (placed) outcome = "Order placed";
     else if (updated) {
       const { items } = updated.cart;
       const names = items.slice(0, 2).map((i) => i.quantity + " × " + i.name).join(", ");

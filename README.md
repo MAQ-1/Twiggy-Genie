@@ -56,7 +56,7 @@ Budget defaults to 500 and allergens to none. An error names the field to fix.
 
 Each successful request returns only `{"token":"…"}`. Keep it private. Use the token only with the matching Twiggy environment.
 
-## MCP ordering
+## MCP orderingZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
 
 Connect a Streamable HTTP client to `http://localhost:3000/mcp` locally. Set the private header `Authorization: Bearer <token>` for each request. Never include credentials in chat, URLs or committed client settings. The production endpoint is `https://twiggy-genie-ten-lyart.vercel.app/mcp`. Browser requests must come from the same origin.
 

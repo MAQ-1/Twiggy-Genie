@@ -68,12 +68,12 @@ Cost, outcomes and the measured code are reported honestly, with a free dry run.
 Phase 8.8 · Regression and release candidate · Reopened
 It was complete for 9135ff5. Six fixes made in 8.9 need a commit, clean-copy checks and browser journeys before a new candidate is named.
 Phase 8.9 · Deployment · In progress
-The live site runs 9135ff5. All ten requested MCP scenarios are tested. The six faults found with real models are fixed in b346f96. Swapping in the suggested dish is fixed too, 333/333 tests passed, not committed or deployed. Live journeys wait for approval.
+The live site runs 9135ff5. All ten requested MCP scenarios are tested. The six faults found with real models are fixed in b346f96. Swapping in the suggested dish is fixed in 5ca77d6. Live order status in the chat works, 344/344 tests passed, not committed or deployed. Live journeys wait for approval.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
 Phase 8.9, deployment, in a new session. It needs the user's Vercel, Atlas and GitHub access and approval to deploy. On Vercel set AICREDITS_MODEL=meta/muse-ember-1.1 and add GROQ_API_KEY.
-First commit the swap fix with approval and repeat 8.8 on that commit. Pushing to main also deploys it. 9135ff5 is no longer the candidate. Order and open decisions are in implementation-plans/08-0-overview.md.
+First commit the live order status change with approval and repeat 8.8 on that commit. Pushing to main also deploys it. 9135ff5 is no longer the candidate. Order and open decisions are in implementation-plans/08-0-overview.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -743,4 +743,15 @@ New: server/swap.ts and tests/swap.test.ts. Changed: server/genie.ts, tests/mult
 Checks on Node 24.24.0: lint, types, build, 333/333 tests with VERIFY_ATLAS=1 and none skipped, the Delhi replay and 159/159 benchmark cases without a model. Test database only. No model calls.
 Not run: real-model calls, browser journeys, the deployed site.
 Next: user review and commit with approval, repeat 8.8 on that commit, then finish 8.9.
+Evidence: implementation-plans/08-9-deployment.md#24-evidence-and-completion-record
+
+2026-12-27 | Phase 8.9 | Live order status in the chat | Complete locally, not committed or deployed
+The user reported that the chat card stayed on "Order placed" after delivery. It now follows the order without a refresh, over server-sent events.
+One card per order and one saved delivery note, also when the chat or page was closed. After delivery, tracking says delivered, cancelling is refused and new food starts a fresh cart.
+Genie reads orders from the database on every turn. "Order the same again" refills the cart and never orders. MCP tools and confirmation are unchanged.
+Entry on 5ca77d6, Node 24.24.0: 333/333 tests with VERIFY_ATLAS=1 and the Delhi replay.
+Exit: lint, types, build, 344/344 tests with VERIFY_ATLAS=1 and none skipped, the Delhi replay, and Edge journeys for this change, 7.10 and 8.5. Test database only. No model calls.
+Three benchmark patterns changed, because tracking replies are now sentences instead of codes such as PLACED.
+Not run: real-model calls, the stream on Vercel, Firefox, Safari, real phones.
+Next: user review and commit with approval, repeat 8.8 on that commit, then finish 8.9 and check the stream on the live site.
 Evidence: implementation-plans/08-9-deployment.md#24-evidence-and-completion-record

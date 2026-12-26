@@ -70,7 +70,8 @@ export function Chat({
     if (!el || empty) return;
     let height = el.clientHeight;
     const watch = new ResizeObserver(() => {
-      el.scrollBy({ top: height - el.clientHeight, behavior: "instant" });
+      // Only when room is lost. With more room the newest are already in view, and moving would stop a scroll to them.
+      if (el.clientHeight < height) el.scrollBy({ top: height - el.clientHeight, behavior: "instant" });
       height = el.clientHeight;
     });
     watch.observe(el);

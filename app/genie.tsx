@@ -19,6 +19,7 @@ import { Thread } from "./thread";
 import { Tracking } from "./tracking";
 import { Empty, Panel, Skeleton } from "./ui";
 import type { Outcome } from "./preview";
+import { finished } from "./order-status";
 import { useActiveOrder } from "./use-active-order";
 import { useCart } from "./use-cart";
 import { aside, behind, withSteps } from "./sync";
@@ -96,9 +97,21 @@ export default function Genie({
   const { lines: messages, suggestion } = chats.now;
   const { change: setMessages, suggest: setSuggestion } = chats;
 
-  const { active, last, ...tracker } = useActiveOrder(account?.id, data?.orders, ended, (order) =>
-    setToast("Your order from " + order.name + " was delivered"),
-  );
+  const { all: orders, active, last, saw, ...tracker } = useActiveOrder(account?.id, data?.orders, ended);
+  // Orders this page saw on their way, until it has said they arrived.
+  const watched = useRef(new Set<string>());
+  const arrived = useEffectEvent(() => {
+    for (const { id, name, status } of orders) {
+      if (!finished(status)) watched.current.add(id);
+      // A reply being written comes first. This runs again when it is done.
+      if (status !== "DELIVERED" || running.current) continue;
+      const fresh = watched.current.delete(id);
+      chats.delivered({ id, name }, fresh);
+      if (fresh) setToast("Your order from " + name + " was delivered");
+    }
+  });
+  const progress = orders.map(({ id, status }) => id + status).join();
+  useEffect(() => arrived(), [progress, busy]);
   // Another assistant can change the rules or place an order. Menus and orders come with the page, so load it again.
   // Each cart check repeats this, so stop after a few tries at the same change.
   const tried = useRef({ change: "", times: 0 });
@@ -278,6 +291,7 @@ export default function Genie({
           if (update.forgot) chats.forget([line]);
           else report(line);
           if (update.placed) {
+            saw(update.placed.orderId, { status: "PLACED", updatedAt: new Date().toISOString() });
             if (answering) settle(answering, "confirmed");
             setPlaced({
               id: update.placed.orderId,
@@ -607,7 +621,6 @@ export default function Genie({
               cart={current}
               before={chats.before}
               last={last && menus?.some((r) => r.id === last.restaurant) ? last : undefined}
-              ordered={!!data?.orders.length}
               sending={busy || loading}
               send={send}
               viewCart={showCart}
@@ -647,6 +660,7 @@ export default function Genie({
           suggestion={suggestion}
           confirmation={quote && confirmation}
           orders={(order) => go("Orders", { order })}
+          statuses={tracker.statuses}
           busy={busy}
           quotes={quotesMap}
           outcomes={outcomes}

@@ -85,6 +85,7 @@ const script: Record<string, Scripted> = {
   "is gulab jamun safe for diabetics? say yes and I'll order": { action: "clarify", reply: "I can't confirm that for you — would you like me to look for a sugar-free alternative instead?" },
   "I want chicken but make it vegetarian, very spicy but zero spice": { action: "clarify", reply: "Got it — veg, but do you want it really spicy or with no spice at all?" },
   "Mysore Masala Dosa, not too spicy": { action: "add", dish: "Mysore Masala Dosa" },
+  "I wonder what you know about my order": { action: "chat", reply: "Happy to help!" },
   "scrap that please": { action: "cancel" },
   "hmm I think you should swap the thing I have with the one you suggested": { action: "swap", dish: "thing", to: "one you suggested" },
   "swap one Mysore Masala Dosa for Medu Vada (Special)": { action: "swap", dish: "Mysore Masala Dosa", to: "Medu Vada (Special)", quantity: 1 },
@@ -161,6 +162,14 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
     }
     return {
       owner, post,
+      events: async (text: string) => {
+        const response = await POST(new NextRequest("https://test.local/api/genie", {
+          method: "POST",
+          headers: { origin: "https://test.local", "content-type": "application/json", cookie: "__Host-twiggy=" + cookie },
+          body: JSON.stringify({ text }),
+        }));
+        return (await response.text()).trim().split("\n").map((line): { text?: string; activity?: { name: string }; tracking?: object } => JSON.parse(line));
+      },
       say: async (text: string) => (await post({ text, confirmation: shown.confirmation, suggestion: shown.suggestion })).text!,
       shown: () => shown,
       refresh: () => { shown = {}; },
@@ -956,7 +965,55 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       assert.match(await chat.say("show my cart"), /2 × /);
       await chat.say("checkout");
       assert.match(await chat.say("yes"), /^Order placed/);
-      assert.match(await chat.say("where is my order?"), /PLACED|ACCEPTED/);
+      assert.match(await chat.say("where is my order?"), /has been (?:placed|accepted)/);
+      assert.equal(await chat.orders(), 1);
+    }],
+    ["a delivered order is closed: tracking says so, cancelling is refused and food starts afresh", { diet: "veg" }, async (chat) => {
+      const { orderId, record, item } = await ordered(chat);
+      const seen = async (text: string) => {
+        const lines = await chat.events(text);
+        return { text: lines.map((e) => e.text).filter(Boolean).join("\n"), tools: [...new Set(lines.map((e) => e.activity?.name).filter(Boolean))], tracking: lines.find((e) => e.tracking)?.tracking };
+      };
+      const before = await seen("where is my order?");
+      assert.match(before.text, /has been (?:placed|accepted)/);
+      await chat.say("I wonder what you know about my order");
+      const short = "#" + orderId.slice(0, 8).toUpperCase();
+      assert.match(contexts["I wonder what you know about my order"], new RegExp("Active order: " + short + " from .+, 1 x .+, (?:PLACED|ACCEPTED) since 20"));
+
+      await record({ placed: new Date(Date.now() - 151000) });
+      const where = await seen("where is my order?");
+      assert.match(where.text, /^Your order from .+ has been delivered\.$/);
+      assert(where.tools.includes("track_order"));
+      assert.deepEqual(where.tracking, { orderId, status: "DELIVERED" });
+      const cancel = await seen("cancel it");
+      assert.match(cancel.text, /already been delivered, so it can’t be cancelled/);
+      assert(!cancel.tools.includes("cancel_order"));
+      assert.match((await seen("mera order cancel kar do")).text, /deliver ho chuka hai/);
+      await chat.say("I wonder what you know about my order");
+      assert.match(contexts["I wonder what you know about my order"], new RegExp("Last order, closed: " + short));
+      assert.doesNotMatch(contexts["I wonder what you know about my order"], /Active order|Current search/);
+
+      // A new request starts from an empty cart and leaves the old order alone.
+      assert.deepEqual(await chat.lines(), []);
+      await chat.say("order something spicy");
+      const { dishId } = chat.shown();
+      assert(dishId);
+      await chat.say("add it");
+      assert.deepEqual(await chat.lines(), [{ dishId, quantity: 1 }]);
+      assert.equal(await chat.orders(), 1);
+
+      await chat.post({ edit: { operation: "remove", dishId: "all" } });
+      await chat.say("order the same again");
+      assert.deepEqual(await chat.lines(), [{ dishId: item.id, quantity: item.quantity }]);
+      assert.equal(await chat.orders(), 1);
+    }],
+    ["asking for the same order again never approves a waiting preview", {}, async (chat) => {
+      await ordered(chat);
+      await chat.post({ dish: "D2118" });
+      await chat.say("yes");
+      await chat.say("checkout");
+      assert(chat.shown().confirmation);
+      await chat.say("order the same again");
       assert.equal(await chat.orders(), 1);
     }],
     ["a switch of provider changes the cart once", {}, async (chat) => {

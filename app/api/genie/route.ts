@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { genieTools } from "../../../server/genie-tools";
+import { database } from "../../../server/account-http";
+import { checkout } from "../../../server/checkout";
 import { turn } from "../../../server/genie";
 import { edit } from "../../../server/cart";
 import { cart } from "../../../server/mcp";
@@ -59,15 +61,15 @@ export async function POST(request: NextRequest) {
             const [waiting, newest] = await Promise.all([tools.waiting(current.revision), tools.newestOrder()]);
             emit({ cart: current, waiting, newest });
           } else if ("edit" in data.data) await tools.call("add_to_cart", data.data, cart);
-          else if ("track" in data.data)
-            emit({
-              tracking: await tools.call(
-                data.data.cancel ? "cancel_order" : "track_order",
-                { orderId: data.data.track },
-                z.object({ orderId: z.uuid(), status: z.string() }),
-              ),
-            });
-          else if ("dish" in data.data)
+          else if ("track" in data.data) {
+            const { orderId } = await tools.call(
+              data.data.cancel ? "cancel_order" : "track_order",
+              { orderId: data.data.track },
+              z.object({ orderId: z.uuid() }),
+            );
+            const [{ status, updatedAt }] = await checkout(database()).pastOrders(login.owner.userId, orderId);
+            emit({ tracking: { orderId, status, updatedAt: updatedAt.toISOString() } });
+          } else if ("dish" in data.data)
             await turn(tools, "", undefined, emit, signal, undefined, null, data.data.dish);
           else if ("again" in data.data)
             await turn(tools, "", undefined, emit, signal, undefined, null, undefined, data.data.again);

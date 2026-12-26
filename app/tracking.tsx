@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Bike, Check, CircleCheck, CircleX, CookingPot, MapPin, PackageCheck, ReceiptText } from "lucide-react";
 import type { Discovery } from "./page";
-import { labels, stages } from "./reply";
+import { finished, labels, stages, title } from "./order-status";
 import { Empty } from "./ui";
-import { finished, type Tracker } from "./use-active-order";
+import type { Tracker } from "./use-active-order";
 
 type Orders = NonNullable<Discovery>["orders"];
 type Session = {
@@ -60,14 +60,9 @@ export function Tracking({
   );
 }
 function Live({ order, tracker, again, busy }: Session & { order: Orders[number] }) {
-  const { checked, error, refused, cancelling, watch, cancel } = tracker;
-  const state = checked[order.id]?.status ?? order.status;
+  const { statuses, error, refused, cancelling, cancel } = tracker;
+  const { status: state, updatedAt } = statuses[order.id] ?? order;
   const done = finished(state);
-  // The shared loop also follows the order on this page.
-  useEffect(() => {
-    watch(order.id);
-    return () => watch(undefined);
-  }, [order.id, watch]);
   const cancelled = state === "CANCELLED";
   const now = stages.indexOf(state);
   return (
@@ -77,7 +72,7 @@ function Live({ order, tracker, again, busy }: Session & { order: Orders[number]
           <small>
             Order {order.id} • {order.name}
           </small>
-          <h1 aria-live="polite">{cancelled ? "Order cancelled" : (labels[now] ?? state)}</h1>
+          <h1 aria-live="polite">{title(state)}</h1>
         </div>
         {!done && (
           <span className="badge big">
@@ -86,7 +81,7 @@ function Live({ order, tracker, again, busy }: Session & { order: Orders[number]
         )}
       </div>
       {refused?.id === order.id && <p role="alert">{refused.text}</p>}
-      {error?.id === order.id && <p role="alert">{error.text}</p>}
+      {error && !done && <p role="alert">{error}</p>}
       <section className="card">
         {cancelled ? (
           <p>
@@ -97,10 +92,10 @@ function Live({ order, tracker, again, busy }: Session & { order: Orders[number]
             {steps.map(({ icon: Icon, hint }, i) => (
               <li
                 key={hint}
-                className={i < now ? "done" : ""}
+                className={i < now || (i === now && done) ? "done" : ""}
                 aria-current={i === now ? "step" : undefined}
               >
-                <span>{i < now ? <Check /> : <Icon />}</span>
+                <span>{i < now || (i === now && done) ? <Check /> : <Icon />}</span>
                 <strong>{labels[i]}</strong>
                 <small>{hint}</small>
               </li>
@@ -111,9 +106,9 @@ function Live({ order, tracker, again, busy }: Session & { order: Orders[number]
           <small>
             {done
               ? "Simulated order. Final status."
-              : "Simulated order. The status moves on by itself and is checked every few seconds."}
+              : "Simulated order. The status updates by itself."}
           </small>
-          {checked[order.id] && <small>Checked at {new Date(checked[order.id].at).toLocaleTimeString()}</small>}
+          <small>Updated at {new Date(updatedAt).toLocaleTimeString()}</small>
         </div>
       </section>
       <div className="grid two">

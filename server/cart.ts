@@ -74,14 +74,26 @@ export function needsSecond(total: number) {
   return total > 2000;
 }
 
-export function status(placed: Date, cancelled: boolean, now: number) {
-  if (cancelled) return "CANCELLED";
-  const elapsed = now - placed.getTime();
-  if (elapsed >= 150000) return "DELIVERED";
-  if (elapsed >= 90000) return "OUT_FOR_DELIVERY";
-  if (elapsed >= 45000) return "PREPARING";
-  return elapsed >= 20000 ? "ACCEPTED" : "PLACED";
+// The simulator. Each status starts this long after placement, so the stored placement time decides the status.
+const schedule = [["PLACED", 0], ["ACCEPTED", 20000], ["PREPARING", 45000], ["OUT_FOR_DELIVERY", 90000], ["DELIVERED", 150000]] as const;
+type Placed = { placed: Date; cancelled: boolean; cancelledAt?: Date };
+type Progress = { status: (typeof schedule)[number][0] | "CANCELLED"; updatedAt: Date; next?: number };
+// `next` is when the status changes by itself, or nothing once it is final.
+export function progress({ placed, cancelled, cancelledAt }: Placed, now: number): Progress {
+  // Orders cancelled before the time was stored have only their placement time.
+  if (cancelled) return { status: "CANCELLED", updatedAt: cancelledAt ?? placed };
+  const start = placed.getTime();
+  const stage = Math.max(0, schedule.findLastIndex(([, after]) => now - start >= after));
+  const [status, after] = schedule[stage];
+  const next = schedule[stage + 1];
+  return { status, updatedAt: new Date(start + after), ...(next && { next: start + next[1] }) };
 }
+
+export function status(placed: Date, cancelled: boolean, now: number) {
+  return progress({ placed, cancelled }, now).status;
+}
+
+export const finished = (status: string) => status === "DELIVERED" || status === "CANCELLED";
 
 export async function quote(db: Db, session: ClientSession, account: Account, cart: Cart,
   lock: boolean, inspect = false, prefix = "") {

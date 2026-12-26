@@ -1,76 +1,86 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import type { Discovery } from "./page";
-import { poll } from "./poll";
+import { advance, finished, type Status } from "./order-status";
 import { stream } from "./stream";
 
-export type Order = NonNullable<Discovery>["orders"][number];
-export const finished = (status: string) => ["DELIVERED", "CANCELLED"].includes(status);
-type Problem = { id: string; text: string };
+type Listed = NonNullable<Discovery>["orders"][number];
+export type Order = Omit<Listed, "status"> & Status;
 
 /**
- * The user's orders with live statuses. One loop checks the newest unfinished order every few seconds,
- * and the one on the tracking page when that is a different one.
+ * The user's orders with live statuses. While one is on its way, a single stream brings every change.
+ * Each connection starts with the current statuses, so nothing missed while away is lost.
  */
-export function useActiveOrder(
-  account: string | undefined,
-  orders: Order[] | undefined,
-  ended: (error: unknown) => boolean,
-  delivered: (order: Order) => void,
-) {
-  const [checked, check] = useState<Record<string, { status: string; at: number }>>({});
-  const [watched, watch] = useState<string>();
-  const [error, fail] = useState<Problem>();
-  // Kept apart from checking errors, which the next successful check clears.
-  const [refused, refuse] = useState<Problem>();
+export function useActiveOrder(account: string | undefined, orders: Listed[] | undefined, ended: (error: unknown) => boolean) {
+  const [seen, see] = useState<Record<string, Status>>({});
+  const [error, fail] = useState<string>();
+  // Kept apart from connection errors, which the next update clears.
+  const [refused, refuse] = useState<{ id: string; text: string }>();
   const [cancelling, setCancelling] = useState<string>();
-  const now = useRef<() => unknown>(() => {});
 
-  const all = (orders ?? []).map((order) => ({ ...order, status: checked[order.id]?.status ?? order.status }));
-  const active = all.find((order) => !finished(order.status));
-  const chosen = all.find((order) => order.id === watched && !finished(order.status));
-  const ids = [...new Set([active?.id, chosen?.id])].filter(Boolean).join(" ");
+  const all = (orders ?? []).map((order): Order => ({ ...order, ...advance(seen[order.id], order) }));
+  // An order just placed is followed before the page has its details.
+  const statuses: Record<string, Status> = { ...seen };
+  for (const { id, status, updatedAt } of all) statuses[id] = { status, updatedAt };
+  const moving = Object.keys(statuses).find((id) => !finished(statuses[id].status));
 
-  // A check sent before a cancellation can answer after it, so a final status stays.
-  const saw = useCallback((id: string, status: string) => {
-    check((known) => (known[id] && finished(known[id].status) ? known : { ...known, [id]: { status, at: Date.now() } }));
+  const saw = useCallback((id: string, next: Status) => {
+    see((known) => {
+      const status = advance(known[id], next);
+      return status === known[id] ? known : { ...known, [id]: status };
+    });
   }, []);
-  const arrived = useEffectEvent((id: string, status: string) => {
-    const order = all.find((order) => order.id === id);
-    if (status === "DELIVERED" && order) delivered(order);
+
+  // EventSource can't say why a connection was refused. Asking about one order does, and brings its status too.
+  const check = useEffectEvent(async () => {
+    if (!account || !moving) return;
+    fail("Live updates are interrupted. Reconnecting…");
+    try {
+      await stream(account, { track: moving }, ({ tracking }) => tracking && saw(tracking.orderId, tracking));
+    } catch (error) {
+      ended(error);
+    }
   });
-  const failed = useEffectEvent((id: string, error: unknown) => {
-    if (!ended(error)) fail({ id, text: "Could not check this order. Retrying…" });
-  });
+
+  const following = !!moving;
   useEffect(() => {
-    if (!account || !ids) return;
-    let stopped = false;
-    const read = async (id: string) => {
-      try {
-        await stream(account, { track: id }, ({ tracking, error }) => {
-          if (stopped) return;
-          if (error) fail({ id, text: error });
-          if (!tracking) return;
-          saw(id, tracking.status);
-          fail((last) => (last?.id === id ? undefined : last));
-          arrived(id, tracking.status);
-        });
-      } catch (error) {
-        // The next check tries again, unless the session is over.
-        if (!stopped) failed(id, error);
-      }
+    if (!account || !following) return;
+    let source: EventSource | undefined;
+    let retry: ReturnType<typeof setTimeout>;
+    let failures = 0;
+    const close = () => {
+      clearTimeout(retry);
+      source?.close();
+      source = undefined;
     };
-    const tracking = poll(async () => {
-      if (!document.hidden) await Promise.all(ids.split(" ").map(read));
-    }, 6000);
-    now.current = tracking.now;
-    void tracking.now();
-    document.addEventListener("visibilitychange", tracking.now);
+    const open = () => {
+      close();
+      if (document.hidden) return;
+      const current = (source = new EventSource("/api/orders/events?account=" + account));
+      current.onmessage = ({ data }) => {
+        const { orderId, status, updatedAt } = JSON.parse(data);
+        failures = 0;
+        fail(undefined);
+        saw(orderId, { status, updatedAt });
+      };
+      current.onerror = () => {
+        // A stream ends by itself now and then, and the browser connects again. Only repeated failures matter.
+        failures++;
+        if (current.readyState !== EventSource.CLOSED) {
+          if (failures > 1) fail("Live updates are interrupted. Reconnecting…");
+          return;
+        }
+        void check();
+        clearTimeout(retry);
+        retry = setTimeout(open, 5000);
+      };
+    };
+    open();
+    document.addEventListener("visibilitychange", open);
     return () => {
-      stopped = true;
-      tracking.stop();
-      document.removeEventListener("visibilitychange", tracking.now);
+      close();
+      document.removeEventListener("visibilitychange", open);
     };
-  }, [account, ids, saw]);
+  }, [account, following, saw]);
 
   async function cancel(id: string) {
     if (!account || cancelling) return;
@@ -79,16 +89,20 @@ export function useActiveOrder(
     try {
       await stream(account, { track: id, cancel: true }, ({ tracking, error }) => {
         if (error) refuse({ id, text: error });
-        if (tracking) saw(id, tracking.status);
+        if (tracking) saw(id, tracking);
       });
     } catch (error) {
       if (!ended(error)) refuse({ id, text: "Connection lost. Check the status below before cancelling again." });
     } finally {
       setCancelling(undefined);
-      void now.current();
     }
   }
 
-  return { active, last: all.find((order) => order.status === "DELIVERED"), checked, error, refused, cancelling, watch, cancel };
+  return {
+    all,
+    active: all.find((order) => !finished(order.status)),
+    last: all.find((order) => order.status === "DELIVERED"),
+    statuses, saw, error: following ? error : undefined, refused, cancelling, cancel,
+  };
 }
-export type Tracker = Omit<ReturnType<typeof useActiveOrder>, "active" | "last">;
+export type Tracker = Pick<ReturnType<typeof useActiveOrder>, "statuses" | "error" | "refused" | "cancelling" | "cancel">;

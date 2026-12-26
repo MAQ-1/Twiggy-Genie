@@ -245,6 +245,25 @@ New: `server/swap.ts` and `tests/swap.test.ts`. The commerce service, MCP tools 
 
 Checks on Node 24.24.0: lint, types, build, 333 tests with `VERIFY_ATLAS=1` and none skipped, the Delhi replay, and 159 of 159 benchmark cases without a model. **Not run:** real-model calls and browser journeys. The new chat tests failed before the change.
 
+**Live order status in the chat, 2026-12-27, uncommitted on 5ca77d6.** The user asked for it. The chat card stayed on "Order placed" after delivery.
+
+| Part | Now |
+|---|---|
+| Card | One per order, updated in place over server-sent events. Checked steps, current step, short number and "Updated at" |
+| Delivery | One saved note per order, also when the chat or page was closed. Tracking and cancelling are no longer offered |
+| Genie | Reads orders from the database on every turn. Tracking answers are sentences. "Order the same again" refills the cart |
+| Placement | Clears the last search, so the next request starts afresh. The cart was already emptied |
+
+New: `app/api/orders/events/route.ts`, `server/order-events.ts`, `app/order-status.ts` and `tests/order-updates.test.ts`. MCP tools, their output and the confirmation flow are unchanged. The six-second status polling is gone.
+
+Entry on 5ca77d6, Node 24.24.0: 333 tests with `VERIFY_ATLAS=1` and the Delhi replay. Exit: lint, types, build, 344 tests with none skipped, and the replay. A later fix to chat scrolling was checked by lint, types, build and in Edge.
+
+Edge journeys passed for this change, 7.10 and 8.5. They cover two tabs, a closed chat, a closed page and 320 px. One order in real time reached every status within 0.6 s, over three connections.
+
+Benchmark without a model: three patterns that expected raw codes such as `PLACED` now expect the sentences, and all 11 tracking and cancelling cases pass. Of the rest, "I have an allergy" fails as it did before this change. The others that failed need a model, which was switched off.
+
+**Not run:** real-model calls, the stream on Vercel, Firefox, Safari and real phones.
+
 **Read-only live checks, 2026-12-27**
 
 | Check | Result |

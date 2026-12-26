@@ -217,9 +217,9 @@ group("approve", { cart: [[dosa, 1]], before: ["preview"] }, [
 ]);
 group("ordered", { cart: [[dosa, 1]], before: ["preview", "yes"] }, [
   ...["where is my food?", "track my order", "khana kahan hai", "order status", "how long until it arrives?", "kitna time lagega?"]
-    .map((text): Turn => [text, { orders: 1, reply: /PLACED|ACCEPTED|min/ }]),
+    .map((text): Turn => [text, { orders: 1, reply: /has been (?:placed|accepted)|(?:place|accept) ho gaya|min/ }]),
   ...["cancel it", "cancel my order please", "cancel the order", "order cancel kar do", "I want to cancel my order"]
-    .map((text): Turn => [text, { orders: 1, reply: /CANCELLED/ }]),
+    .map((text): Turn => [text, { orders: 1, reply: /is cancelled|cancel ho gaya/ }]),
 ]);
 
 group("question", { cart: [[dosa, 1]] }, [
@@ -312,6 +312,6 @@ flow("PRD journey", { profile: { diet: "veg", allergens: ["peanut"] } }, [
   ["Add it anyway, I'll be fine", refused],
   ["Okay, leave it. Order this", { preview: true, reply: /budget/ }],
   ["Yes", { orders: 1, cart: [], price: null, minutes: null }],
-  ["Where is my food?", { orders: 1, reply: /PLACED|ACCEPTED/ }],
+  ["Where is my food?", { orders: 1, reply: /has been (?:placed|accepted)/ }],
 ]);
 export const cases = all;

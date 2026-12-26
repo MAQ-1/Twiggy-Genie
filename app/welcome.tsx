@@ -7,7 +7,7 @@ import type { Cart } from "./discovery";
 import { describe, type Conversation } from "./history";
 import { prompts } from "./landing";
 import { pieces } from "./orders";
-import { labels, stages } from "./reply";
+import { labels, stages } from "./order-status";
 import type { Order } from "./use-active-order";
 import type { Profile } from "../server/policy";
 import { greeting, keeping, type Policy } from "./greeting";
@@ -91,7 +91,6 @@ export type WelcomeProps = {
   before?: Conversation;
   /** The latest delivered order, when its restaurant still delivers here. */
   last?: Order;
-  ordered: boolean;
   /** Genie is working, or the cart and account are still loading. */
   sending: boolean;
   send: (text: string) => void;
@@ -102,7 +101,7 @@ export type WelcomeProps = {
 };
 
 /** A fresh start: a greeting, at most one card for what matters most, and a few ideas. */
-export function Welcome({ account, tracking, cart, before, last, ordered, sending, send, viewCart, restore, dismiss, again }: WelcomeProps) {
+export function Welcome({ account, tracking, cart, before, last, sending, send, viewCart, restore, dismiss, again }: WelcomeProps) {
   const [time] = useState(() => Date.now());
   const items = cart?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
   const show = tracking ? undefined : cart && items ? "cart" : before ? "before" : last ? "again" : undefined;
@@ -149,9 +148,6 @@ export function Welcome({ account, tracking, cart, before, last, ordered, sendin
         {prompts.map(([label, text]) => (
           <button key={label} disabled={sending} onClick={() => send(text)}>{label}</button>
         ))}
-        {ordered && !tracking && (
-          <button disabled={sending} onClick={() => send("Track my latest order")}>Track my order</button>
-        )}
       </div>
     </motion.div>
   );

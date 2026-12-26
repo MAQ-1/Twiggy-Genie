@@ -38,6 +38,7 @@ import {
   picks,
   pointsBack,
   priceRange,
+  repeatsOrder,
   saysNoFood,
   smallTalk,
   takes,
@@ -46,7 +47,7 @@ import {
   wantsCheckout,
   wantsSeveral,
 } from "./replies";
-import { maxQuantity, restarts, type edit } from "./cart";
+import { finished, maxQuantity, restarts, type edit } from "./cart";
 import { checkout } from "./checkout";
 import { swapRequest, swapsForOffer, type Swap } from "./swap";
 import {
@@ -165,6 +166,18 @@ export function politeRequest(text: string) {
     )?.[1] ?? text
   );
 }
+
+const orderStatus = z.enum(["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"]);
+// How Genie says each status, in English and Hinglish.
+const says: Record<z.infer<typeof orderStatus>, readonly [string, string]> = {
+  PLACED: ["has been placed.", "place ho gaya hai."],
+  ACCEPTED: ["has been accepted.", "accept ho gaya hai."],
+  PREPARING: ["is being prepared.", "ban raha hai."],
+  OUT_FOR_DELIVERY: ["is out for delivery.", "raste mein hai."],
+  DELIVERED: ["has been delivered.", "deliver ho gaya hai."],
+  CANCELLED: ["is cancelled.", "cancel ho gaya hai."],
+};
+const shortId = (id: string) => "#" + id.slice(0, 8).toUpperCase();
 
 type Request = Intent & {
   double?: boolean;
@@ -385,6 +398,8 @@ export async function turn(
         if (result.outcome === "confirm_again") return await show(result);
         if (result.outcome === "placed") {
           await save({ orderId: result.orderId });
+          // What was searched for belongs to this order. The next request starts a new one.
+          await store.updateOne({ ...key, lock }, { $unset: { focus: "", search: "", seen: "", party: "" } });
           emit({ settings: true });
           return emit({ text: "Order placed · " + result.orderId, placed: { orderId: result.orderId } });
         }
@@ -495,6 +510,12 @@ export async function turn(
         showUpdate(current, await call("add_to_cart", { edit: proposal }, cart));
       return;
     }
+    // Orders come from the database on every turn, never from what this chat said before.
+    const orders = await checkout(db).pastOrders(owner.userId);
+    const recent = orders.at(0);
+    const live = orders.filter((o) => !finished(o.status));
+    // With several on their way, "my order" is the one placed in this chat.
+    const active = live.find((o) => o.id === state.orderId) ?? live.at(0);
     const talk = smallTalk(text);
     if (talk === "thanks") return say("You’re welcome! Tell me if you want anything else.", "Koi baat nahi! Aur kuch chahiye toh batayein.");
     if (talk === "hello" && current)
@@ -756,6 +777,7 @@ export async function turn(
       return await addAll(items);
     }
     if (orderId) return await reorder(orderId);
+    if (recent && repeatsOrder(text)) return await reorder((orders.find((o) => o.status !== "CANCELLED") ?? recent).id);
     const request = politeRequest(text);
     const offerValid = currentSuggestion(state.suggestion, replyTo, c.revision);
     const listed = state.options?.revision === c.revision ? state.options : undefined;
@@ -821,13 +843,17 @@ export async function turn(
     // While a preview was waiting, "cancel it" meant that preview, not an earlier order.
     if (cancel && pending) return decline();
     const follow = async (cancel: boolean) => {
-      if (!state.orderId) return say("I have no recent Genie order to check.");
-      const result = await call(
-        cancel ? "cancel_order" : "track_order",
-        { orderId: state.orderId },
-        z.object({ status: z.string() }),
-      );
-      emit({ text: state.orderId + " · " + result.status, tracking: { orderId: state.orderId, status: result.status } });
+      const order = active ?? recent;
+      if (!order) return say("You have no orders yet.", "Aapka abhi koi order nahi hai.");
+      const { id, snapshot: { restaurantName } } = order;
+      const report = (status: string, [english, hinglish]: readonly [string, string]) =>
+        emit({ text: hindi ? restaurantName + " se aapka order " + hinglish : "Your order from " + restaurantName + " " + english, tracking: { orderId: id, status } });
+      if (cancel && finished(order.status))
+        return report(order.status, order.status === "DELIVERED"
+          ? ["has already been delivered, so it can’t be cancelled.", "deliver ho chuka hai, isliye cancel nahi ho sakta."]
+          : ["is already cancelled.", "pehle hi cancel ho chuka hai."]);
+      const { status } = await call(cancel ? "cancel_order" : "track_order", { orderId: id }, z.object({ status: orderStatus }));
+      report(status, says[status]);
     };
     if (
       cancel ||
@@ -863,8 +889,8 @@ export async function turn(
     }
     if (asked === "time") {
       const minutes = offer?.etaMinutes ?? (c.items.length ? c.etaMinutes : undefined);
-      if (minutes === undefined || (state.orderId && /arrive|aayega|come|reach|be here/i.test(text)))
-        return state.orderId ? await follow(false) : say("Your cart is empty.", "Aapka cart khali hai.");
+      if (minutes === undefined || (active && /arrive|aayega|come|reach|be here/i.test(text)))
+        return recent ? await follow(false) : say("Your cart is empty.", "Aapka cart khali hai.");
       return say("About " + minutes + " min after you order.", "Order ke baad lagbhag " + minutes + " min.");
     }
     if (asksAbout(text) && (await describe())) return;
@@ -1025,10 +1051,10 @@ export async function turn(
     }
     if (input.action === "clarify" && /something|anything/i.test(text))
       return say("What kind of food would you like, or do you have a budget in mind?");
-    if (input.action === "track" && state.orderId) return await follow(false);
-    if (input.action === "cancel" && state.orderId && !pending && /\bcancel\b/i.test(text)) {
+    if (input.action === "track" && recent) return await follow(false);
+    if (input.action === "cancel" && recent && !pending && /\bcancel\b/i.test(text)) {
       // Cancelling can't be undone, so a question or a "don't" only explains how.
-      if (/\?|\b(?:don['’]?t|do not|not|never|mat|nahin?)\b/i.test(text))
+      if (active && /\?|\b(?:don['’]?t|do not|not|never|mat|nahin?)\b/i.test(text))
         return say("Say “cancel it” to cancel your last order.", "Order cancel karne ke liye “cancel it” likhein.");
       return await follow(true);
     }
@@ -1153,11 +1179,17 @@ export async function turn(
       );
 
     // Verified state for the model, read again for every message.
+    // The short number is what the user sees. The full order ID never goes to a model.
+    function about({ id, status, updatedAt, snapshot }: (typeof orders)[number]) {
+      return shortId(id) + " from " + snapshot.restaurantName + ", " + snapshot.items.slice(0, 6).map((i) => i.quantity + " x " + i.name).join(", ") +
+        ", " + status + " since " + updatedAt.toISOString();
+    }
     function facts() {
+      const closed = orders.find((o) => finished(o.status));
       const { diets, excluded, unsupported, limits } = c.policy;
       const cap = (name: string, limit?: { value: number; inclusive: boolean }) =>
         limit && name + (limit.inclusive ? " up to " : " under ") + limit.value;
-      const active = [
+      const rules = [
         diets.filter((d) => d !== "nonveg").join(" and "),
         excluded.length + unsupported.length && "no " + [...excluded, ...unsupported].join(", "),
         cap("₹", limits.price),
@@ -1165,10 +1197,12 @@ export async function turn(
       ].filter(Boolean);
       const wanted = [search?.dish, search?.cuisine, search?.restaurant, search?.spicy && "spicy", search?.mild && "not too spicy"].filter(Boolean);
       return [
-        active.length && "Rules already applied: " + active.join("; "),
+        rules.length && "Rules already applied: " + rules.join("; "),
         c.items.length
           ? "Cart: " + c.items.slice(0, 6).map((i) => i.quantity + " x " + i.name).join(", ") + " from " + c.restaurantName
           : "Cart: empty",
+        active && "Active order: " + about(active),
+        closed && "Last order, closed: " + about(closed) + ". A new food request is a new order",
         offer?.name && "Suggested: " + offer.name,
         wanted.length && "Current search: " + wanted.join(", "),
         "Write reply in " + (hindi ? "Hinglish, Latin letters only" : "English"),

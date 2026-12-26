@@ -7,7 +7,8 @@ export type Update = {
   review?: Review;
   dishId?: string;
   choices?: string[];
-  tracking?: { status: string; orderId: string };
+  /** The order this reply is about. Its card shows the live status, not this one. */
+  tracking?: { status: string; orderId: string; updatedAt: string };
   mine?: boolean;
   time?: number;
   text?: string;
@@ -19,6 +20,8 @@ export type Update = {
   newest?: string | null;
   /** This reply placed an order. */
   placed?: { orderId: string };
+  /** Says this order arrived. Added once per order, by the page. */
+  delivered?: string;
   /** This reply turned down the waiting preview. */
   declined?: boolean;
   step?: string;

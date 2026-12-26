@@ -76,6 +76,17 @@ const more = [
   exact(`(?:${hindi} aur|aur ${hindi})(?: ${give})?`),
 ];
 const another = exact("(?:(?:add|give me|i want) )?another(?: one)?|same again");
+// "Order the same again" asks for a past order. It never approves anything.
+const past = "(?:(?:my |the )?(?:last|previous|same|usual)(?: (?:order|meal|food|thing|one|dish(?:es)?))?)";
+const anew = "(?: (?:again|once more|one more time))";
+const repeats = exact(
+  "(?:(?:can|could) (?:you|i|we) )?(?:(?:i(?:'d| would) like to|i want to|let'?s) )?" +
+    `(?:re-?order(?: ${past}| it| that)?${anew}?|(?:order|get|repeat) (?:me )?${past}${anew}|repeat (?:my |the )?(?:(?:last|previous) )?order${anew}?|` +
+    `order (?:it|that|this)${anew}|order again|(?:the )?same (?:order|meal|food)${anew}?|(?:wahi|same|pichhl?a|pichla) order (?:phir se|dobara|fir se)(?: (?:karo|kar ?do))?|(?:phir se|dobara) (?:wahi|same) order (?:karo|kar ?do))\\??`,
+);
+export function repeatsOrder(text: string) {
+  return repeats.test(tidyReply(text));
+}
 const fewer = [
   exact(`${english} less`),
   exact(`(?:remove|take off|take out) ${english}`),

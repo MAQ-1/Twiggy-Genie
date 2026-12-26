@@ -63,10 +63,11 @@ async function discovery(location: string | undefined) {
       }),
     }));
     const history = tools ? await checkout(database()).pastOrders(tools.owner.userId) : [];
-    const orders = history.map(({ id, placed, status, snapshot }) => ({
+    const orders = history.map(({ id, placed, status, updatedAt, snapshot }) => ({
       id,
       placed: placed.toISOString(),
       status,
+      updatedAt: updatedAt.toISOString(),
       name: snapshot.restaurantName,
       total: snapshot.total,
       eta: snapshot.etaMinutes,

@@ -46,6 +46,13 @@ Diet, allergen, budget, availability, revision and confirmation checks run insid
 - Muse is sent `reasoning_effort: "minimal"`. At its default effort it spent the whole output limit on reasoning and never returned an action.
 - The paid ledger reserves the most a call can cost before sending it, then settles to reported tokens. It is never reset.
 
+## Live order status
+
+- There is no separate simulator process. The stored placement time decides the status, so it stays correct across server instances and restarts.
+- `server/order-events.ts` reads the user's orders, sends what changed and wakes for the next scheduled change. Every three seconds it also looks for cancellations and orders made elsewhere.
+- The page never moves a status backwards. Each order has one card in a chat. The delivery note is added to that chat once and saved with it in the browser.
+- Before each message is interpreted, Genie loads the user's orders. A model sees the restaurant, items, status and short number of the active and last closed order, never the full order ID.
+
 ## Memory
 
 | Layer | Where | Kept |

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { ClientSession, Db, ObjectId } from "mongodb";
 import { z } from "zod";
-import { type edit, propose, needsSecond, quote, reduces, reject, restarts, status, type Cart, type Quote } from "./cart";
+import { type edit, propose, needsSecond, progress, quote, reduces, reject, restarts, status, type Cart, type Quote } from "./cart";
 import type { Account } from "./identity";
 
 type Stage = "first" | "second";
@@ -24,6 +24,7 @@ type Order = {
   snapshot: Quote;
   placed: Date;
   cancelled: boolean;
+  cancelledAt?: Date;
   // The preview that placed it. Above ₹2,000 this differs from the order ID.
   confirmationId?: string;
 };
@@ -191,7 +192,17 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
   // The user's own orders, newest first, with what was bought and the current status.
   async function pastOrders(owner: ObjectId, orderId?: string) {
     const rows = await orders.find({ owner, ...(orderId && { _id: orderId }) }).sort({ placed: -1 }).limit(12).toArray();
-    return rows.map(({ _id, placed, cancelled, snapshot }) => ({ id: _id, placed, status: status(placed, cancelled, now()), snapshot }));
+    return rows.map((order) => {
+      const { status, updatedAt } = progress(order, now());
+      return { id: order._id, placed: order.placed, status, updatedAt, snapshot: order.snapshot };
+    });
+  }
+
+  // Only the statuses of the same orders, for the live stream.
+  async function statuses(owner: ObjectId) {
+    const rows = await orders.find({ owner }).sort({ placed: -1 }).limit(12)
+      .project<Pick<Order, "_id" | "placed" | "cancelled" | "cancelledAt">>({ placed: 1, cancelled: 1, cancelledAt: 1 }).toArray();
+    return rows.map((order) => ({ orderId: order._id, ...progress(order, now()) }));
   }
 
   async function newestOrder(owner: ObjectId) {
@@ -201,7 +212,7 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
 
   async function cancelOrder(owner: ObjectId, orderId: string) {
     const result = await orders.updateOne({ _id: z.uuid().parse(orderId), owner, cancelled: false,
-      placed: { $gt: new Date(now() - 45000) } }, { $set: { cancelled: true } });
+      placed: { $gt: new Date(now() - 45000) } }, { $set: { cancelled: true, cancelledAt: new Date(now()) } });
     if (!result.modifiedCount) {
       const order = await trackOrder(owner, orderId);
       if (order.status !== "CANCELLED") reject("too_late", "Preparation has started. Cancellation is no longer possible.");
@@ -209,5 +220,5 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     return { orderId, status: "CANCELLED" as const };
   }
 
-  return { addToCart, viewCart, previewOrder, waiting, review, placeOrder, trackOrder, pastOrders, newestOrder, cancelOrder };
+  return { addToCart, viewCart, previewOrder, waiting, review, placeOrder, trackOrder, pastOrders, statuses, newestOrder, cancelOrder };
 }

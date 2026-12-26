@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { blank, follow, listen, load, read, resume, save, type Chats, type Conversation } from "./history";
+import { blank, deliver, follow, listen, load, read, resume, save, type Chats, type Conversation } from "./history";
 import type { Update } from "./stream";
 
 /**
@@ -69,12 +69,17 @@ export function useChats(account: string | undefined, open: boolean, busy: () =>
     set((all) => ({ ...all, now: { ...all.now, suggestion } }));
   }, []);
 
+  const delivered = useCallback((order: { id: string; name: string }, watched: boolean) => {
+    set((all) => deliver(all, order, watched));
+  }, []);
+
   return {
     ...chats,
     arrive,
     leave,
     change,
     suggest,
+    delivered,
     /** Goes back to the earlier chat. Any preview in it needs a fresh one before ordering. */
     restore() {
       if (busy() || !chats.before) return;
