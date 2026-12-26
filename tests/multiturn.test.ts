@@ -54,6 +54,7 @@ const script: Record<string, Scripted> = {
   } as object,
   "I'm allergic to kiwi": { action: "clarify", reply: "Could you tell me what kind of food you’re looking for today?" },
   "paneer dish dikhao": { action: "list", cuisine: "South Indian", dish: "paneer", hinglish: true, reply: "Sure, ek paneer dish dikhaata hoon!" },
+  "bhai 3 paneer dishes suggest karo na": { action: "suggest", dish: "paneer" },
   "surprise me with sushi": { action: "suggest", dish: "sushi", reply: "Sushi night, lovely!" },
   "add that nice one please bro": { action: "add", refs: [1], quantity: 1 },
 };
@@ -317,6 +318,39 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
     }],
     ["asking for a dish shows the dish, not a list of restaurants", {}, async (chat) => {
       assert.match(await chat.say("paneer dish dikhao"), /Paneer.*₹/);
+    }],
+    ["asking for 2-3 more sweet dishes shows three new desserts to pick from", {}, async (chat) => {
+      const names = async (ids: string[]) =>
+        (await db.collection<{ id: string; name: string }>("dishes").find({ id: { $in: ids } }).toArray()).map((d) => d.name.replace(/ \([^)]*\)$/, ""));
+      await chat.say("suggest me something sweet");
+      const first = chat.shown().dishId!;
+      const reply = await chat.say("give me 2-3 more reference regarding sweet dishes");
+      assert.match(reply, /Here are 3 options[^]*1\. [^]*2\. [^]*3\. /);
+      const ids = chat.shown().choices!;
+      const seen = await names([first, ...ids]);
+      assert.equal(new Set(seen).size, 4, "a dish was repeated");
+      for (const name of seen) assert.match(name, /Brownie|Custard|Jamun|Rasmalai|Chikki/);
+      assert.deepEqual(await chat.lines(), []);
+      // Nothing is added until one is picked.
+      await chat.say("the second one");
+      assert.deepEqual(await chat.lines(), [{ dishId: ids[1], quantity: 1 }]);
+    }],
+    ["more options continue the last search, and a model reading keeps the count", {}, async (chat) => {
+      await chat.say("Masala Dosa");
+      const first = chat.shown().dishId!;
+      assert.match(await chat.say("show me 2 more options"), /Dosa[^]*Dosa/);
+      const ids = chat.shown().choices!;
+      assert.equal(ids.length, 2);
+      assert(!ids.includes(first));
+      await chat.say("bhai 3 paneer dishes suggest karo na");
+      assert.equal(chat.shown().choices?.length, 3);
+      assert.deepEqual(await chat.lines(), []);
+    }],
+    ["several dishes still respect an allergy", { allergens: ["peanuts"] }, async (chat) => {
+      await chat.say("show me 5 sweet dishes");
+      const rows = await db.collection<{ id: string; allergens: string[] }>("dishes").find({ id: { $in: chat.shown().choices! } }).toArray();
+      assert.equal(rows.length, 5);
+      for (const row of rows) assert(!row.allergens.includes("peanut"));
     }],
     ["the chat follows the user's language", {}, async (chat) => {
       assert.match(await chat.say("mera cart dikhao"), /khali/);

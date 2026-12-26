@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  agrees, amountChange, bareLimit, cartQuestion, compares, craving, describesOnly, ordersSuggestion, picks, pointsBack, priceRange, smallTalk, takes, wantsCheckout, wantsSweet,
+  agrees, amountChange, bareLimit, cartQuestion, compares, craving, describesOnly, ordersSuggestion, picks, pointsBack, priceRange, smallTalk, takes, wantsCheckout, wantsSeveral, wantsSweet,
 } from "../server/replies";
 import { approves } from "../server/statements";
 
@@ -75,5 +75,25 @@ test("limits on their own, ranges, comparisons and choices", () => {
   for (const text of ["cheapest dosa", "something spicy", "swap one for something less spicy"]) assert.equal(compares(text), undefined, text);
   assert.equal(picks("the second one"), 1);
   assert.equal(picks("add the first one"), 0);
+  assert.equal(picks("the fifth one"), 4);
   assert.equal(picks("second thoughts"), undefined);
+});
+
+test("asking for several dishes at once", () => {
+  const cases: [string, number, boolean][] = [
+    ["give me 2-3 more reference regarding sweet dishes", 3, true], ["give me 2-3 more sweet dishes", 3, true],
+    ["suggest two or three more desserts", 3, true], ["can you show me 3 more options?", 3, true], ["show me 5 sweet dishes", 5, false],
+    ["do teen aur meetha dikhao", 3, true], ["some more options", 3, true], ["show me other options", 3, true],
+    ["suggest some desserts", 3, false], ["give me 9 options", 5, false], ["2 spicy dishes under 300", 2, false],
+  ];
+  for (const [text, count, more] of cases) {
+    const found = wantsSeveral(text);
+    assert.deepEqual(found && [found.count, found.more], [count, more], text);
+  }
+  for (const text of ["give me 2-3 more reference regarding sweet dishes", "2-3 more sweet dishes", "do teen aur meetha dikhao", "suggest some desserts"])
+    assert.deepEqual(craving(wantsSeveral(text)!.rest), { sweet: true, spicy: false }, text);
+  // Quantities, people, times and single dishes are not a request for a list.
+  for (const text of ["2 more", "add 2 more", "give me 2", "suggest me something sweet", "another one", "dinner for 2-3 people", "in 20 minutes", "make it two",
+    "add 2 Masala Dosa", "no more dishes", "I don't want other dishes", "2-3 more people are coming"])
+    assert.equal(wantsSeveral(text), undefined, text);
 });

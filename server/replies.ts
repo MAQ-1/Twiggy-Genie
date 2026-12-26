@@ -200,7 +200,44 @@ export function describesOnly(dish: string) {
   return tidyReply(dish).split(" ").every((word) => filler.test(word) || heat.test(word) || sugar.test(word));
 }
 
-const places = ["first|1st|1|pehla", "second|2nd|2|doosra|dusra", "third|3rd|3|teesra"].map((source) =>
+// "2-3 more sweet dishes", "3 options", "kuch aur desserts". Counts and plurals of dishes to show, never of
+// one dish to order: "2 more" and "add 2 more" change a quantity, so they are left alone.
+const kindsOf = "(?:options?|choices?|suggestions?|recommendations?|references?|ideas?|dish(?:es)?|desserts?|sweets?|items?|things?)";
+const manyOf = "(?:options|choices|suggestions|recommendations|references|ideas|dishes|desserts|sweets|items|things)";
+const extra = "(?:more|other|different|new|aur)";
+const several = "([2-9]|two|three|four|five|teen|char|chaar|paanch)";
+const span = "(?:([2-9]|two|three|four|do|teen|char|chaar) ?(?:-|–|to|or|ya| ) ?([2-9]|three|four|five|teen|char|chaar|paanch))";
+const describing = "(?:(?!(?:for|in|under|below|within|people|min|mins|minutes|plates?)\\b)[a-z]+ ){0,3}";
+const manyRules = [
+  new RegExp(`\\b${span} ${extra}\\b(?! (?:people|persons?|friends|min|mins|minutes|plates?)\\b)`, "i"),
+  new RegExp(`\\b${span} ${describing}${kindsOf}\\b`, "i"),
+  new RegExp(`\\b${several} ${describing}${kindsOf}\\b`, "i"),
+  new RegExp(`\\b(?:some|few|several|multiple|kuch|${extra}) ${describing}${manyOf}\\b`, "i"),
+];
+const counting = new RegExp(
+  `\\b(?:${span}|${several}|${extra}|few|several|multiple|${kindsOf.replace("|desserts?|sweets?", "")}|regarding|about|related|types?|kinds?)\\b`,
+  "gi",
+);
+export const mostShown = 5;
+// How many dishes to show, and what the message says besides that.
+export function wantsSeveral(text: string): { count: number; more: boolean; rest: string } | undefined {
+  const said = tidyReply(text.replace(/[?,]/g, " "));
+  if (/\b(?:no|not|don't|do not) (?:\w+ ){0,2}(?:more|other|different)\b/i.test(said)) return;
+  const match = manyRules.map((rule) => rule.exec(said)).find(Boolean);
+  if (!match) return;
+  const asked = Math.max(0, ...match.slice(1).map((n) => count(n) ?? 0));
+  return {
+    count: Math.min(asked || 3, mostShown),
+    more: new RegExp(`\\b(?:${extra}|another)\\b`, "i").test(said),
+    rest: said.replace(counting, " ").replace(/\s+/g, " ").trim(),
+  };
+}
+// Nothing but polite words, so the message only makes sense with the search before it.
+export function saysNoFood(text: string) {
+  return text.split(" ").every((word) => !word || filler.test(word));
+}
+
+const places = ["first|1st|1|pehla", "second|2nd|2|doosra|dusra", "third|3rd|3|teesra", "fourth|4th|4|chautha", "fifth|5th|5|paanchva"].map((source) =>
   exact(`(?:add )?(?:the )?(?:option )?(?:${source})(?: (?:one|option|wala))?`),
 );
 export function picks(text: string) {

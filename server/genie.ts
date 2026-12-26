@@ -36,10 +36,12 @@ import {
   picks,
   pointsBack,
   priceRange,
+  saysNoFood,
   smallTalk,
   takes,
   tidyReply,
   wantsCheckout,
+  wantsSeveral,
 } from "./replies";
 import { maxQuantity, type edit } from "./cart";
 import {
@@ -610,14 +612,17 @@ export async function turn(
     const moving = search?.missing && !narrowing;
     const again = search && { dish: moving ? undefined : search.dish, cuisine: moving ? undefined : search.cuisine, restaurant: search.restaurant, spicy: search.spicy, again: true };
     const change = amountChange(request);
-    const wish = craving(text);
+    // "2-3 more sweet dishes" asks for that many at once, leaving out the ones already shown.
+    const many = dishId || change || chosen || accepting ? undefined : wantsSeveral(text);
+    const wish = craving(many ? many.rest : text);
+    if (many?.more && search && (wish || saysNoFood(many.rest))) comparison ??= "other";
     // "Biryani" and then "chicken" is one request, so a single word needs the earlier one to make sense.
     const adds = !!search?.dish && !/\s/.test(tidyReply(request)) && singular(search.dish) !== singular(tidyReply(request));
     let input: Request | undefined = namedSwap
       ? { action: "swap", dish: namedSwap[1] }
       : dishId
         ? { action: "suggest" }
-        : comparison || narrowing
+        : (comparison && !(many && wish)) || narrowing
           ? { action: "suggest", ...again }
           : chosen
             ? { action: "add", pick: chosen, quantity: listed!.quantity, clear: true }
@@ -815,6 +820,8 @@ export async function turn(
       comparison = input.than;
       input = { ...again, ...input, action: "suggest", again: !input.dish || undefined };
     }
+    if (many?.more && search && input.action === "suggest" && (!input.dish || singular(input.dish) === singular(search.dish ?? "")))
+      comparison ??= "other";
     // Changing one's mind about a dish that never reached the cart is a new search, not a cart edit.
     // "Something milder" describes a replacement without naming one.
     if (/^(?:something|anything|some|another|kuch)\b/i.test(input.to ?? "")) input = { ...input, to: undefined };
@@ -1410,11 +1417,36 @@ export async function turn(
         }
         return set(d.id, d.price);
       }
-      const ids = comparison || narrowing ? [...(search?.shown ?? []), d.id].slice(-20) : [d.id];
+      // Different dishes first, then the same dish from other restaurants.
+      const unique = options.filter((x, i) => options.findIndex((y) => base(y.d.name) === base(x.d.name)) === i);
+      const group = many && !dishId ? [...unique, ...options.filter((x) => !unique.includes(x))].slice(0, many.count) : [options[0]];
+      const ids = [...(comparison || narrowing ? (search?.shown ?? []) : []), ...group.map((x) => x.d.id)].slice(-20);
       const kind = Object.fromEntries(Object.entries({ dish, cuisine, restaurant, spicy: input.spicy }).filter(([, v]) => v));
       if (!dishId) await save({ search: { ...kind, shown: ids, expires: Date.now() + idle } });
       // Skip the model's words when the search didn't follow its idea.
       if (!dishId && (!input.lean || leaning.length) && (!input.dish || dish)) lead();
+      if (group.length > 1) {
+        const short = many && group.length < many.count;
+        const list = group.map((x, i) => i + 1 + ". " + x.d.name + " · ₹" + x.d.price + " · " + x.r.name).join("\n");
+        const elsewhere = c.restaurantId && group.some((x) => x.r.id !== c.restaurantId);
+        showing.push(...group.map((x) => shown(x.d, x.r)));
+        await save({
+          options: {
+            dishes: group.map(({ d, r }) => ({ id: d.id, name: d.name, price: d.price, restaurantId: r.id })),
+            quantity: 1,
+            revision,
+          },
+        });
+        emit({ choices: group.map((x) => x.d.id) });
+        say(
+          (short ? "I found only " + group.length + " that fit" : "Here are " + group.length + " options") + ". Which one should I add?\n" + list +
+            (elsewhere ? "\nYour cart is from " + c.restaurantName + ". Finish or clear it before adding dishes from another restaurant." : ""),
+          (short ? "Sirf " + group.length + " mile" : "Yeh rahe " + group.length + " options") + ". Kaunsi add karun?\n" + list +
+            (elsewhere ? "\nAapka cart " + c.restaurantName + " se hai. Doosre restaurant se add karne se pehle use poora ya clear karein." : ""),
+        );
+        return;
+      }
+      if (many) say("I found only one that fits.", "Sirf ek hi mili.");
       await suggest(
         d,
         r.name,

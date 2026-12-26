@@ -83,3 +83,13 @@
 - `scripts/eval.ts` recognises only Genie's fixed clarifying questions. Questions the model writes may be scored wrongly. Review this before the next eval run.
 - `npm run metrics -- --test` mixes in mocked calls. Its figures mean something only on the app database.
 - Not run: npm run eval, a browser check, MCP Inspector, the paid model used in production (.env.example names Luna, local uses Nano). Not committed or deployed.
+
+## Several dishes at once
+
+2026-12-26 · Complete locally · Windows, Node 24.24.0, 49edb70 plus working tree.
+
+The user asked for 2-3 more sweet dishes and got one. Every search ended in a single suggestion. `wantsSeveral` in `server/replies.ts` now reads the count and `server/genie.ts` lists that many, up to five. Dishes already shown are left out. Diet, allergy, price and time checks are unchanged, and nothing is added until the user picks one.
+
+- Entry: 132/132 tests with `VERIFY_ATLAS=1`.
+- Exit: lint, types, build, Delhi replay and 136/136 tests with `VERIFY_ATLAS=1`.
+- Not run: a live model check, the benchmark, `npm run eval` or a browser check.

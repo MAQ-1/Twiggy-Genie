@@ -33,7 +33,8 @@ Sessions 1 to 3 complete locally. 84/84 tests passed. Benchmark record in temp/t
 Phase 7.6 · Conversational replies · Complete
 Live check done in Phase 7.7. Small talk passed 9/9.
 Phase 7.7 · Hybrid conversational agent · Complete locally
-Groq first, paid model as backup, chat memory. 132/132 tests passed. Not committed or deployed.
+Groq first, paid model as backup, chat memory. Several options at once. 136/136 tests passed.
+Not committed or deployed.
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
@@ -383,3 +384,13 @@ Not run: npm run eval, browser check, MCP Inspector. Not committed or deployed.
 Blockers: the test ledger has under ₹1 left, and the Groq key allows 100 requests a day.
 Next: browser check, commit and deploy with approval, then Phase 8.
 Evidence: implementation-plans/07-7-hybrid-agent.md#record
+
+2026-12-26 | Phase 7.7 | Several dishes when asked, after the user's own test | Complete locally
+"Give me 2-3 more sweet dishes" showed one dish, because every search ended in a single suggestion.
+Genie now reads how many are wanted, up to five, or three for "some more options". It shows
+different dishes first, leaves out ones already shown and waits for a pick before adding anything.
+Sweet cravings and "more options" with a count need no model. "2 more" alone still changes a quantity.
+Entry: 132/132. Exit on Node 24.24.0 with VERIFY_ATLAS=1: lint, types, build, Delhi replay, 136/136 tests.
+Not run: live model check, benchmark, npm run eval, browser check. Not committed or deployed.
+No new blockers. Next: browser check, commit and deploy with approval, then Phase 8.
+Evidence: implementation-plans/07-7-hybrid-agent.md#several-dishes-at-once
