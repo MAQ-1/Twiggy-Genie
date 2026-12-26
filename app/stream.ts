@@ -11,7 +11,6 @@ export type Update = {
   time?: number;
   text?: string;
   error?: string;
-  // Why the server refused, and whether an order may exist anyway.
   reason?: string;
   orders?: boolean;
   waiting?: string | null;
@@ -20,6 +19,8 @@ export type Update = {
   confirmation?: string;
   suggestion?: string;
   settings?: boolean;
+  /** Activities completed during this turn, attached to the final answer message. */
+  completedActivities?: Activity[];
 };
 // The session ended, or another tab signed in to a different account.
 export class AccountError extends Error {
