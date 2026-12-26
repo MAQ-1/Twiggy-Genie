@@ -20,7 +20,7 @@ import { classify, type Intent, type Meter } from "./intent";
 import { newCart } from "./new-cart";
 import { Busy, Unreadable, type Trace } from "./llm";
 import { comparison as contrast, explanation, groupPlan } from "./compose";
-import { forget, history, idle, opening, recollect, remember, tokens, words, type Recollection, type Shown } from "./memory";
+import { forget, history, idle, loginOf, opening, recollect, remember, tokens, words, type Recollection, type Shown } from "./memory";
 import { record } from "./metrics";
 import { normalize, refusal, within } from "./policy";
 import type { Tools } from "./genie-tools";
@@ -45,6 +45,7 @@ import {
   wantsSeveral,
 } from "./replies";
 import { maxQuantity, type edit } from "./cart";
+import { checkout } from "./checkout";
 import {
   affirmative,
   allergenWords,
@@ -96,7 +97,7 @@ type State = {
   plan?: { items: { id: string; quantity: number }[]; total: number; restaurantId: string; revision: number; fresh?: boolean };
   // The last reply was a question the model wrote, so "yes" or "no" answers that.
   open?: boolean;
-  // The login session this conversation belongs to.
+  // The conversation this belongs to. Another one starts with none of the above.
   talk?: { session: string; at: number; hindi: boolean };
 };
 type Option = { id: string; name: string; price: number; restaurantId: string; venue?: string };
@@ -113,6 +114,10 @@ type Emit = (event: {
   dishId?: string;
   choices?: string[];
   updated?: CartUpdate;
+  // The reply is a yes or no question about the cart. This names what yes does, for a button.
+  asks?: string;
+  // The user asked to forget the chat, so the browser drops its copy too.
+  forgot?: boolean;
 }) => void;
 export function acceptsPreview(
   text: string,
@@ -227,6 +232,7 @@ export async function turn(
   meter?: Meter,
   replyTo?: string | null,
   dishId?: string,
+  orderId?: string,
 ) {
   // "Clear my cart and add this" reads as "add this" to an empty cart. The edit itself then replaces everything at once.
   const original = text;
@@ -256,11 +262,14 @@ export async function turn(
     { returnDocument: "before" },
   );
   if (!state) return send({ text: "Please wait for your previous request." });
-  // Signing in again starts a new conversation. Orders and the daily limit belong to the account.
+  // Signing in again or starting afresh begins a new conversation. Orders and the daily limit belong to the account.
   const talking = state.talk?.session === session;
-  if (state.talk && !talking)
+  if (state.talk && !talking) {
     for (const key of ["pending", "proposal", "needs", "suggestion", "options", "focus", "search", "seen", "plan", "open"] as const)
       delete state[key];
+    // The lock above cleared the rest. Left stored, these would look current from the next message on.
+    await store.updateOne({ ...key, lock }, { $unset: { focus: "", search: "", seen: "" } });
+  }
   const current = talking && state.talk!.at > Date.now() - idle;
   // The suggestion on screen lasts through questions and limits. It ends when the cart changes,
   // when Genie shows something else or when the user declines it.
@@ -340,10 +349,12 @@ export async function turn(
       await store.updateOne({ ...key, lock }, { $unset: { focus: "", search: "", seen: "" } });
       held = undefined;
       erased = true;
-      return say(
-        "Fresh start! I’ve forgotten this chat. Your cart, orders and food restrictions are unchanged.",
-        "Naya start! Maine yeh chat bhula di. Aapka cart, orders aur restrictions waise hi hain.",
-      );
+      return emit({
+        forgot: true,
+        text: hindi
+          ? "Naya start! Maine yeh chat bhula di. Aapka cart, orders aur restrictions waise hi hain."
+          : "Fresh start! I’ve forgotten this chat. Your cart, orders and food restrictions are unchanged.",
+      });
     }
     // The model asked something and nothing is waiting, so a short answer belongs to that question.
     const answering = !!state.open && current && !pending && !confirmation;
@@ -530,22 +541,9 @@ export async function turn(
         );
       if (!within(c.total + total, c.policy.limits.price))
         return say("That’s ₹" + (c.total + total) + ", over your ₹" + c.policy.limits.price!.value + " limit. Nothing was added.");
-      let added = 0;
-      try {
-        // Exact quantities, each tied to the cart revision, so no step can apply twice.
-        for (const { id, quantity } of items) {
-          const already = c.items.find((i) => i.id === id)?.quantity ?? 0;
-          const operation = replacing && !added ? "replace" : "set";
-          if (!(await apply({ operation, revision: c.revision, dishId: id, quantity: already + quantity }))) return;
-          added++;
-        }
-      } catch (error) {
-        if (!(error instanceof Refusal)) throw error;
-        say(error.message);
-        if (!added) return;
-      }
-      return updated();
+      return await addAll(items);
     }
+    if (orderId) return await reorder(orderId);
     const request = politeRequest(text);
     const offerValid = currentSuggestion(state.suggestion, replyTo, c.revision);
     const listed = state.options?.revision === c.revision ? state.options : undefined;
@@ -1017,6 +1015,68 @@ export async function turn(
           items: plan.items.map(({ dish, quantity }) => ({ id: dish.id, quantity })),
           total: plan.total, restaurantId: plan.restaurantId, revision: c.revision, ...(replacing && { fresh: true }),
         },
+      });
+    }
+    // Adds several dishes, or replaces the cart with them.
+    async function addAll(items: { id: string; quantity: number }[]) {
+      tools.allow(items.length + 4);
+      let added = 0;
+      try {
+        // Exact quantities, each tied to the cart revision, so no step can apply twice.
+        for (const { id, quantity } of items) {
+          const already = c.items.find((i) => i.id === id)?.quantity ?? 0;
+          const operation = replacing && !added ? "replace" : "set";
+          if (!(await apply({ operation, revision: c.revision, dishId: id, quantity: already + quantity }))) return;
+          added++;
+        }
+      } catch (error) {
+        if (!(error instanceof Refusal)) throw error;
+        say(error.message);
+        if (!added) return;
+      }
+      return updated();
+    }
+    // Puts a past order back in the cart, checked against today's menu, prices and restrictions.
+    // Anything that differs, or a cart to replace, needs a yes first. It never places an order.
+    async function reorder(id: string) {
+      if (c.policy.unsupported.length) return paused();
+      const [order] = await checkout(db).pastOrders(owner.userId, id);
+      if (!order?.snapshot.restaurantId) return say("I can’t find that order. Your cart is unchanged.");
+      const { restaurantId, restaurantName, items } = order.snapshot;
+      const { restaurant } = await call("get_menu", { restaurantId }, z.object({ restaurant: menu }));
+      if (!restaurant.is_open)
+        return say(restaurantName + " isn’t taking orders right now. Your cart is unchanged.");
+      const kept: { now: (typeof restaurant.dishes)[number]; quantity: number }[] = [];
+      const notes: string[] = [];
+      for (const item of items) {
+        const now = restaurant.dishes.find((d) => d.id === item.id);
+        if (!now) notes.push(item.name + " is no longer on the menu.");
+        else if (!now.allowed) notes.push(now.name + " doesn’t fit your current restrictions.");
+        else {
+          kept.push({ now, quantity: item.quantity });
+          if (now.price !== item.price) notes.push(now.name + " is now ₹" + now.price + ". It was ₹" + item.price + ".");
+        }
+      }
+      if (!kept.length) return say(["I can’t add that order again.", ...notes, "Your cart is unchanged."].join("\n"));
+      const total = kept.reduce((sum, { now, quantity }) => sum + now.price * quantity, 0);
+      const { price, minutes } = c.policy.limits;
+      if (!within(total, price))
+        return say("That order is ₹" + total + " today, over your ₹" + price!.value + " limit. Your cart is unchanged.");
+      const slow = kept.find(({ now }) => !within(now.etaMinutes, minutes));
+      if (slow)
+        return say(slow.now.name + " takes about " + slow.now.etaMinutes + " min, over your " + minutes!.value + " minute limit. Your cart is unchanged.");
+      showing.push(...kept.map(({ now }) => shown(now, restaurant)));
+      const plan = kept.map(({ now, quantity }) => ({ id: now.id, quantity }));
+      if (!notes.length && !c.items.length) return await addAll(plan);
+      const lines = kept.map(({ now, quantity }) => quantity + " × " + now.name + " · ₹" + now.price + " each");
+      const full = c.items.length > 0;
+      await save({ plan: { items: plan, total, restaurantId, revision: c.revision, ...(full && { fresh: true }) } });
+      emit({
+        asks: full ? "Replace cart" : "Add to cart",
+        text: [
+          "From " + restaurantName + " at today’s prices:", ...lines, "Total ₹" + total, ...notes,
+          full ? "Replace your cart from " + c.restaurantName + " with this?" : "Should I add this to your cart?",
+        ].join("\n"),
       });
     }
     // Answers from catalogue tags only, and says so when it can't check.
@@ -1511,7 +1571,7 @@ export async function turn(
     // Remember before releasing the lock, so the next message always sees this one.
     // Memory and metrics are extras. Losing either must not fail a turn that already did its work.
     await Promise.allSettled([
-      ...(state.talk && !talking ? [forget(db, owner.userId, session)] : []),
+      ...(state.talk && !talking ? [forget(db, owner.userId, loginOf(session))] : []),
       ...(said.length && !erased ? [remember(db, owner.userId, session, { said: original, reply: said.join(" "), dishes: showing })] : []),
       record(db, { ...trace, ...log, failed: !said.length, retrieved: memo.retrieved, ms: Math.round(performance.now() - began) }),
     ]);

@@ -1580,6 +1580,58 @@ main > .note { padding-top: 10px; }
   padding-bottom: 4px;
 }
 
+/* Welcome screen and its one card */
+.welcome { display: grid; gap: 12px; }
+.welcome .reply small { color: var(--secondary); }
+.welcome .chips svg { width: 14px; height: 14px; }
+.nextCard {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.nextCard-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  color: var(--primary);
+}
+.nextCard-text { flex: 1; grid-column: 2 / -1; }
+.nextCard:has(> .icon) .nextCard-text { grid-column: 2; }
+.nextCard-text h3 { font: 700 15px/20px var(--display); }
+.nextCard-text p { font-size: 13px; line-height: 18px; color: var(--secondary); }
+.nextCard-text strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.nextCard-about {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.nextCard > .icon { margin: -6px -6px 0 0; }
+.nextCard-go { min-height: 40px; border-radius: var(--pill); font-size: 13px; }
+.nextCard > .nextCard-go { grid-column: 1 / -1; }
+.nextCard-go svg { transition: transform 180ms ease-out; }
+.nextCard-go:hover svg { transform: translateX(4px); }
+
+/* The order on its way, above the messages */
+.liveOrder { flex: none; overflow: hidden; background: var(--mint-tint); border-bottom: 1px solid var(--line); }
+.liveOrder-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px 10px; }
+.liveOrder .nextCard-go { flex: none; padding-inline: 14px; }
+.liveOrder ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0; padding: 0 14px 12px; list-style: none; }
+.liveOrder li { height: 4px; border-radius: var(--pill); background: var(--line); transition: background 400ms ease-out; }
+.liveOrder .reached { background: var(--primary); }
+
+.replyAnswers { display: flex; flex-wrap: wrap; gap: 8px; }
+.replyAnswers button { min-height: 38px; padding: 6px 16px; border-radius: var(--pill); font-size: 13px; }
+
 /* Quick replies bar */
 .quick {
   flex-wrap: nowrap;
@@ -1932,6 +1984,7 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .cartCard .thumb { grid-area: photo; align-self: start; }
   .cartCard .item small { grid-column: 2; }
   .cartCard .item > :last-child { grid-area: count; }
+  .liveOrder .nextCard-icon { display: none; }
   .geniePill,.genie { right: 16px; bottom: 16px; }
   .genie { height: min(660px, calc(100dvh - 32px)); }
   /* The chat covers the screen here, so the page behind it stays put. */
@@ -1953,6 +2006,8 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .location svg:first-child { display: none; }
 }
 @media (max-width: 379px) {
+  .liveOrder-row { flex-wrap: wrap; gap: 8px; }
+  .liveOrder .nextCard-text,.liveOrder .nextCard-go { flex: 1 0 100%; }
   .start { gap: 6px; }
   .bar .back { gap: 4px; margin: 0; padding-inline: 0; }
   .bag,.login { padding-inline: 7px; }

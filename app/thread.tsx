@@ -26,6 +26,8 @@ type Props = {
   time: number;
   previewActions: PreviewActions;
   openCart: () => void;
+  /** Answers a yes or no question about the cart. */
+  answer: (text: "yes" | "no", label: string) => void;
 };
 
 const ordered = (line: Update) => line.text?.startsWith("Order placed · ");
@@ -44,9 +46,11 @@ function Answer({
   time,
   previewActions,
   openCart,
+  answer,
   latest,
   newestCart,
-}: Props & { line: Update; latest: boolean; newestCart: boolean }) {
+  newest,
+}: Props & { line: Update; latest: boolean; newestCart: boolean; newest: boolean }) {
   const choices = line.choices ?? (line.dishId ? [line.dishId] : []);
   const cards = choices.map((id) => {
     const r = menus?.find((v) => v.id === id || v.dishes.some((d) => d.id === id));
@@ -109,6 +113,13 @@ function Answer({
         />
       )}
 
+      {line.asks && newest && (
+        <div className="replyAnswers">
+          <button disabled={busy || actions.locked} onClick={() => answer("yes", line.asks!)}>{line.asks}</button>
+          <button className="outline" disabled={busy || actions.locked} onClick={() => answer("no", "Not now")}>Not now</button>
+        </div>
+      )}
+
       {tracking && (
         <button onClick={() => orders(tracking[1])}>{placed ? "View order" : "Open live tracker"}</button>
       )}
@@ -142,7 +153,7 @@ export function Thread({ messages, ...props }: Props & { messages: Update[] }) {
             {line.text}
           </motion.p>
         ) : (
-          <Answer key={i} line={line} latest={i === last} newestCart={i === cart} {...props} />
+          <Answer key={i} line={line} latest={i === last} newestCart={i === cart} newest={i === messages.length - 1} {...props} />
         ),
       )}
     </AnimatePresence>

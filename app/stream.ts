@@ -19,6 +19,10 @@ export type Update = {
   cart?: Cart;
   /** Genie changed the cart in this reply. */
   updated?: CartUpdate;
+  /** The reply is a yes or no question about the cart. This is the label for yes. */
+  asks?: string;
+  /** The user asked Genie to forget the chat. */
+  forgot?: boolean;
   confirmation?: string;
   suggestion?: string;
   settings?: boolean;

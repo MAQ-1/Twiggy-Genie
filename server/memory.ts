@@ -68,9 +68,13 @@ export async function remember(
     }),
   });
 }
-// Without a session, forgets everything. With one, forgets every other session.
-export async function forget(db: Db, owner: ObjectId, keep?: string) {
-  await collection(db).deleteMany({ owner, ...(keep && { session: { $ne: keep } }) });
+// A session names one conversation: the login, then the chat within it. Only that chat ever reaches the model.
+// Clients that keep a single chat send no ID, and the login alone names it.
+export const conversation = (login: string, chat?: string) => (chat ? login + "." + chat : login);
+export const loginOf = (session: string) => session.split(".")[0];
+// Without a login, forgets everything. With one, forgets the chats of every other login.
+export async function forget(db: Db, owner: ObjectId, login?: string) {
+  await collection(db).deleteMany({ owner, ...(login && { session: { $not: new RegExp("^" + login + "(?:\\.|$)") } }) });
 }
 export async function history(db: Db, owner: ObjectId, session: string): Promise<Exchange[]> {
   if (!aiSettings().ENABLE_MEMORY) return [];

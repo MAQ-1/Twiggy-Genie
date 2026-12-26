@@ -42,6 +42,8 @@ Phase 7.9 · Genie cart card · Complete locally
 Cart changes in chat show a live card with a Preview Cart button. 161/161 tests passed. On main as bbb7cad, live site not checked.
 UI polish · Scrollbars, logo contrast and fixed panel actions · Complete locally
 Frontend only. 161/161 tests and browser checks at four sizes passed. Not committed or deployed.
+Phase 7.10 · Chat continuity · Complete locally
+Genie resumes within ten minutes, then starts afresh with one card. Live order card, Order Again. 170/170 tests passed. Not committed or deployed.
 Phase 9 · Voice in · Complete locally, built before Phase 8 with approval
 Mic button in Genie. Voice out not built. 159/159 tests passed. Not committed or deployed.
 Phase 8 is pending.
@@ -527,3 +529,17 @@ Edge at 1440, 820, 375 and 320 px: contrast, hover, scrolling, dialogs, cart, ch
 When the Atlas tests ran at the same time, signup took over 12 s and the browser run timed out. It passed alone.
 Not run: Firefox, Safari, real phones, Node 24, the assistant approval dialog, live model replies.
 Next: user review, commit and deploy with approval, then Phase 8.
+
+2026-12-26 | Phase 7.10 | Chat continuity | Complete locally, not committed or deployed
+Reopening within ten minutes resumes the chat. After that Genie shows a personal welcome and one card: cart, previous chat or
+Order Again. The previous chat is offered until the end of the day. A live card shows the active order above any chat.
+The user approved the live card in both places and no way back to the chat on the next day. PRD section 5 records the first.
+Chats now live in localStorage until logout. Each has an ID, and the server keeps their memory apart.
+Order Again rechecks the menu, prices, limits and restrictions, then fills the cart. It never orders. MCP tools and checkout unchanged.
+Fixed: an old search could return in a new chat, and opening the chat before the account loaded closed it again.
+Entry on Node 20.19.3: lint, types, 161/161 tests with VERIFY_ATLAS=1.
+Exit: lint, types, build, 170/170 tests with VERIFY_ATLAS=1, the Delhi replay, Edge journeys at 1280, 390 and 320 px and the
+Phase 7.9 cart card journeys. Test accounts removed. No model calls, so no spend.
+Not run: npm run eval, live model replies in the browser, Node 24, Safari, Firefox, real phones.
+Next: user review, commit and deploy with approval, then Phase 8.
+Evidence: implementation-plans/07-10-chat-continuity.md#record

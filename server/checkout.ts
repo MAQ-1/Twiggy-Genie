@@ -186,6 +186,12 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     return { orderId, status: status(order.placed, order.cancelled, now()), placed: order.placed };
   }
 
+  // The user's own orders, newest first, with what was bought and the current status.
+  async function pastOrders(owner: ObjectId, orderId?: string) {
+    const rows = await orders.find({ owner, ...(orderId && { _id: orderId }) }).sort({ placed: -1 }).limit(12).toArray();
+    return rows.map(({ _id, placed, cancelled, snapshot }) => ({ id: _id, placed, status: status(placed, cancelled, now()), snapshot }));
+  }
+
   async function cancelOrder(owner: ObjectId, orderId: string) {
     const result = await orders.updateOne({ _id: z.uuid().parse(orderId), owner, cancelled: false,
       placed: { $gt: new Date(now() - 45000) } }, { $set: { cancelled: true } });
@@ -196,5 +202,5 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     return { orderId, status: "CANCELLED" as const };
   }
 
-  return { addToCart, viewCart, previewOrder, waiting, review, placeOrder, trackOrder, cancelOrder };
+  return { addToCart, viewCart, previewOrder, waiting, review, placeOrder, trackOrder, pastOrders, cancelOrder };
 }

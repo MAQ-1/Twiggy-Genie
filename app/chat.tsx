@@ -3,7 +3,6 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { Mic, SendHorizontal, Square, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig, useIsPresent } from "framer-motion";
-import { prompts } from "./landing";
 import { GenieMark } from "./ui";
 import type { Activity } from "../server/genie-tools";
 import { ThinkingPill } from "./genie-ui";
@@ -25,7 +24,8 @@ export function Chat({
   offline,
   busy,
   sending,
-  empty,
+  welcome,
+  pinned,
   draft,
   setDraft,
   send,
@@ -40,7 +40,10 @@ export function Chat({
   offline: boolean;
   busy: boolean;
   sending: boolean;
-  empty: boolean;
+  /** Shown in place of messages when the chat has none. */
+  welcome?: ReactNode;
+  /** Stays above the messages. */
+  pinned?: ReactNode;
   draft: string;
   setDraft: (text: string) => void;
   send: (text: string) => void;
@@ -54,11 +57,25 @@ export function Chat({
   const pill = useRef<HTMLButtonElement>(null);
   const dismissed = useRef(false);
 
-  /* Scroll to bottom whenever messages update */
+  /* Scroll to bottom whenever messages update. A welcome screen starts at the top. */
+  const empty = !!welcome;
   useEffect(() => {
     const el = thread.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [changed, open, busy]);
+    if (el) el.scrollTop = empty ? 0 : el.scrollHeight;
+  }, [changed, open, busy, empty]);
+
+  /* When a card or keyboard takes room from the messages, keep the newest ones in view */
+  useEffect(() => {
+    const el = thread.current;
+    if (!el || empty) return;
+    let height = el.clientHeight;
+    const watch = new ResizeObserver(() => {
+      el.scrollBy({ top: height - el.clientHeight, behavior: "instant" });
+      height = el.clientHeight;
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [open, empty]);
 
   /* Focus management: into the window on open, back to pill on close */
   useEffect(() => {
@@ -128,6 +145,7 @@ export function Chat({
               </header>
 
               <div className="genieBody">
+                <AnimatePresence initial={false}>{pinned}</AnimatePresence>
                 <div
                   className="thread"
                   ref={thread}
@@ -135,24 +153,7 @@ export function Chat({
                   aria-label="Conversation with Genie"
                   tabIndex={0}
                 >
-                  {empty && (
-                    <div>
-                      <div className="reply">
-                        <p>
-                          Hi! Tell me what you&apos;re craving, your budget or any allergies.
-                          I can compare dishes across kitchens and add them to your cart.
-                        </p>
-                      </div>
-                      <div className="chips lilac" style={{ marginTop: 10 }}>
-                        {[...prompts, ["Track my order", "Track my latest order"]].map(([label, text]) => (
-                          <button key={label} disabled={sending} onClick={() => send(text)}>
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
+                  {welcome}
                   {children}
 
                   <AnimatePresence>

@@ -107,8 +107,8 @@ Start only when R1 to R8 are done.
 
 - Real payments, refunds, coupons, taxes and delivery fees
 - Restaurant, rider or admin interfaces
-- Orders shared by several people, preference memory across logins and weather or time-based suggestions. Approved 2026-12-26: Genie can plan one cart for a group and remembers the current login's chat
-- Order updates pushed into the chat; status is shown when asked
+- Orders shared by several people, preference memory across logins and weather or time-based suggestions. Approved 2026-12-26: Genie can plan one cart for a group and remembers the current login's chats
+- Order updates pushed into the chat. Approved 2026-12-26: a live card shows the active order above the chat. Genie still sends no messages of its own
 - OAuth for MCP clients, social login, email verification and password reset
 - Native mobile apps and languages other than English and Hindi. Genie reads Hindi script and answers in Hinglish
 - Editing or extending the dataset

@@ -6,17 +6,22 @@ import { edit } from "../../../server/cart";
 import { cart } from "../../../server/mcp";
 import { dish } from "../../../server/catalogue";
 import { sameAccount } from "../../../server/identity";
+import { conversation } from "../../../server/memory";
 import { Refusal } from "../../../server/refusal";
 
+// Which chat this belongs to. The server keeps each one's memory apart.
+const chat = z.uuid().optional();
 const input = z.union([
   z.strictObject({ edit }),
   z.strictObject({ track: z.uuid(), cancel: z.literal(true).optional() }),
   z.strictObject({ cart: z.literal(true) }),
-  z.strictObject({ dish: dish.shape.id }),
+  z.strictObject({ dish: dish.shape.id, chat }),
+  z.strictObject({ again: z.uuid(), chat }),
   z.strictObject({
     text: z.string().trim().min(1).max(400),
     confirmation: z.uuid().optional(),
     suggestion: z.uuid().optional(),
+    chat,
   }),
 ]);
 export async function POST(request: NextRequest) {
@@ -39,7 +44,7 @@ export async function POST(request: NextRequest) {
           if (!request.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
         }
         try {
-          const tools = await genieTools(
+          const login = await genieTools(
             cookie,
             (step) => emit({ step }),
             signal,
@@ -47,7 +52,8 @@ export async function POST(request: NextRequest) {
             (activity) => emit({ activity }),
             (cart) => emit({ cart }),
           );
-          sameAccount(request.headers.get("x-twiggy-account"), tools.owner.userId);
+          sameAccount(request.headers.get("x-twiggy-account"), login.owner.userId);
+          const tools = { ...login, session: conversation(login.session, "chat" in data.data ? data.data.chat : undefined) };
           if ("cart" in data.data) {
             const current = await tools.call("view_cart", {}, cart);
             emit({ cart: current, waiting: await tools.waiting(current.revision) });
@@ -62,6 +68,8 @@ export async function POST(request: NextRequest) {
             });
           else if ("dish" in data.data)
             await turn(tools, "", undefined, emit, signal, undefined, null, data.data.dish);
+          else if ("again" in data.data)
+            await turn(tools, "", undefined, emit, signal, undefined, null, undefined, data.data.again);
           else
             await turn(
               tools,

@@ -144,6 +144,21 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
     };
   }
   type Chat = Awaited<ReturnType<typeof open>>;
+  // Places one order, then lets a test change what that order recorded. The menu itself is never edited.
+  async function ordered(chat: Chat) {
+    type Item = { id: string; name: string; price: number; quantity: number };
+    const orders = db.collection<{ _id: string; owner: unknown; snapshot: { restaurantId: string; items: Item[] } }>("orders");
+    await chat.post({ dish: "D2118" });
+    for (const text of ["yes", "checkout", "yes"]) await chat.say(text);
+    const { _id: orderId, snapshot } = (await orders.findOne({ owner: chat.owner }))!;
+    return {
+      orderId,
+      item: snapshot.items[0],
+      menu: await db.collection<Item & { restaurant_id: string; allergens: string[] }>("dishes").find({ restaurant_id: snapshot.restaurantId }).toArray(),
+      again: () => chat.post({ again: orderId }),
+      record: (fields: object) => orders.updateOne({ _id: orderId }, { $set: fields }),
+    };
+  }
   const cases: [string, object, (chat: Chat) => Promise<void>][] = [
     ["a preference is refined, then changed, without losing the dish", { city: "Hyderabad" }, async (chat) => {
       await chat.say("I want biryani.");
@@ -191,6 +206,93 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       assert.match(await chat.say("what did I ask for initially?"), /start of our chat|“what did/);
       assert.doesNotMatch(contexts["what did I ask for initially?"], /Dosa/);
       assert.equal(await chat.turns(), 1);
+    }],
+    ["each chat keeps its own memory, and going back to one restores it", {}, async (chat) => {
+      const [first, second] = [randomUUID(), randomUUID()];
+      await chat.post({ text: "I want biryani.", chat: first });
+      await chat.post({ dish: "D2118", chat: first });
+      const { suggestion } = chat.shown();
+      // A new chat knows nothing of the old one, even if the browser sends its suggestion along.
+      assert.match((await chat.post({ text: "add that", suggestion, chat: second })).text!, /don’t have a current suggestion/);
+      assert.match((await chat.post({ text: "what did I ask for initially?", chat: second })).text!, /“add that”/);
+      assert.doesNotMatch(contexts["what did I ask for initially?"], /biryani|Dosa/i);
+      assert.deepEqual(await chat.lines(), []);
+      assert.match((await chat.post({ text: "what did I ask for initially?", chat: first })).text!, /“I want biryani\.”/);
+      assert.match(contexts["what did I ask for initially?"], /Dosa/);
+      assert.doesNotMatch(contexts["what did I ask for initially?"], /add that/);
+      // Another login still ends them all.
+      await chat.login();
+      await chat.post({ text: "hello", chat: first });
+      assert.equal(await chat.turns(), 1);
+    }],
+    ["restrictions and the cart carry into a new chat, but a preview never does", {}, async (chat) => {
+      const [first, second] = [randomUUID(), randomUUID()];
+      await chat.post({ text: "I'm allergic to peanuts", chat: first });
+      await chat.post({ dish: "D2118", chat: first });
+      await chat.post({ text: "yes", suggestion: chat.shown().suggestion, chat: first });
+      const { confirmation } = await chat.post({ text: "checkout", chat: first });
+      assert(confirmation);
+      await chat.post({ text: "yes", confirmation, chat: second });
+      assert.equal(await chat.orders(), 0);
+      assert.equal((await chat.lines()).length, 1);
+      assert.deepEqual((await chat.policy()).excluded, ["peanut"]);
+    }],
+    ["ordering again fills an empty cart, asks before replacing one and never places an order", {}, async (chat) => {
+      const { again, item, orderId } = await ordered(chat);
+      const one = [{ dishId: item.id, quantity: 1 }];
+      // Nothing changed and the cart is empty, so it goes straight in.
+      assert.match((await again()).text!, /^Cart updated/);
+      assert.deepEqual(await chat.lines(), one);
+      assert.equal(chat.shown().confirmation, undefined);
+      // A cart with something in it is only replaced after a yes.
+      await chat.post({ edit: { operation: "set", dishId: "D2112", quantity: 3 } });
+      const mixed = await chat.lines();
+      assert.match((await again()).text!, /Total ₹\d+[^]*Replace your cart from Sweet Corner 85/);
+      await chat.say("no");
+      assert.deepEqual(await chat.lines(), mixed);
+      await again();
+      await chat.say("yes");
+      assert.deepEqual(await chat.lines(), one);
+      assert.equal(await chat.orders(), 1);
+      // Someone else's order looks like no order at all.
+      const other = await open();
+      try {
+        assert.match((await other.post({ again: orderId })).text!, /can’t find that order/);
+        assert.deepEqual(await other.lines(), []);
+      } finally {
+        await other.close();
+      }
+    }],
+    ["ordering again points out a new price and a missing dish before adding", {}, async (chat) => {
+      const { again, item, record } = await ordered(chat);
+      await record({ "snapshot.items": [{ ...item, price: item.price - 7 }, { ...item, id: "D9999", name: "Old Special" }] });
+      const changed = (await again()).text!;
+      assert.match(changed, new RegExp("is now ₹" + item.price + "\\. It was ₹" + (item.price - 7)));
+      assert.match(changed, /Old Special is no longer on the menu/);
+      assert.deepEqual(await chat.lines(), []);
+      await chat.say("yes");
+      assert.deepEqual(await chat.lines(), [{ dishId: item.id, quantity: 1 }]);
+    }],
+    ["ordering again adds a big order in one go", {}, async (chat) => {
+      // It needs more tool calls than a normal message may make.
+      const { again, item, record, menu } = await ordered(chat);
+      await record({ "snapshot.items": menu.slice(0, 10).map((d) => ({ ...item, id: d.id, name: d.name, price: d.price })) });
+      await again();
+      assert.equal((await chat.lines()).length, 10);
+    }],
+    ["ordering again respects limits, closed kitchens and new allergies", {}, async (chat) => {
+      const { again, item, record, menu } = await ordered(chat);
+      await chat.say("under 100");
+      assert.match((await again()).text!, /over your ₹100 limit/);
+      await chat.say("remove the limit");
+      await record({ "snapshot.restaurantId": "R013" });
+      assert.match((await again()).text!, /isn’t taking orders right now/);
+      const nutty = menu.find((d) => d.allergens.includes("peanut"))!;
+      await record({ "snapshot.restaurantId": nutty.restaurant_id, "snapshot.items": [{ ...item, id: nutty.id, name: nutty.name, price: nutty.price }] });
+      await chat.say("I'm allergic to peanuts");
+      assert.match((await again()).text!, /can’t add that order again[^]*doesn’t fit your current restrictions/);
+      assert.deepEqual(await chat.lines(), []);
+      assert.equal(await chat.orders(), 1);
     }],
     ["asking to forget clears the chat but not restrictions or the cart", {}, async (chat) => {
       await chat.say("I'm allergic to peanuts");

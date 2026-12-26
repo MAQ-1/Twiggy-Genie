@@ -7,8 +7,7 @@ import { Refusal } from "../server/refusal";
 import { database } from "../server/account-http";
 import { city } from "../server/catalogue";
 import { atlasCatalogue } from "../server/search";
-import type { Quote } from "../server/cart";
-import type { ObjectId } from "mongodb";
+import { checkout } from "../server/checkout";
 import Home from "./home";
 
 async function discovery(location: string | undefined) {
@@ -63,17 +62,11 @@ async function discovery(location: string | undefined) {
         return { ...d, warning };
       }),
     }));
-    const history = tools
-      ? await database()
-          .collection<{ _id: string; owner: ObjectId; snapshot: Quote; placed: Date }>("orders")
-          .find({ owner: tools.owner.userId })
-          .sort({ placed: -1 })
-          .limit(12)
-          .toArray()
-      : [];
-    const orders = history.map(({ _id, placed, snapshot }) => ({
-      id: _id,
+    const history = tools ? await checkout(database()).pastOrders(tools.owner.userId) : [];
+    const orders = history.map(({ id, placed, status, snapshot }) => ({
+      id,
       placed: placed.toISOString(),
+      status,
       name: snapshot.restaurantName,
       total: snapshot.total,
       eta: snapshot.etaMinutes,

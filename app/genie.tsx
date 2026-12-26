@@ -1,28 +1,31 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useEffectEvent, useRef } from "react";
 import { ShoppingBag } from "lucide-react";
 import { Chat } from "./chat";
 import { Checkout, type Placed } from "./checkout";
 import type { Actions } from "./discovery";
 import { Explore } from "./explore";
 import { CartButton, CheckoutHeader, Footer, Header, type Tab } from "./header";
-import { load, save, suggested, unfinished } from "./history";
+import { unfinished } from "./history";
 import { Cuisines, Hero, Moods, Picks } from "./landing";
 import { Menu } from "./menu";
 import { Basket, pieces, type Review } from "./orders";
 import type { Discovery } from "./page";
-import type { Profile } from "../server/policy";
+import type { Profile, effective } from "../server/policy";
 import type { Activity } from "../server/genie-tools";
 import { stream, type Update } from "./stream";
 import { Thread } from "./thread";
 import { Tracking } from "./tracking";
 import { Empty, Panel, Skeleton } from "./ui";
 import type { Outcome } from "./preview";
+import { useActiveOrder } from "./use-active-order";
 import { useCart } from "./use-cart";
+import { useChats } from "./use-chats";
 import { useView, type Filters, type View } from "./use-view";
+import { LiveOrder, Welcome } from "./welcome";
 
 type Props = {
-  account?: { id: string; version: number; profile: Profile };
+  account?: { id: string; version: number; profile: Profile; policy: ReturnType<typeof effective> };
   reload: () => void;
   ended: (error: unknown) => boolean;
   open: (signup?: boolean) => void;
@@ -33,6 +36,8 @@ type Props = {
   refreshing: boolean;
   draft: string;
   setDraft: (s: string) => void;
+  chatting: boolean;
+  setChatting: (open: boolean) => void;
 };
 
 export default function Genie({
@@ -47,6 +52,8 @@ export default function Genie({
   refreshing,
   draft,
   setDraft,
+  chatting,
+  setChatting,
 }: Props) {
   const profile = account?.profile;
   const menus = data?.venues;
@@ -54,7 +61,7 @@ export default function Genie({
   const selected = menus?.some((r) => r.id === url.restaurant) ? url.restaurant : undefined;
   const venue = menus?.find((r) => r.id === selected);
   const [panel, setPanel] = useState<"cart" | "location">();
-  const [chat, setChat] = useState(url.chat || !!draft);
+  const [chat, setChat] = useState(url.chat || !!draft || chatting);
   const [quote, review] = useState<Review>();
   const [placed, setPlaced] = useState<Placed>();
   const [notice, notify] = useState<Update>();
@@ -76,11 +83,28 @@ export default function Genie({
     setBusy(on);
     if (!on) setLiveActivities([]); // clear pill on finish
   }
-  const [messages, setMessages] = useState<Update[]>(() => (account ? load(account.id) : []));
   const [confirmation, setConfirmation] = useState<string>();
-  const [suggestion, setSuggestion] = useState<string | undefined>(() =>
-    account ? suggested(account.id) : undefined,
+  const chats = useChats(account?.id, chat, () => running.current, () => {
+    // A chat that starts or comes back never carries an approval with it.
+    setConfirmation(undefined);
+    review(undefined);
+  });
+  const { lines: messages, suggestion } = chats.now;
+  const { change: setMessages, suggest: setSuggestion } = chats;
+
+  const { active, last } = useActiveOrder(account?.id, data?.orders, ended, (order) =>
+    setToast("Your order from " + order.name + " was delivered"),
   );
+  // Another assistant can place an order too, which empties the cart. Fetch it so it can be tracked.
+  const filled = useRef(false);
+  const emptied = useEffectEvent(() => {
+    if (!running.current) reload();
+  });
+  useEffect(() => {
+    if (!current) return;
+    if (filled.current && !current.items.length) emptied();
+    filled.current = current.items.length > 0;
+  }, [current]);
 
   useEffect(() => {
     const timer = setTimeout(() => setToast(""), 3500);
@@ -96,18 +120,24 @@ export default function Genie({
     return () => clearTimeout(timer);
   }, [expires]);
 
-  const id = account?.id;
-  useEffect(() => {
-    if (id && messages.length) save(id, messages, undefined, suggestion);
-  }, [id, messages, suggestion]);
-
   const locked = busy || loading || (!!account && (stale || !current));
   const count = current?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
   const close = () => setPanel(undefined);
 
+  function openChat(open = true) {
+    setChat(open);
+    setChatting(open);
+  }
+  function showChat(open: boolean) {
+    if (open === chat) return;
+    if (open) chats.arrive();
+    else chats.leave();
+    openChat(open);
+  }
+
   function go(next: View, details?: Parameters<typeof show>[1]) {
     close();
-    if (window.innerWidth < 640) setChat(false);
+    if (window.innerWidth < 640) showChat(false);
     if (next === "Orders" && !account) return open();
     if (next === "Orders") reload();
     setPlaced(undefined);
@@ -167,7 +197,10 @@ export default function Genie({
   }
 
   // `label` is what the chat shows when a button sent the text.
-  async function send(text: string, { dish, quiet = false, label }: { dish?: string; quiet?: boolean; label?: string } = {}) {
+  async function send(
+    text: string,
+    { dish, again, quiet = false, label }: { dish?: string; again?: string; quiet?: boolean; label?: string } = {},
+  ) {
     if (!text.trim() || running.current) return;
     if (!account) {
       setDraft(text);
@@ -175,15 +208,18 @@ export default function Genie({
       return;
     }
     if (text === draft) setDraft("");
-    if (!quiet) setChat(true);
+    // Someone looking at the chat is still in it, however long ago it last moved.
+    const talk = chat ? chats.now : chats.arrive();
+    if (!quiet) openChat();
     working(true);
     notify(undefined);
     setConfirmation(undefined);
     setSuggestion(undefined);
     review(undefined);
     setMessages((lines) => [...lines, { text: label ?? text, mine: true }]);
-    const answering = confirmation;
-    const approving = !!confirmation && text !== "no";
+    const resumed = talk.id === chats.now.id;
+    const answering = resumed ? confirmation : undefined;
+    const approving = !!answering && text !== "no";
     let answered = false;
 
     const report = (line: Update) => {
@@ -195,7 +231,8 @@ export default function Genie({
     const activityMap = new Map<number, Activity>();
 
     try {
-      await stream(account.id, dish ? { dish } : { text, confirmation, suggestion }, (update) => {
+      const asked = dish ? { dish } : again ? { again } : { text, confirmation: answering, suggestion: talk.suggestion };
+      await stream(account.id, { ...asked, chat: talk.id }, (update) => {
         if (update.settings) reload();
         if (update.cart) {
           setCurrent(update.cart);
@@ -230,7 +267,9 @@ export default function Genie({
           const completedActivities = Array.from(activityMap.values()).filter(
             (a) => a.state === "Completed",
           );
-          report({ ...update, time: Date.now(), completedActivities });
+          const line = { ...update, time: Date.now(), completedActivities };
+          if (update.forgot) chats.forget([line]);
+          else report(line);
           const order = update.text?.match(/^Order placed · ([a-f0-9-]{36})$/)?.[1];
           if (order) {
             if (answering) settle(answering, "confirmed");
@@ -242,7 +281,7 @@ export default function Genie({
           } else if (answering && /No order placed|Order place nahi hua/.test(update.text ?? "")) settle(answering, "cancelled");
           else if (quiet && update.text && !update.review) {
             // A question needs an answer, so show the chat instead of a passing note.
-            if (update.text.includes("?")) setChat(true);
+            if (update.text.includes("?")) openChat();
             else setToast(update.text.split("\n")[0]);
           }
         }
@@ -251,7 +290,7 @@ export default function Genie({
     } catch (error) {
       setMessages((lines) => lines.filter((line) => !unfinished(line)));
       if (ended(error)) {
-        if (!approving && !dish && !quiet) setDraft(text);
+        if (!approving && !dish && !again && !quiet) setDraft(text);
       } else if (!approving)
         report({ error: "Connection lost. Check your cart before retrying." });
       else if (!answered)
@@ -300,7 +339,7 @@ export default function Genie({
 
   function openCart() {
     go("Checkout");
-    setChat(false);
+    showChat(false);
   }
 
   const featured = menus?.filter((r) => r.is_open).sort((a, b) => b.rating - a.rating)[0];
@@ -528,12 +567,31 @@ export default function Genie({
 
       <Chat
         open={chat}
-        toggle={setChat}
+        toggle={showChat}
         city={city}
         offline={stale}
         busy={busy}
         sending={busy || loading}
-        empty={!messages.length}
+        pinned={active && <LiveOrder key={active.id} order={active} track={() => go("Orders", { order: active.id })} />}
+        welcome={
+          !messages.length && (
+            <Welcome
+              key={"welcome " + chats.now.id}
+              account={account}
+              tracking={!!active}
+              cart={current}
+              before={chats.before}
+              last={last && menus?.some((r) => r.id === last.restaurant) ? last : undefined}
+              ordered={!!data?.orders.length}
+              sending={busy || loading}
+              send={send}
+              viewCart={showCart}
+              restore={chats.restore}
+              dismiss={chats.dismiss}
+              again={(order) => void send("Order again from " + order.name, { again: order.id })}
+            />
+          )
+        }
         draft={draft}
         setDraft={setDraft}
         send={send}
@@ -557,6 +615,7 @@ export default function Genie({
         }
       >
         <Thread
+          key={"thread " + chats.now.id}
           messages={messages}
           menus={menus}
           actions={actions}
@@ -570,6 +629,7 @@ export default function Genie({
           time={time}
           previewActions={previewActions}
           openCart={openCart}
+          answer={(text, label) => void send(text, { label })}
         />
       </Chat>
 

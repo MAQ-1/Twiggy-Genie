@@ -120,6 +120,8 @@ export default function Home({ discovery }: { discovery: Discovery }) {
   const router = useRouter();
   const [draft, setDraft] = useState("");
   const [panel, setPanel] = useState(false);
+  // Kept here because the page below starts again once the account loads.
+  const [chatting, setChatting] = useState(false);
   // The order another assistant is waiting on.
   const [waiting, setWaiting] = useState<Review>();
   const [refreshing, startRefresh] = useTransition();
@@ -153,6 +155,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
   function ended(error: unknown) {
     if (!(error instanceof AccountError)) return false;
     close();
+    setChatting(false);
     if (error.reason === "account_changed") void reload("Switched to the account you signed in to in another tab.");
     else {
       setAccount(null);
@@ -192,6 +195,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
       if (["logout", "login", "signup"].includes(action)) {
         if (action === "logout") {
           setDraft("");
+          setChatting(false);
           clear();
         }
         close();
@@ -237,7 +241,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
       Twiggy cannot check for {account.policy.unsupported.join(", ")}. Ordering is paused until you clarify your allergens.
       <button className="link" onClick={()=>open()}>Edit restrictions</button>
     </p>}
-    <Genie draft={draft} setDraft={setDraft} key={account?.id ?? "guest"} account={account ?? undefined} cities={cities}
+    <Genie draft={draft} setDraft={setDraft} chatting={chatting} setChatting={setChatting} key={account?.id ?? "guest"} account={account ?? undefined} cities={cities}
       data={account ? account.version===discovery?.version && account.profile.city===discovery.city ? discovery:null : discovery?.version===undefined ? discovery:null}
       loading={busy} refreshing={refreshing} open={open} approve={id => void approve(id)} ended={ended}
       reload={() => void reload()} />
