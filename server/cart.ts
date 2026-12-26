@@ -24,6 +24,8 @@ export const edit = z.discriminatedUnion("operation", [
   z.strictObject({ revision, operation: z.literal("set"), dishId, quantity }),
   z.strictObject({ revision, operation: z.literal("remove"), dishId: z.string().regex(/^(D\d{4}|all)$/, "Use a dish ID like D2114, or all") }),
   z.strictObject({ revision, operation: z.literal("swap"), dishId, replacement: dishId, quantity }),
+  // Empties the cart and sets this dish in one step, so a dish that can't be added leaves the cart as it was.
+  z.strictObject({ revision, operation: z.literal("replace"), dishId, quantity }),
 ]);
 
 export function propose(cart: Cart, input: z.infer<typeof edit>): Cart {
@@ -31,6 +33,8 @@ export function propose(cart: Cart, input: z.infer<typeof edit>): Cart {
   if (change.revision !== undefined && cart.revision !== change.revision) reject("stale", "Review your updated cart.");
   const lines = new Map(cart.lines.map(line => [line.dishId, line.quantity]));
   const count = lines.get(change.dishId) ?? 0;
+  if (change.operation === "replace")
+    return { revision: cart.revision + 1, restaurantId: null, lines: [{ dishId: change.dishId, quantity: change.quantity }] };
   if (change.operation === "set") lines.set(change.dishId, change.quantity);
   else if (change.operation === "remove") {
     if (change.dishId === "all") lines.clear();

@@ -467,6 +467,19 @@ npm test now finds its files on Node 20 for Windows. Mocked calls no longer spen
 Checks on Node 20.19.3: lint, types, build, 141/141 tests with VERIFY_ATLAS=1.
 npm run eval with Muse alone: 36/40 and 16/16, zero violations. The four misses are dishes the cities don't have.
 App ledger ₹7.89 of ₹50. Test ledger unchanged at ₹49.55.
-Not run: Node 24, browser check of live chat, side-by-side benchmark with Groq. Not committed or deployed.
-Next: commit and deploy with approval, set the model on Vercel, then Phase 8.
+Not run: Node 24, browser check of live chat, side-by-side benchmark with Groq.
+The code was pushed to main as d958927. The new eval results, their report and the plan record are not in that commit.
+Next: commit those three files, set the model on Vercel and check the live chat, then Phase 8.
 Evidence: implementation-plans/07-7-hybrid-agent.md#muse-as-the-main-model
+
+2026-12-26 | Phase 7.7 | Login speed, cart replacement, preview buttons, chat motion | Complete locally, not deployed
+Login: the JavaScript Argon2 from 426881a took about 4.4 s on Vercel. Native Argon2 is back with the same hashes.
+vercel.json moves functions from iad1 to bom1, next to Atlas in Mumbai. Live timings before: 5.3 s warm, 9.2 s cold.
+Cart: a new replace operation in add_to_cart clears and sets one dish in one transaction. A refused dish keeps the old cart.
+Genie replaces the cart in one message, and asks once before replacing another restaurant's items.
+Preview card: Confirm order, Edit cart, Cancel, a second confirmation above ₹2,000, Preview again and View order.
+Chat opens and closes with transform and opacity only, 250 ms and 200 ms. This replaces the growing pill.
+tests/client.test.ts could hang the whole suite on a busy machine. It now always stops its loop.
+Checks: 154/154 tests with VERIFY_ATLAS=1, lint, types, Node 24 build, Delhi replay, Edge journey on desktop, motion on both sizes.
+Not run: live timings after the change, npm run eval on the new Genie code, a real phone.
+Next: deploy with approval, time cold and warm logins, delete the timing-*@example.org account, then Phase 8.

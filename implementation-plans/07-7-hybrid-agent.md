@@ -93,3 +93,18 @@ The user asked for 2-3 more sweet dishes and got one. Every search ended in a si
 - Entry: 132/132 tests with `VERIFY_ATLAS=1`.
 - Exit: lint, types, build, Delhi replay and 136/136 tests with `VERIFY_ATLAS=1`.
 - Not run: a live model check, the benchmark, `npm run eval` or a browser check.
+
+## Muse as the main model
+
+2026-12-26 IST · Complete locally · Windows, Node 20.19.3, polish/ui working tree on c35450c.
+
+The user chose `meta/muse-ember-1.1` at minimal effort as the main model, with Groq as the backup. This replaces the Groq-first routing above.
+
+- **Effort.** At its default effort Muse failed 6 of 6 calls. It spent 510 of 512 output tokens on reasoning. `server/llm.ts` now sends minimal effort to Muse models and allows 1,024 output tokens.
+- **Chat.** Asking for the menu of a restaurant that can't take orders now offers an alternative. A dessert request in a city with no desserts says so and offers a safe dish within the limit.
+- **Eval runner.** It accepts plans for several people, reads Genie's reply to an expired preview and recognises questions in the model's own words. No expectation in `intents.json` changed.
+- **Tests.** `npm test` names each file, because Node 20 on Windows ran none. Mocked calls use temporary ledger and limit records, so the suite no longer fills the test allowance.
+
+Checks: 141/141 tests with `VERIFY_ATLAS=1`, lint, types and build. `npm run eval` passed 36/40 and 16/16 with zero violations. The four misses (5, 15, 29, 34) need dishes their cities don't have. In live chats "peanuts make me swell up" and "I get hives from prawns" were saved as allergies, once each. Groq may still miss them when it stands in.
+
+Not run: Node 24, a browser check of live chat, a side-by-side benchmark with Groq, the live site. The code is on main as d958927.

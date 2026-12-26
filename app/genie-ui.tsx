@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Review } from "./orders";
+import type { CardState } from "./preview";
 import type { Activity } from "../server/genie-tools";
-import { diet } from "./discovery";
 
 /* ─── Thinking pill ──────────────────────────────────── */
 
@@ -114,158 +114,140 @@ export function ActivityLog({ activities }: { activities: Activity[] }) {
 
 /* ─── Order preview card (in-chat) ──────────────────── */
 
+export type PreviewActions = {
+  confirm: () => void;
+  edit: () => void;
+  cancel: () => void;
+  again: () => void;
+};
+
 export function OrderPreviewCard({
   quote,
+  state,
   busy,
-  onConfirm,
-  onDecline,
+  pressed,
+  actions,
 }: {
-  quote: Review;
+  quote?: Review;
+  state: CardState;
   busy: boolean;
-  onConfirm: () => void;
-  onDecline: () => void;
+  /** The button on this card that is being handled. */
+  pressed?: "confirm" | "cancel";
+  actions: PreviewActions;
 }) {
-  const [expired, setExpired] = useState(false);
-  const [secsLeft, setSecsLeft] = useState(() =>
-    Math.max(0, Math.floor((Date.parse(quote.expires) - Date.now()) / 1000)),
-  );
-
-  useEffect(() => {
-    const t = setInterval(() => {
-      const remaining = Math.max(0, Math.floor((Date.parse(quote.expires) - Date.now()) / 1000));
-      setSecsLeft(remaining);
-      if (remaining === 0) setExpired(true);
-    }, 1000);
-    return () => clearInterval(t);
-  }, [quote.expires]);
-
-  const mins = Math.floor(secsLeft / 60);
-  const secs = secsLeft % 60;
-  const expiryStr = expired
-    ? "Expired"
-    : mins > 0
-    ? `Expires in ${mins}m ${secs}s`
-    : `Expires in ${secs}s`;
-
-  if (expired) {
-    return (
-      <motion.div
-        className="orderPreview"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div className="orderPreview-expired">
-          <p role="alert" style={{ color: "var(--error)", fontWeight: 600, fontSize: 13 }}>
-            This preview expired. Ask Genie to try again.
-          </p>
-        </div>
-      </motion.div>
-    );
-  }
-
+  const second = quote?.stage === "second";
   return (
-    <motion.div
-      className="orderPreview"
+    <motion.section
+      className={state.live ? "orderPreview" : "orderPreview over"}
+      aria-label={quote ? "Order preview from " + quote.restaurantName : "Order preview"}
       initial={{ opacity: 0, y: 14, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 300, damping: 26 }}
     >
-      {/* Header */}
-      <div className="orderPreview-head">
-        <div className="orderPreview-restaurant">{quote.restaurantName}</div>
-        <div className="orderPreview-meta">
-          <span>
-            <Clock3 /> {quote.etaMinutes} min
-          </span>
-          <span>
-            <MapPin /> {quote.address.city}
-          </span>
-        </div>
-      </div>
-
-      {/* Items */}
-      <div className="orderPreview-items">
-        {quote.items.map((item) => (
-          <div className="orderPreview-item" key={item.id}>
-            <div className="orderPreview-item-name">
-              <span className="orderPreview-item-qty">{item.quantity}×</span>
-              <span
-                style={{
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {item.name}
+      {quote && (
+        <>
+          <div className="orderPreview-head">
+            <div className="orderPreview-restaurant">{quote.restaurantName}</div>
+            <div className="orderPreview-meta">
+              <span>
+                <Clock3 /> {quote.etaMinutes} min
+              </span>
+              <span>
+                <MapPin /> {quote.address.line}, {quote.address.city}
               </span>
             </div>
-            <span className="orderPreview-item-price">₹{item.price * item.quantity}</span>
           </div>
-        ))}
-      </div>
 
-      {/* Total */}
-      <div className="orderPreview-divider" />
-      <div className="orderPreview-total">
-        <span className="orderPreview-total-label">Total</span>
-        <span className="orderPreview-total-amount">₹{quote.total}</span>
-      </div>
+          <div className="orderPreview-items">
+            {quote.items.map((item) => (
+              <div className="orderPreview-item" key={item.id}>
+                <div className="orderPreview-item-name">
+                  <span className="orderPreview-item-qty">{item.quantity}×</span>
+                  <span>{item.name}</span>
+                </div>
+                <span className="orderPreview-item-price">₹{item.price * item.quantity}</span>
+              </div>
+            ))}
+          </div>
 
-      {/* Safety check badge */}
-      <div className="orderPreview-checks">
-        <ShieldCheck />
-        Diet &amp; allergens verified
-      </div>
+          <div className="orderPreview-divider" />
+          <div className="orderPreview-total">
+            <span className="orderPreview-total-label">Total</span>
+            <span className="orderPreview-total-amount">₹{quote.total}</span>
+          </div>
 
-      {/* Warnings */}
-      {quote.warnings.length > 0 && (
-        <div className="orderPreview-warnings">
-          {quote.warnings.map((w) => (
-            <p key={w}>
-              <AlertTriangle
-                style={{ width: 12, height: 12, display: "inline", marginRight: 4 }}
-              />
-              {w}
-            </p>
-          ))}
-        </div>
+          <div className="orderPreview-checks">
+            <ShieldCheck />
+            Diet &amp; allergens verified
+          </div>
+
+          {quote.warnings.length > 0 && (
+            <div className="orderPreview-warnings">
+              {quote.warnings.map((w) => (
+                <p key={w}>
+                  <AlertTriangle
+                    style={{ width: 12, height: 12, display: "inline", marginRight: 4 }}
+                  />
+                  {w}
+                </p>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
-      {/* Actions */}
       <div className="orderPreview-actions">
-        {quote.stage === "second" && (
-          <p
-            style={{
-              fontSize: 12,
-              fontWeight: 700,
-              color: "#7c3aed",
-              textAlign: "center",
-              margin: 0,
-            }}
-          >
-            Order above ₹2,000 — confirm again to place
-          </p>
+        {state.live || pressed ? (
+          <>
+            {second && (
+              <p className="orderPreview-second">This order is above ₹2,000. Confirm again to place it.</p>
+            )}
+            {!!quote?.warnings.length && <small>Confirming accepts the warnings above.</small>}
+            <button
+              className={`orderPreview-confirm${second ? " second" : ""}`}
+              disabled={busy || !state.live}
+              aria-busy={pressed === "confirm"}
+              onClick={actions.confirm}
+            >
+              {pressed === "confirm" ? <span className="spin" /> : <Sparkles style={{ width: 15, height: 15 }} />}
+              {pressed === "confirm" ? "Confirming…" : (second ? "Confirm again" : "Confirm order") + " · ₹" + quote?.total}
+            </button>
+            <div className="orderPreview-pair">
+              <button className="outline" disabled={busy || !state.live} onClick={actions.edit}>
+                Edit cart
+              </button>
+              <button className="outline" disabled={busy || !state.live} onClick={actions.cancel}>
+                {pressed === "cancel" ? "Cancelling…" : "Cancel"}
+              </button>
+            </div>
+            {state.live && quote && <Expiry expires={quote.expires} />}
+          </>
+        ) : (
+          <>
+            <p role="status">{state.note}</p>
+            {state.retry && (
+              <button className="outline" disabled={busy} onClick={actions.again}>
+                Preview again
+              </button>
+            )}
+          </>
         )}
-        <motion.button
-          className={`orderPreview-confirm${quote.stage === "second" ? " second" : ""}`}
-          disabled={busy}
-          onClick={onConfirm}
-          whileTap={{ scale: 0.97 }}
-          whileHover={{ scale: 1.01 }}
-          transition={{ type: "spring", stiffness: 400, damping: 20 }}
-        >
-          <Sparkles style={{ width: 15, height: 15 }} />
-          {busy
-            ? "Placing order…"
-            : quote.stage === "second"
-            ? `Confirm again · ₹${quote.total}`
-            : `Confirm order · ₹${quote.total}`}
-        </motion.button>
-        <button className="orderPreview-decline" disabled={busy} onClick={onDecline}>
-          Decline
-        </button>
-        <div className="orderPreview-expiry">{expiryStr}</div>
       </div>
-    </motion.div>
+    </motion.section>
+  );
+}
+
+function Expiry({ expires }: { expires: string }) {
+  const left = () => Math.max(0, Math.floor((Date.parse(expires) - Date.now()) / 1000));
+  const [seconds, setSeconds] = useState(left);
+  useEffect(() => {
+    const timer = setInterval(() => setSeconds(Math.max(0, Math.floor((Date.parse(expires) - Date.now()) / 1000))), 1000);
+    return () => clearInterval(timer);
+  }, [expires]);
+  const minutes = Math.floor(seconds / 60);
+  return (
+    <div className="orderPreview-expiry">
+      Expires in {minutes > 0 && minutes + "m "}{seconds % 60}s
+    </div>
   );
 }

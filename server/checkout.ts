@@ -75,7 +75,8 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     return transaction(owner, async (session, account, cart) => {
       const next = propose(cart, input);
       // Placement locks and rechecks the menu. Locking here would queue everyone ordering from one restaurant.
-      const result = await quote(db, session, account, next, false, reduces(cart, next), prefix);
+      // A replacement adds its dish afresh, so it always gets the full checks.
+      const result = await quote(db, session, account, next, false, input.operation !== "replace" && reduces(cart, next), prefix);
       next.restaurantId = result.restaurantId;
       await guard(owner, account.version, session);
       const saved = await carts.replaceOne({ _id: owner, revision: cart.revision }, next,

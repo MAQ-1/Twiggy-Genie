@@ -42,7 +42,7 @@ A Twiggy user can order food in plain language, from any MCP-capable assistant o
 - **Done when:** every returned dish satisfies every filter, checked against the raw dataset.
 
 ### R3. Cart and order
-- A cart belongs to one user and one restaurant. Adding from a second restaurant is refused with a reason, and the existing cart is kept.
+- A cart belongs to one user and one restaurant. Adding from a second restaurant is refused with a reason, and the existing cart is kept. Genie asks once whether to replace it. “Clear my cart and add this” replaces it in one step, and a dish that can’t be added leaves the old cart unchanged.
 - Dishes are identified by ID. Names repeat within a restaurant at different prices.
 - Quantities can be changed and items removed using the eight tools alone.
 - Total = sum of price × quantity in whole rupees. There are no fees, taxes or discounts.

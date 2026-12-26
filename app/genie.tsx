@@ -17,6 +17,7 @@ import { stream, type Update } from "./stream";
 import { Thread } from "./thread";
 import { Tracking } from "./tracking";
 import { Empty, Panel, Skeleton } from "./ui";
+import type { Outcome } from "./preview";
 import { useCart } from "./use-cart";
 import { useView, type Filters, type View } from "./use-view";
 
@@ -64,6 +65,8 @@ export default function Genie({
 
   // Map of confirmationId → Review, so OrderPreviewCard survives new messages
   const [quotesMap, setQuotesMap] = useState<Map<string, Review>>(new Map());
+  const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
+  const [pressed, setPressed] = useState<{ id: string; button: "confirm" | "cancel" }>();
 
   const { current, stale, waiting, update: setCurrent, refresh } = useCart(account, ended);
   const [busy, setBusy] = useState(false);
@@ -83,6 +86,15 @@ export default function Genie({
     const timer = setTimeout(() => setToast(""), 3500);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  // Turns the preview card off the moment its preview expires.
+  const [time, setTime] = useState(() => Date.now());
+  const expires = quote?.expires;
+  useEffect(() => {
+    if (!expires) return;
+    const timer = setTimeout(() => setTime(Date.now()), Math.max(0, Date.parse(expires) - Date.now()) + 50);
+    return () => clearTimeout(timer);
+  }, [expires]);
 
   const id = account?.id;
   useEffect(() => {
@@ -154,7 +166,8 @@ export default function Genie({
     }
   }
 
-  async function send(text: string, { dish, quiet = false }: { dish?: string; quiet?: boolean } = {}) {
+  // `label` is what the chat shows when a button sent the text.
+  async function send(text: string, { dish, quiet = false, label }: { dish?: string; quiet?: boolean; label?: string } = {}) {
     if (!text.trim() || running.current) return;
     if (!account) {
       setDraft(text);
@@ -168,7 +181,8 @@ export default function Genie({
     setConfirmation(undefined);
     setSuggestion(undefined);
     review(undefined);
-    setMessages((lines) => [...lines, { text, mine: true }]);
+    setMessages((lines) => [...lines, { text: label ?? text, mine: true }]);
+    const answering = confirmation;
     const approving = !!confirmation && text !== "no";
     let answered = false;
 
@@ -190,6 +204,7 @@ export default function Genie({
         if (update.suggestion) setSuggestion(update.suggestion);
         if (update.confirmation) {
           setConfirmation(update.confirmation);
+          if (answering && update.review?.stage === "second") settle(answering, "again");
         }
         if (update.review) {
           review(update.review);
@@ -201,7 +216,6 @@ export default function Genie({
               return next;
             });
           }
-          if (!quiet) go("Checkout");
         }
 
         if (update.activity) {
@@ -218,13 +232,19 @@ export default function Genie({
           );
           report({ ...update, time: Date.now(), completedActivities });
           const order = update.text?.match(/^Order placed · ([a-f0-9-]{36})$/)?.[1];
-          if (order)
+          if (order) {
+            if (answering) settle(answering, "confirmed");
             setPlaced({
               id: order,
               name: quote?.restaurantName ?? "The kitchen",
               total: quote?.total ?? 0,
             });
-          else if (quiet && update.text && !update.review) setToast(update.text.split("\n")[0]);
+          } else if (answering && /No order placed|Order place nahi hua/.test(update.text ?? "")) settle(answering, "cancelled");
+          else if (quiet && update.text && !update.review) {
+            // A question needs an answer, so show the chat instead of a passing note.
+            if (update.text.includes("?")) setChat(true);
+            else setToast(update.text.split("\n")[0]);
+          }
         }
       });
       if (!answered) throw Error();
@@ -245,15 +265,24 @@ export default function Genie({
     }
   }
 
-  // Confirm an order from the in-chat preview card
-  async function handleConfirm(confirmationId: string) {
-    await send("yes", { quiet: true });
+  function settle(id: string, outcome: Outcome) {
+    setOutcomes((all) => ({ ...all, [id]: outcome }));
   }
-
-  // Decline from the in-chat preview card
-  async function handleDecline(confirmationId: string) {
-    await send("no", { quiet: true });
+  // The card's buttons say what the user would type, so the server applies the same checks.
+  async function press(button: "confirm" | "cancel") {
+    if (!confirmation || running.current) return;
+    setPressed({ id: confirmation, button });
+    await send(button === "confirm" ? "yes" : "no", {
+      label: button === "cancel" ? "Cancel" : quote?.stage === "second" ? "Confirm again" : "Confirm order",
+    });
+    setPressed(undefined);
   }
+  const previewActions = {
+    confirm: () => void press("confirm"),
+    cancel: () => void press("cancel"),
+    edit: showCart,
+    again: () => void send("preview", { label: "Preview again" }),
+  };
 
   const actions: Actions = {
     cart: current,
@@ -528,12 +557,13 @@ export default function Genie({
           actions={actions}
           suggestion={suggestion}
           confirmation={quote && confirmation}
-          review={() => { setChat(false); go("Checkout"); }}
           orders={(order) => go("Orders", { order })}
-          onConfirm={handleConfirm}
-          onDecline={handleDecline}
           busy={busy}
           quotes={quotesMap}
+          outcomes={outcomes}
+          pressed={pressed}
+          time={time}
+          previewActions={previewActions}
         />
       </Chat>
 

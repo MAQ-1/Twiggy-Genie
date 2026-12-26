@@ -5,26 +5,28 @@ import { load, save, suggested } from "../app/history";
 import { poll } from "../app/poll";
 import type { Update } from "../app/stream";
 
-test("polls never overlap, survive failures and rerun when asked during a run", async () => {
+test("polls never overlap, survive failures and rerun when asked during a run", async (t) => {
   let running = 0;
   let most = 0;
   let runs = 0;
   const cart = poll(async () => {
     runs++;
     most = Math.max(most, ++running);
-    await wait(40);
+    await wait(160);
     running--;
     throw Error("offline");
-  }, 5);
+  }, 20);
+  // A failed check must still end the loop, or the test run never finishes.
+  t.after(() => cart.stop());
   void cart.now();
-  await wait(10);
+  await wait(40);
   // Slower than the delay, so an interval would have started more by now.
   assert.equal(runs, 1);
   void cart.now();
   void cart.now();
-  await wait(60);
+  await wait(240);
   assert.equal(runs, 2);
-  await wait(150);
+  await wait(600);
   assert.ok(runs > 2);
   assert.equal(most, 1);
   cart.stop();

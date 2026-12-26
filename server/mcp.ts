@@ -121,7 +121,7 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
       return commerce.viewCart(owner);
     });
   tool("add_to_cart",
-    "Send dishId like D2114 and quantity to set that dish's exact quantity, replacing any earlier one. Or send edit to set, remove a dish or all, or swap quantity for a replacement ID. Add the view_cart revision to refuse the edit if the cart changed meanwhile. One restaurant only. Restrictions persist even on refusal. Re-read after a stale revision or uncertain retry.",
+    "Send dishId like D2114 and quantity to set that dish's exact quantity, replacing any earlier one. Or send edit to set, remove a dish or all, swap quantity for a replacement ID, or replace the whole cart with one dish. A refused edit leaves the cart unchanged. Add the view_cart revision to refuse the edit if the cart changed meanwhile. One restaurant only. Restrictions persist even on refusal. Re-read after a stale revision or uncertain retry.",
     z.strictObject({ dishId: dish.shape.id.optional(), quantity: quantity.optional(), revision: revision.optional(),
       edit: edit.meta({ type: "object" }).optional(), ...rules,
     }).refine(({ edit, dishId, quantity, revision }) => edit

@@ -245,6 +245,38 @@ test("Atlas cart safety, approval, rollback, contention and lifecycle", {
     await venues.updateOne({}, { $set: { is_open: true } });
     await refused(service.previewOrder(guest, 4), "unsupported_allergen");
     assert.equal((await service.addToCart(guest, { operation: "remove", dishId: "all" })).total, 0);
+
+    // Replacing the cart is one step: a new dish that fails any check leaves the old cart as it was.
+    const swapper = (await api.evaluate(profile, prefix)).token;
+    const diner = (await api.bearer("Bearer " + swapper)).userId;
+    owners.push(diner);
+    await venues.insertOne({ ...restaurants.find(r => r.id === "R001")!, is_open: true });
+    const add = (dishId: string, quantity = 1) => service.addToCart(diner, { operation: "set", dishId, quantity });
+    const replace = (dishId: string, quantity = 1, revision?: number) =>
+      service.addToCart(diner, { operation: "replace", dishId, quantity, revision });
+    await add("D2114", 2);
+    await add("D2118");
+    const full = await service.viewCart(diner);
+    await refused(replace("D2103"), "allergen");
+    await refused(replace("D0001", 1, 1), "stale");
+    await refused(replace("D9999"), "missing_dish");
+    await venues.updateOne({ id: "R001" }, { $set: { is_open: false } });
+    await refused(replace("D0001"), "closed");
+    await venues.updateOne({ id: "R001" }, { $set: { is_open: true } });
+    await venues.updateOne({ id: "R085" }, { $set: { is_open: false } });
+    // Keeping one dish of a closed restaurant is still a new cart, so it gets the full checks.
+    await refused(replace("D2114"), "closed");
+    await venues.updateOne({ id: "R085" }, { $set: { is_open: true } });
+    assert.deepEqual(await service.viewCart(diner), full);
+    const earlier = await service.previewOrder(diner, 2);
+    const swapped = await replace("D0001");
+    assert.deepEqual(swapped.items.map(d => [d.id, d.quantity]), [["D0001", 1]]);
+    assert.equal(swapped.restaurantId, "R001");
+    await refused(service.placeOrder(diner, { confirmationId: earlier.confirmationId, evaluation }), "stale");
+    await api.bearer("Bearer " + swapper, { diet: "veg", price: { value: 300, inclusive: true } });
+    await refused(replace("D2121"), "diet");
+    await refused(replace("D2114", 2), "price");
+    assert.deepEqual((await service.viewCart(diner)).items.map(d => d.id), ["D0001"]);
   } finally {
     await users.deleteOne({ email });
     await users.deleteMany({ _id: { $in: owners } });

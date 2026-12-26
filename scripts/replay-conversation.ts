@@ -69,12 +69,12 @@ async function main() {
     const saved = await cart();
     assert.deepEqual(saved, [{ dishId: rice.match(/D\d{4}/)![0], quantity: 1 }]);
     await send("chicken kathi roll");
-    assert.match(await send("yes"), /combine restaurants/);
+    assert.match(await send("yes"), /Replace your cart/);
     await send("give me a fresh order preivew first");
     assert(confirmation);
     await send("kathi roll");
     assert(!confirmation);
-    assert.match(await send("yes add that to my cart"), /combine restaurants/);
+    assert.match(await send("yes add that to my cart"), /Replace your cart/);
     assert.deepEqual(await cart(), saved);
     await send("remove the last one");
     assert.deepEqual(await cart(), []);

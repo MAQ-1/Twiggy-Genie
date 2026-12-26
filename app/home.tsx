@@ -6,7 +6,7 @@ import { Panel } from "./ui";
 import Genie from "./genie";
 import { clear } from "./history";
 import { AccountError, checkAccount } from "./stream";
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import type { Profile, Rules, effective } from "../server/policy";
 
 type Account = {
@@ -51,8 +51,8 @@ async function request(action: string, data = {}, account?: string) {
   const response = await fetch("/api/account", {
     method: "POST", headers: { "Content-Type": "application/json", ...(account && { "X-Twiggy-Account": account }) },
     body: JSON.stringify({ action, ...data }),
-  });
-  const result = await response.json();
+  }).catch(() => { throw new Error("Could not reach Twiggy. Check your connection and try again."); });
+  const result = await response.json().catch(() => ({ message: "Twiggy is unavailable. Try again shortly." }));
   if (action === "read" && response.status === 401) return null;
   if (account) checkAccount(result.reason);
   if (!response.ok) throw new Error(result.message);
@@ -125,6 +125,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
   function open(signup = false) {
     setSignup(signup);
     setNotice("");
+    setFailed("");
     setPanel(true);
   }
   function close() {
@@ -138,6 +139,10 @@ export default function Home({ discovery }: { discovery: Discovery }) {
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState("");
   const [token, setToken] = useState("");
+  // A login or signup in progress, and why the last one failed.
+  const [entering, setEntering] = useState(false);
+  const [failed, setFailed] = useState("");
+  const sending = useRef(false);
   useEffect(() => {
     request("read").then(setAccount).catch(() => setNotice("Could not load your profile. Please reload."))
       .finally(() => setBusy(false));
@@ -174,6 +179,10 @@ export default function Home({ discovery }: { discovery: Discovery }) {
   }
 
   async function send(action: string, data = {}) {
+    if (sending.current) return;
+    sending.current = true;
+    setEntering(action === "login" || action === "signup");
+    setFailed("");
     setBusy(true);
     setNotice("");
     try {
@@ -192,8 +201,16 @@ export default function Home({ discovery }: { discovery: Discovery }) {
       setNotice(({ profile: "Profile saved.", limits: "Limits saved.", clarify: "Allergens updated.",
         reset: "Chat restrictions cleared.", revoke: "Token revoked.", logout: "Signed out." } as Record<string, string>)[action] ?? "");
     } catch (error) {
-      if (!ended(error)) setNotice(error instanceof Error ? error.message : "Try again.");
-    } finally { setBusy(false); }
+      if (!ended(error)) {
+        const message = error instanceof Error ? error.message : "Try again.";
+        if (action === "login" || action === "signup") setFailed(message);
+        else setNotice(message);
+      }
+    } finally {
+      sending.current = false;
+      setEntering(false);
+      setBusy(false);
+    }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -211,7 +228,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
     return String(value ?? "").split(",").map(name => name.trim()).filter(Boolean);
   }
 
-  const status = <div role="status">{busy ? "Please wait…" : notice}</div>;
+  const status = <div role="status">{busy && !entering ? "Please wait…" : notice}</div>;
   return <>
     {!panel && status}
     {account && account.policy.unsupported.length > 0 && <p role="alert">
@@ -238,9 +255,11 @@ export default function Home({ discovery }: { discovery: Discovery }) {
             {signup && <small>Use at least 12 characters.</small>}
           </>}
           {(account || signup) && <ProfileFields value={account?.profile} city={discovery?.city} />}
-          <button>{account ? "Save profile" : signup ? "Create account" : "Log in"}</button>
+          {failed && <p role="alert">{failed}</p>}
+          <button aria-busy={entering}>{entering ? <><span className="spin" />{signup ? "Creating account…" : "Logging in…"}</>
+            : account ? "Save profile" : signup ? "Create account" : "Log in"}</button>
         </form>
-        {!account && <button className="link" onClick={() => { setSignup(!signup); setNotice(""); }}>
+        {!account && <button className="link" onClick={() => { setSignup(!signup); setNotice(""); setFailed(""); }}>
           {signup ? "Already registered? Log in" : "New to Twiggy? Create account"}</button>}
       </section>
       {account && <>

@@ -2,16 +2,17 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { SendHorizontal, X } from "lucide-react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { prompts } from "./landing";
 import { GenieMark } from "./ui";
 import type { Activity } from "../server/genie-tools";
 import { ThinkingPill } from "./genie-ui";
 
 /**
- * The Genie pill and the chat window are the same element. Toggling `open` only
- * swaps a class. The growth, the title bar and the reveal live in globals.css
- * under "Genie". Nothing unmounts, so it can reverse midway.
+ * The Genie button and the chat window it opens. Toggling `open` only swaps a class, and
+ * globals.css animates it under "Genie". The window stays mounted and is hidden once its
+ * closing animation ends, so the chat and any reply in progress survive, and a quick
+ * second click reverses the motion from wherever it is.
  */
 export function Chat({
   open,
@@ -55,9 +56,12 @@ export function Chat({
     if (el) el.scrollTop = el.scrollHeight;
   }, [changed, open, busy]);
 
-  /* The input is focused on open. The pill gets focus back only when the user closes the chat. */
+  /* Focus moves into the window on open. On touch screens it skips the input, because the
+     keyboard would resize the page mid-animation. The button gets focus back only when the
+     user closes the chat. */
   useEffect(() => {
-    if (open) input.current?.focus({ preventScroll: true });
+    if (open)
+      (matchMedia("(pointer: coarse)").matches ? thread : input).current?.focus({ preventScroll: true });
     else if (dismissed.current) pill.current?.focus({ preventScroll: true });
     dismissed.current = false;
   }, [open]);
@@ -68,23 +72,25 @@ export function Chat({
   }
 
   return (
+    <MotionConfig reducedMotion="user">
+    <button
+      ref={pill}
+      className={open ? "geniePill away" : "geniePill"}
+      aria-expanded={open}
+      onClick={() => toggle(true)}
+    >
+      <GenieMark /> Ask Genie
+    </button>
     <section
       className={open ? "genie open" : "genie"}
       aria-label="Genie food assistant"
-      onKeyDown={(e) => { if (open && e.key === "Escape") close(); }}
+      inert={!open}
+      onKeyDown={(e) => { if (e.key === "Escape") close(); }}
     >
-      <button
-        ref={pill}
-        className="genieOpen"
-        aria-label="Ask Genie"
-        aria-expanded={open}
-        onClick={() => toggle(true)}
-      />
-
       <header className="genieBar">
         <span><GenieMark /></span>
-        <div className="genieTitle" aria-hidden={!open}>
-          <h2><span aria-hidden="true">Ask&nbsp;</span>Genie</h2>
+        <div className="genieTitle">
+          <h2>Genie</h2>
           <p className={offline ? "offline" : ""}>
             {offline ? "Disconnected" : city ? city + " kitchens" : "Food assistant"}
           </p>
@@ -94,7 +100,7 @@ export function Chat({
         </button>
       </header>
 
-      <div className="genieBody" inert={!open}>
+      <div className="genieBody">
         <div
           className="thread"
           ref={thread}
@@ -152,5 +158,6 @@ export function Chat({
         </form>
       </div>
     </section>
+    </MotionConfig>
   );
 }

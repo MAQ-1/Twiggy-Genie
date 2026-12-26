@@ -45,6 +45,11 @@ const model: Record<string, Intent> = {
   "blah blah": { action: "nonsense" as "add" },
   "a sweet treat after dinner": { action: "add", dish: "sweet" },
   "add the usual thing": { action: "add", dish: "Butter Chicken" },
+  // A live model has read "ek X daal do" as a wish rather than an order.
+  "ek Gulab Jamun (Regular) daal do": { action: "suggest", dish: "Gulab Jamun (Regular)", hinglish: true },
+  "add Gulab Jamun": { action: "add", dish: "Gulab Jamun" },
+  "add Gulab Jamun (Large)": { action: "add", dish: "Gulab Jamun (Large)" },
+  "add Dabeli from Spice Junction 13": { action: "add", dish: "Dabeli", restaurant: "Spice Junction 13" },
   "add dosa": { action: "add", dish: "dosa" },
   "kuch meetha chahiye": { action: "suggest", cuisine: "Desserts" },
   "I want 2 Masala Dosa (Large)": { action: "set", dish: "Masala Dosa (Large)", quantity: 2 },
@@ -619,6 +624,107 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
         ]);
         await chat.say("yes");
         assert.equal((await chat.lines())[1].quantity, 1);
+      },
+    ],
+    ...["Remove the previous order from my cart and add this new one", "purana hata do aur ye add karo"].map(
+      (text): [string, (chat: Chat) => Promise<void>] => [
+        "“" + text + "” replaces the cart in one message, even across restaurants",
+        async (chat) => {
+          await chat.put("D2114", 2);
+          await chat.put("D2118", 1, 1);
+          const old = (await chat.say("preview")).confirmation!;
+          await chat.post({ dish: "D0162" });
+          const shown = await chat.say(text);
+          assert.match(shown.text!, /Gulab Jamun \(Large\)/);
+          assert.deepEqual(await chat.lines(), [{ dishId: "D0162", quantity: 1 }]);
+          // The earlier preview is dead, and nothing was ordered.
+          await chat.post({ text: "yes", confirmation: old });
+          await assert.rejects(
+            chat.browser({ action: "decide", confirmationId: old, stage: "first", accept: true, acceptBudget: true }),
+            { reason: "invalid_confirmation" },
+          );
+          assert.equal(await chat.orders(), 0);
+        },
+      ],
+    ),
+    [
+      "a replacement that can't be added keeps the old cart and says why",
+      async (chat) => {
+        const old = [{ dishId: "D2114", quantity: 2 }];
+        await chat.put("D2114", 2);
+        await chat.post({ dish: "D0162" });
+        const { version, policy } = (await chat.browser({ action: "read" })).body as { version: number; policy: object };
+        assert(policy);
+        const profile = { city: "Bengaluru", diet: "nonveg", budget: 500, addressLine: "Test road", allergens: ["milk"] };
+        await chat.browser({ action: "profile", version, profile });
+        assert.match((await chat.say("clear my cart and add this")).text!, /conflicts with your restrictions.*old cart is unchanged/);
+        assert.deepEqual(await chat.lines(), old);
+        assert.match((await chat.say("clear my cart and add Gulab Jamun (Large)")).text!, /(?:contains dairy|conflicts with).*old cart is unchanged/);
+        assert.deepEqual(await chat.lines(), old);
+        assert.match((await chat.say("clear my cart and add Dabeli from Spice Junction 13")).text!, /unavailable.*old cart is unchanged/);
+        assert.deepEqual(await chat.lines(), old);
+      },
+    ],
+    [
+      "“add this” from another restaurant asks once and never clears the cart silently",
+      async (chat) => {
+        const old = [{ dishId: "D2114", quantity: 2 }];
+        await chat.put("D2114", 2);
+        for (const answer of ["no", "yes"]) {
+          await chat.post({ dish: "D0162" });
+          assert.match((await chat.say("add this")).text!, /Sweet Corner 85.*Replace your cart with 1 × Gulab Jamun \(Large\)/);
+          assert.deepEqual(await chat.lines(), old);
+          await chat.say(answer);
+          assert.deepEqual(await chat.lines(), answer === "no" ? old : [{ dishId: "D0162", quantity: 1 }]);
+        }
+        assert.match((await chat.say("add this")).text!, /Do you mean|current suggestion/);
+      },
+    ],
+    [
+      "a dish only another kitchen has asks too, and a typed replacement needs no question",
+      async (chat) => {
+        await chat.put("D2114", 1);
+        assert.match((await chat.say("add Gulab Jamun")).text!, /Replace your cart with 1 × Gulab Jamun/);
+        assert.deepEqual(await chat.lines(), [{ dishId: "D2114", quantity: 1 }]);
+        // Several kitchens match, so Genie asks which. Choosing one replaces the cart without asking again.
+        assert.match((await chat.say("replace my cart with Gulab Jamun")).text!, /Which option/);
+        assert.deepEqual(await chat.lines(), [{ dishId: "D2114", quantity: 1 }]);
+        await chat.say("1");
+        const lines = await chat.lines();
+        assert.equal(lines.length, 1);
+        assert.notEqual(lines[0].dishId, "D2114");
+        assert.doesNotMatch((await chat.say("purana order hata ke ek Gulab Jamun (Regular) daal do")).text!, /add it/);
+      },
+    ],
+    [
+      "replacing the cart never cancels an order that is already placed",
+      async (chat) => {
+        await chat.put("D2114", 1);
+        await chat.say("preview");
+        await chat.say("yes");
+        await chat.put("D2118", 1, 2);
+        await chat.post({ dish: "D0162" });
+        await chat.say("cancel the previous order and add this new one");
+        assert.deepEqual(await chat.lines(), [{ dishId: "D0162", quantity: 1 }]);
+        assert.equal(await db.collection("orders").countDocuments({ owner: chat.owner, cancelled: false }), 1);
+      },
+    ],
+    [
+      "clicking confirm twice at once places one order, at both steps above ₹2,000",
+      async (chat) => {
+        const twice = async (confirmation?: string) => {
+          const body = { text: "yes", confirmation };
+          return (await Promise.all([chat.events(body), chat.events(body)])).flat();
+        };
+        await chat.put("D2114", 1);
+        await twice((await chat.say("preview")).confirmation);
+        assert.equal(await chat.orders(), 1);
+        await chat.put("D2114", 8, 2);
+        const again = (await twice((await chat.say("preview")).confirmation)).find((e) => e.confirmation)?.confirmation;
+        assert(again);
+        assert.equal(await chat.orders(), 1);
+        await twice(again);
+        assert.equal(await chat.orders(), 2);
       },
     ],
     [

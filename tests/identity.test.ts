@@ -4,7 +4,7 @@ import test from "node:test";
 import { NextRequest } from "next/server";
 import { withDatabases } from "../scripts/database";
 import { handleAccount } from "../server/account-http";
-import { identity, Refusal } from "../server/identity";
+import { identity, passwordHash, Refusal } from "../server/identity";
 import { diet, effective, evalRequest, normalize, refusal, tighten, within, type Rules } from "../server/policy";
 import { dish } from "../server/catalogue";
 import { explain } from "../server/refusal";
@@ -12,6 +12,14 @@ import { explain } from "../server/refusal";
 const base = { city: "Mumbai", diet: "nonveg", allergens: [], budget: 500 } as const;
 const profile = { ...base, allergens: ["milk"], addressLine: "Example street" };
 const empty: Rules = { diets: [], allergens: [], limits: {} };
+
+// Accounts exist from both versions, so a change to either would lock people out.
+test("native and JavaScript password hashes match, so old accounts can still log in", async () => {
+  const known = "b9d9ae77b7708e16e0fcf64e47abc5220d5d81a9e0219819e5634dd23ca0565b";
+  const ask = ["correct horse battery", "n".repeat(43)] as const;
+  assert.equal((await passwordHash(...ask)).toString("hex"), known);
+  assert.equal((await passwordHash(...ask, null)).toString("hex"), known);
+});
 
 test("diet matrix, allergen exclusions, aliases and unknowns", () => {
   const matrix = { veg: [true,false,false], jain: [false,false,false],

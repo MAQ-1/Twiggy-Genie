@@ -1,8 +1,9 @@
 import "server-only";
 import { checkout, decision } from "./checkout";
 import { Refusal } from "./refusal";
+import * as crypto from "node:crypto";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { isDeepStrictEqual } from "node:util";
+import { isDeepStrictEqual, promisify } from "node:util";
 import { argon2id } from "@noble/hashes/argon2";
 import { MongoServerError, type Db, type Filter, type ObjectId, type UpdateFilter, type WithId } from "mongodb";
 import { z } from "zod";
@@ -10,18 +11,14 @@ import { effective, evalRequest, limits, profile, tighten, type Profile, type Ru
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const secret = () => randomBytes(32).toString("base64url");
-function passwordHash(message: string, nonce: string): Promise<Buffer> {
-  // argon2id from @noble/hashes is synchronous; wrap in a promise to keep the
-  // same async interface as the previous node:crypto argon2 promisify call.
-  return Promise.resolve(
-    Buffer.from(
-      argon2id(
-        Buffer.from(message),
-        Buffer.from(nonce),
-        { m: 65536, t: 3, p: 4, dkLen: 32 },
-      ),
-    ),
-  );
+// Node 24, which Vercel runs, has a native Argon2id that takes under 0.1 s and leaves the event loop free.
+// The JavaScript version takes seconds, so it only serves older local Node versions.
+// Both give the same hash, so an account made with one can log in with the other.
+const native = "argon2" in crypto ? promisify(crypto.argon2) : undefined;
+export async function passwordHash(message: string, nonce: string, derive: typeof native | null = native): Promise<Buffer> {
+  if (derive)
+    return derive("argon2id", { message, nonce, memory: 65536, passes: 3, parallelism: 4, tagLength: 32 });
+  return Buffer.from(argon2id(Buffer.from(message), Buffer.from(nonce), { m: 65536, t: 3, p: 4, dkLen: 32 }));
 }
 
 export const lifetime = 7 * 86400;

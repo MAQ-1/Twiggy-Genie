@@ -3,7 +3,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Meal, Restaurant, type Actions, type Venues } from "./discovery";
 import { Reply } from "./reply";
-import { ActivityLog, OrderPreviewCard } from "./genie-ui";
+import { ActivityLog, OrderPreviewCard, type PreviewActions } from "./genie-ui";
+import { cardState, type Outcome } from "./preview";
 import type { Update } from "./stream";
 import type { Review } from "./orders";
 
@@ -13,15 +14,17 @@ type Props = {
   suggestion?: string;
   /** The confirmation ID the user can still approve. */
   confirmation?: string;
-  review: () => void;
   orders: (id?: string) => void;
-  /** Called when user taps Confirm on the in-chat order preview. */
-  onConfirm: (confirmationId: string) => void;
-  /** Called when user taps Decline. */
-  onDecline: (confirmationId: string) => void;
   busy: boolean;
   /** Quotes keyed by confirmationId — stored so they survive new messages. */
   quotes: Map<string, Review>;
+  /** How each answered preview ended. */
+  outcomes: Record<string, Outcome>;
+  /** The preview button being handled right now. */
+  pressed?: { id: string; button: "confirm" | "cancel" };
+  /** Ticks over when the live preview expires. */
+  time: number;
+  previewActions: PreviewActions;
 };
 
 function Answer({
@@ -30,13 +33,15 @@ function Answer({
   actions,
   suggestion,
   confirmation,
-  review,
   orders,
-  onConfirm,
-  onDecline,
   busy,
   quotes,
-}: Props & { line: Update }) {
+  outcomes,
+  pressed,
+  time,
+  previewActions,
+  latest,
+}: Props & { line: Update; latest: boolean }) {
   const choices = line.choices ?? (line.dishId ? [line.dishId] : []);
   const cards = choices.map((id) => {
     const r = menus?.find((v) => v.id === id || v.dishes.some((d) => d.id === id));
@@ -49,10 +54,10 @@ function Answer({
     );
   });
 
+  const placed = line.text?.startsWith("Order placed · ");
   const tracking = line.text?.match(/^(?:Order placed · )?([a-f0-9-]{36})(?: · [A-Z_]+)?$/);
 
-  // If this message carries a confirmation, show the rich preview card instead
-  // of the plain "Review and confirm" button.
+  // A message with a confirmation is an order preview, shown as a card with its own buttons.
   const quote = line.confirmation ? quotes.get(line.confirmation) : undefined;
 
   return (
@@ -71,30 +76,33 @@ function Answer({
         </>
       ) : (
         <>
-          {line.text && (
+          {line.text && !quote && (
             <Reply text={line.text} offer={line.suggestion} review={line.confirmation} time={line.time} />
           )}
           {cards}
         </>
       )}
 
-      {/* Rich order preview card — shown when we have the quote object */}
-      {line.confirmation && quote && (
+      {/* After a reload only the text is left, so the card just offers a fresh preview. */}
+      {line.confirmation && (
         <OrderPreviewCard
           quote={quote}
-          busy={busy}
-          onConfirm={() => onConfirm(line.confirmation!)}
-          onDecline={() => onDecline(line.confirmation!)}
+          state={cardState(quote, {
+            confirmation,
+            latest,
+            time,
+            revision: actions.cart?.revision,
+            items: actions.cart?.items.length ?? 0,
+            outcome: outcomes[line.confirmation],
+          })}
+          busy={busy || actions.locked}
+          pressed={pressed?.id === line.confirmation ? pressed.button : undefined}
+          actions={previewActions}
         />
       )}
 
-      {/* Fallback button if quote not yet loaded */}
-      {line.confirmation && !quote && line.confirmation === confirmation && (
-        <button onClick={review}>Review and confirm</button>
-      )}
-
       {tracking && (
-        <button onClick={() => orders(tracking[1])}>Open live tracker</button>
+        <button onClick={() => orders(tracking[1])}>{placed ? "View order" : "Open live tracker"}</button>
       )}
       {line.orders && (
         <button onClick={() => orders()}>Check Orders</button>
@@ -109,6 +117,7 @@ function Answer({
 }
 
 export function Thread({ messages, ...props }: Props & { messages: Update[] }) {
+  const last = messages.findLastIndex((line) => line.confirmation);
   return (
     <AnimatePresence initial={false}>
       {messages.map((line, i) =>
@@ -123,7 +132,7 @@ export function Thread({ messages, ...props }: Props & { messages: Update[] }) {
             {line.text}
           </motion.p>
         ) : (
-          <Answer key={i} line={line} {...props} />
+          <Answer key={i} line={line} latest={i === last} {...props} />
         ),
       )}
     </AnimatePresence>

@@ -132,6 +132,14 @@ button:hover:not(:disabled) {
 }
 button:active:not(:disabled) { transform: scale(0.97); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
+button[aria-busy="true"]:disabled { opacity: 0.85; cursor: progress; }
+.spin {
+  width: 14px; height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .outline {
@@ -1092,94 +1100,65 @@ main > .note { padding-top: 10px; }
 }
 
 /* ─── Genie ──────────────────────────────────────────
-   One element, two sizes. The pill grows into the chat window from its own
-   corner, and the pill itself becomes the title bar. Width and height animate
-   for real, so nothing is scaled. Messages keep their final width and are only
-   uncovered, so text never rewraps on the way. The input stretches with the edge. */
-.genie {
-  --w: min(460px, calc(100vw - 32px));
-  --h: min(680px, calc(100dvh - 48px));
-  --bar: 62px;
-  /* A damped spring, sampled. It overshoots by 1.5%. Closing eases without overshoot,
-     because dipping below 48px would crop the pill. */
-  --spring: linear(0, 0.0435, 0.1461, 0.2758, 0.4114, 0.5396, 0.6531, 0.7488, 0.8261, 0.8862, 0.9313, 0.9638, 0.9861, 1.0005, 1.0091, 1.0135, 1.0151, 1.0148, 1.0135, 1.0116, 1.0095, 1.0075, 1.0057, 1.0042, 1.0029, 1.002, 1.0012, 1.0007, 1);
-  --settle: cubic-bezier(0.32, 0.72, 0, 1);
-  /* Closing. Height leads and width follows, the reverse of opening. */
-  --wide: 440ms var(--settle) 60ms;
-  --tall: 480ms var(--settle);
-  --tint: 140ms ease-out 90ms; /* turns green only once small */
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 40;
+   The window scales and slides out of the button's corner while the button fades.
+   Only transform and opacity animate, so the page behind never shifts. */
+.geniePill,.genie { position: fixed; right: 24px; bottom: 24px; z-index: 40; }
+.geniePill,.genie:not(.open) { transition: transform 200ms ease-in, opacity 200ms ease-in, visibility 0s 200ms; }
+.geniePill:not(.away),.genie.open { transition: transform 250ms ease-out, opacity 250ms ease-out, visibility 0s; }
+
+.geniePill {
   width: 144px;
-  height: 48px;
-  overflow: clip;
-  contain: strict;
-  border-radius: 24px; /* half the pill's height, so the corners never change */
-  background: #34513a; /* green while small, glass once open */
-  /* Next adds the -webkit- copy. Writing both makes it drop this one. */
-  backdrop-filter: blur(24px) saturate(1.4);
+  min-height: 48px;
+  padding: 0;
+  gap: 10px;
+  border: 0;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #3d5c3f 0%, #2a4530 100%);
+  color: #fff;
+  letter-spacing: 0;
+  white-space: nowrap;
   box-shadow: 0 8px 32px rgb(61 92 63 / 28%);
-  transform-origin: 100% 100%;
-  outline: 2px solid transparent;
-  outline-offset: 3px;
-  transition:
-    outline-color 150ms ease-out 200ms, /* after most of the shrink */
-    width var(--wide),
-    height var(--tall),
-    bottom var(--tall),
-    background var(--tint),
-    box-shadow 300ms ease-out,
-    transform 320ms var(--spring);
 }
-.genie.open {
-  --wide: 640ms var(--spring);
-  --tall: 780ms var(--spring) 40ms;
-  --tint: 110ms ease-out;
-  width: var(--w);
-  height: var(--h);
-  background: rgba(252, 252, 248, 0.88);
-  box-shadow: 0 24px 64px rgb(28 34 25 / 20%), 0 0 0 1px rgb(61 92 63 / 12%);
-}
-.genie:not(.open):has(.genieOpen:hover) {
+.geniePill:hover:not(:disabled) {
+  background: linear-gradient(135deg, #3d5c3f 0%, #2a4530 100%);
   transform: translateY(-3px) scale(1.04);
   box-shadow: 0 16px 48px rgb(61 92 63 / 36%);
 }
-.genie:not(.open):has(.genieOpen:active) { transform: scale(0.95); }
-.genie:has(.genieOpen:focus-visible) { outline-color: var(--primary); }
+.geniePill:active:not(:disabled) { transform: scale(0.95); }
+.geniePill.away,.geniePill.away:hover:not(:disabled) { opacity: 0; visibility: hidden; transform: scale(0.9); }
+.mark { width: 22px; height: 22px; flex-shrink: 0; }
 
-/* Covers the whole pill while closed */
-.genieOpen,.genieOpen:hover:not(:disabled),.genieOpen:active:not(:disabled) {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  min-height: 0;
-  padding: 0;
-  border-radius: inherit;
-  background: none;
-  box-shadow: none;
-  outline: none;
-  transform: none;
+.genie {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, calc(100vw - 32px));
+  height: min(680px, calc(100dvh - 48px));
+  overflow: clip;
+  contain: strict;
+  border-radius: 24px;
+  background: rgba(252, 252, 248, 0.88);
+  /* Next adds the -webkit- copy. Writing both makes it drop this one. */
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: 0 24px 64px rgb(28 34 25 / 20%), 0 0 0 1px rgb(61 92 63 / 12%);
+  transform-origin: calc(100% - 72px) 100%; /* the middle of the button */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.92);
 }
-.genie.open .genieOpen { visibility: hidden; }
+.genie.open { opacity: 1; visibility: visible; transform: none; }
 
-/* The pill's face, then the window's title bar */
 .genieBar {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 48px;
-  padding-left: 14px;
+  gap: 12px;
+  height: 62px;
+  padding-left: 18px;
   background: linear-gradient(135deg, #3d5c3f 0%, #2a4530 100%);
   color: #fff;
   white-space: nowrap;
-  transition: height var(--tall), gap var(--wide), padding var(--wide);
 }
-.genie.open .genieBar { height: var(--bar); gap: 12px; padding-left: 18px; }
 .genieBar > span {
   display: grid;
   place-items: center;
@@ -1187,47 +1166,18 @@ main > .note { padding-top: 10px; }
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: rgb(190 207 153 / 0%);
-  transition: background 300ms ease-out;
+  background: rgb(190 207 153 / 30%);
 }
-.genie.open .genieBar > span { background: rgb(190 207 153 / 30%); }
-.mark { width: 22px; height: 22px; flex-shrink: 0; transition: rotate var(--wide); }
-.genie.open .mark { rotate: 90deg; }
-.genieTitle { position: relative; flex: none; transition: translate var(--tall); }
-.genie.open .genieTitle { translate: 0 -8px; }
-.genieTitle h2 {
-  display: flex;
-  white-space: nowrap;
-  font: 600 14px/20px var(--body);
-  letter-spacing: 0;
-  color: #fff;
-}
-/* "Ask Genie" folds down to "Genie" */
-.genieTitle h2 span {
-  display: flex;
-  justify-content: flex-end;
-  width: 30px;
-  overflow: clip;
-  transition: width var(--wide), opacity 200ms ease-out 120ms;
-}
-.genie.open .genieTitle h2 span { width: 0; opacity: 0; transition-delay: 0ms; }
+.genieTitle h2 { font: 600 14px/20px var(--body); letter-spacing: 0; color: #fff; }
 .genieTitle p {
-  position: absolute;
-  top: 100%;
-  left: 0;
   display: flex;
   align-items: center;
   gap: 6px;
-  width: max-content;
-  white-space: nowrap;
   color: rgba(220,228,171,0.85);
   font-size: 11px;
   line-height: 14px;
   font-weight: 500;
-  opacity: 0;
-  transition: opacity 120ms ease-out;
 }
-.genie.open .genieTitle p { opacity: 1; transition: opacity 260ms ease-out 200ms; }
 .genieTitle p::before {
   content: "";
   width: 5px; height: 5px;
@@ -1237,43 +1187,11 @@ main > .note { padding-top: 10px; }
 }
 .genieTitle .offline::before { background: #ffa39a; }
 .genieTitle .offline { color: #ffd9d3; }
-.genieBar .icon {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  translate: 0 -50%;
-  color: rgba(255,255,255,0.7);
-  opacity: 0;
-  visibility: hidden;
-  rotate: -90deg;
-  transition: opacity 120ms ease-out, rotate var(--wide), visibility 0s 120ms, background var(--quick), color var(--quick);
-}
-.genie.open .genieBar .icon {
-  opacity: 1;
-  visibility: visible;
-  rotate: 0deg;
-  transition: opacity 240ms ease-out 200ms, rotate var(--wide), visibility 0s, background var(--quick), color var(--quick);
-}
+.genieBar .icon { margin-left: auto; margin-right: 14px; color: rgba(255,255,255,0.7); }
 .genieBar .icon:hover { background: rgba(255,255,255,0.1); color: #fff; box-shadow: none; }
 .genieBar .icon:focus-visible { outline-color: #fff; }
 
-/* Messages hang from the title bar and the input rides the bottom edge */
-.genieBody {
-  position: absolute;
-  inset: var(--bar) 0 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 240ms ease-out, visibility 0s 240ms;
-}
-.genie.open .genieBody {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 240ms ease-out 40ms, visibility 0s;
-}
-.genieBody > :not(form) { width: 100%; min-width: var(--w); }
+.genieBody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* Thread */
 .thread {
@@ -1430,6 +1348,7 @@ main > .note { padding-top: 10px; }
   font-size: 12px;
   font-weight: 600;
   color: var(--secondary);
+  overflow-wrap: anywhere;
 }
 .orderPreview-meta > span svg { width: 13px; height: 13px; }
 .orderPreview-items {
@@ -1518,25 +1437,18 @@ main > .note { padding-top: 10px; }
 }
 .orderPreview-confirm.second { background: #7c3aed; }
 .orderPreview-confirm.second:hover:not(:disabled) { background: #6d28d9; }
-.orderPreview-decline {
-  width: 100%;
-  background: none;
-  color: var(--secondary);
-  font-size: 12px;
-  min-height: 32px;
-  box-shadow: none;
-}
-.orderPreview-decline:hover:not(:disabled) { background: none; color: var(--error); box-shadow: none; }
+.orderPreview-second { font-size: 12px; font-weight: 700; color: #7c3aed; text-align: center; }
+.orderPreview-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.orderPreview .outline { padding-block: 9px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: 13px; }
+/* A preview that can no longer be answered */
+.orderPreview.over { box-shadow: none; }
+.orderPreview.over > :not(.orderPreview-actions) { opacity: 0.55; }
+.orderPreview.over .orderPreview-actions p { font-size: 13px; text-align: center; }
 .orderPreview-expiry {
   text-align: center;
   font-size: 11px;
   color: var(--secondary);
   padding-bottom: 4px;
-}
-.orderPreview-expired {
-  padding: 14px 16px;
-  display: grid;
-  gap: 10px;
 }
 
 /* Quick replies bar */
@@ -1720,6 +1632,7 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
 .notice a { color: var(--primary); font-weight: 600; }
 
 /* ─── Keyframes ──────────────────────────────────────── */
+@keyframes spin { to { rotate: 1turn; } }
 @keyframes appear {
   from { opacity: 0; transform: translateY(10px); }
 }
@@ -1794,7 +1707,7 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
     border-radius: var(--pill);
   }
   .mobileCart strong { margin-left: auto; }
-  .mobileCart ~ .genie { bottom: 74px; }
+  .mobileCart ~ :is(.genie,.geniePill) { bottom: 74px; }
 }
 @media (max-width: 767px),(pointer: coarse) {
   button,.add,.counter button,.bag,.profile,.outline,.location,.chips button,.pills button,.top nav button,.icon { min-height: 42px; }
@@ -1838,7 +1751,8 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .toolbar p { flex-basis: 100%; }
   .sort { flex: 1; justify-content: end; }
   .paying .item { flex-wrap: wrap; }
-  .genie { --h: min(660px, calc(100dvh - 32px)); right: 16px; bottom: 16px; }
+  .geniePill,.genie { right: 16px; bottom: 16px; }
+  .genie { height: min(660px, calc(100dvh - 32px)); }
   dialog:not(.drawer) {
     width: 100%; max-width: none;
     margin: auto 0 0;

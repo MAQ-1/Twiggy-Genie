@@ -27,6 +27,8 @@ export type Suggestion = {
   expires: number;
   // Set once another message has come between, so a bare "ok" may answer that instead.
   carried?: boolean;
+  // The user asked to clear the cart for this dish, so accepting it replaces the cart.
+  fresh?: boolean;
 };
 
 export function currentSuggestion(
