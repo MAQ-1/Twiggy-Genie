@@ -38,7 +38,9 @@ Not committed or deployed.
 Phase 7.8 · Stitch frontend · Complete locally
 Five Stitch designs live in the app on real data. 136/136 tests and five browser journeys passed.
 Not committed or deployed.
-Phase 8 is pending. Phase 9 is optional after release.
+Phase 9 · Voice in · Complete locally, built before Phase 8 with approval
+Mic button in Genie. Voice out not built. 159/159 tests passed. Not committed or deployed.
+Phase 8 is pending.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
@@ -483,3 +485,14 @@ tests/client.test.ts could hang the whole suite on a busy machine. It now always
 Checks: 154/154 tests with VERIFY_ATLAS=1, lint, types, Node 24 build, Delhi replay, Edge journey on desktop, motion on both sizes.
 Not run: live timings after the change, npm run eval on the new Genie code, a real phone.
 Next: deploy with approval, time cold and warm logins, delete the timing-*@example.org account, then Phase 8.
+
+2026-12-26 | Phase 9 | Voice in for Genie | Complete locally, not committed or deployed
+The user approved building voice before Phase 8, speaking to Genie only. Genie still replies in text.
+Added a mic button to the chat. Speech goes through the same message flow. Server, API, MCP and checkout unchanged.
+Only finished sentences are sent. The mic is off while Genie works, so each preview needs a new tap and a new yes.
+Entry on Node 20.19.3: lint, types, build, 79 passed and 6 Atlas tests skipped.
+Exit on Node 20.19.3: lint, types, build, 159/159 tests with VERIFY_ATLAS=1, voice journeys in Edge with a scripted recogniser.
+Chrome's real recognition understood a synthetic English clip. Test accounts removed.
+Not run: a person on a real microphone, spoken Hinglish, Safari, Firefox, phones, Node 24, live model replies to speech.
+Next: try it by voice in English and Hinglish, commit and deploy with approval, then Phase 8.
+Evidence: implementation-plans/09-voice.md#record

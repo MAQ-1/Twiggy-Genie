@@ -1510,6 +1510,22 @@ main > .note { padding-top: 10px; }
   border-radius: 50%;
   flex-shrink: 0;
 }
+.genieMic {
+  width: 42px; min-height: 42px;
+  padding: 0; flex: none;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  color: var(--primary);
+}
+.genieMic:hover:not(:disabled) { background: var(--sage-light); box-shadow: none; }
+.genieMic.on, .genieMic.on:hover:not(:disabled) { background: var(--error-tint); color: var(--error); animation: listening 1.6s ease-out infinite; }
+.genieMic.on svg { width: 14px; height: 14px; fill: currentColor; }
+.voiceNote { padding: 6px 16px; font-size: 12px; line-height: 16px; color: var(--secondary); }
+.voiceNote:empty { padding: 0; }
+@keyframes listening {
+  from { box-shadow: 0 0 0 0 rgb(185 28 28 / 35%); }
+  to   { box-shadow: 0 0 0 10px rgb(185 28 28 / 0%); }
+}
 
 /* Tracking in chat */
 .tracking h3 svg { margin-right: 6px; }

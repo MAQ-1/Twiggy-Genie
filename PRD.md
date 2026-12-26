@@ -101,6 +101,7 @@ These hold for every client, whatever the model says or does.
 
 Start only when R1 to R8 are done.
 1. Voice in and out in the browser. A spoken yes counts only after the preview has been shown.
+   Approved 2026-12-26: voice in is built before R8. Genie replies in text. Voice out is not built.
 
 ## 5. Out of scope
 

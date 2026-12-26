@@ -22,7 +22,7 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [7.7. Hybrid conversational agent](07-7-hybrid-agent.md) | Before release | R5–R7 | Complete | [Checks, benchmark and review](07-7-hybrid-agent.md#record) |
 | [7.8. Stitch frontend](07-8-stitch-frontend.md) | Before release | R5–R6 | Complete | [Checks and browser journeys](07-8-stitch-frontend.md#record) |
 | [8. Release and handoff](08-release.md) | Day 3 · 3h | R8 and final R1–R7 verification | Pending | — |
-| [9. Optional browser voice](09-voice.md) | After release only | §4 | Optional | — |
+| [9. Optional browser voice](09-voice.md) | Voice in before release, approved 2026-12-26 | §4 | Voice in complete locally. Voice out not built | [Checks and limits](09-voice.md#record) |
 
 ## How to advance
 

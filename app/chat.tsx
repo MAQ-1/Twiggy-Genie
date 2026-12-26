@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { SendHorizontal, X } from "lucide-react";
-import { AnimatePresence, motion, MotionConfig } from "framer-motion";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { Mic, SendHorizontal, Square, X } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig, useIsPresent } from "framer-motion";
 import { prompts } from "./landing";
 import { GenieMark } from "./ui";
 import type { Activity } from "../server/genie-tools";
 import { ThinkingPill } from "./genie-ui";
+import { useVoice } from "./use-voice";
 
 /**
  * The Genie button and the chat window it opens.
@@ -161,32 +162,82 @@ export function Chat({
 
                 {!empty && <div className="chips quick">{quick}</div>}
 
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    send(draft);
-                  }}
-                >
-                  <input
-                    ref={input}
-                    aria-label="Message Genie"
-                    name="text"
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    maxLength={400}
-                    autoComplete="off"
-                    required
-                    placeholder="What are you craving?"
-                  />
-                  <button className="genieSend" aria-label="Send" disabled={sending}>
-                    <SendHorizontal style={{ width: 17, height: 17 }} />
-                  </button>
-                </form>
+                <Composer input={input} draft={draft} setDraft={setDraft} send={send} sending={sending} />
               </div>
             </motion.div>
           </motion.section>
         )}
       </AnimatePresence>
     </MotionConfig>
+  );
+}
+
+/** The message box, typed or spoken. */
+function Composer({
+  input,
+  draft,
+  setDraft,
+  send,
+  sending,
+}: {
+  input: RefObject<HTMLInputElement | null>;
+  draft: string;
+  setDraft: (text: string) => void;
+  send: (text: string) => void;
+  sending: boolean;
+}) {
+  // The window stays mounted while it animates away, so closing has to stop the microphone itself.
+  const closing = !useIsPresent();
+  const voice = useVoice(sending || closing, send);
+  const on = voice.state !== "off";
+  return (
+    <>
+      <p className="voiceNote" role="status">
+        {voice.state === "starting"
+          ? "Allow the microphone if your browser asks."
+          : on
+          ? "Listening. Sends when you stop talking."
+          : voice.note}
+      </p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (on) voice.finish();
+          else send(draft);
+        }}
+      >
+        {/* Speech is shown here without touching a half-typed message. */}
+        <input
+          ref={input}
+          aria-label="Message Genie"
+          name="text"
+          value={on ? voice.heard : draft}
+          readOnly={on}
+          onChange={(e) => {
+            voice.clear();
+            setDraft(e.target.value);
+          }}
+          maxLength={400}
+          autoComplete="off"
+          required
+          placeholder={on ? "Listening…" : "What are you craving?"}
+        />
+        {voice.supported && (
+          <button
+            type="button"
+            className={on ? "genieMic on" : "genieMic"}
+            aria-label={on ? "Stop without sending" : "Speak to Genie"}
+            title={on ? "Stop without sending" : "Speak to Genie"}
+            disabled={sending}
+            onClick={on ? voice.cancel : voice.start}
+          >
+            {on ? <Square /> : <Mic />}
+          </button>
+        )}
+        <button className="genieSend" aria-label={on ? "Send what I said" : "Send"} disabled={sending}>
+          <SendHorizontal style={{ width: 17, height: 17 }} />
+        </button>
+      </form>
+    </>
   );
 }
