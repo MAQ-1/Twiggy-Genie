@@ -35,11 +35,14 @@ Live check done in Phase 7.7. Small talk passed 9/9.
 Phase 7.7 · Hybrid conversational agent · Complete locally
 Groq first, paid model as backup, chat memory. Several options at once. 136/136 tests passed.
 Not committed or deployed.
+Phase 7.8 · Stitch frontend · Complete locally
+Five Stitch designs live in the app on real data. 136/136 tests and five browser journeys passed.
+Not committed or deployed.
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Try the chat in a browser, then commit and deploy when the user approves. Add GROQ_API_KEY to Vercel.
+Decide on the missed allergy wording in Phase 7.8, then commit and deploy when the user approves. Add GROQ_API_KEY to Vercel.
 Review how scripts/eval.ts scores questions written by the model before the next eval run.
 Choose the production model. Then Phase 8, release and handoff. Start with ARCHITECTURE.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
@@ -394,3 +397,26 @@ Entry: 132/132. Exit on Node 24.24.0 with VERIFY_ATLAS=1: lint, types, build, De
 Not run: live model check, benchmark, npm run eval, browser check. Not committed or deployed.
 No new blockers. Next: browser check, commit and deploy with approval, then Phase 8.
 Evidence: implementation-plans/07-7-hybrid-agent.md#several-dishes-at-once
+
+2026-12-26 | Phase 7.8 | Stitch frontend | Complete locally
+Moved the five Stitch designs into the existing pages: discovery, restaurants, menu, cart and checkout, tracking.
+Genie is now a floating window on every screen and shares one cart with the site. Checkout has its own page.
+The server, API routes, MCP tools, tests and stitch folder are unchanged. Font package swapped to Plus Jakarta Sans.
+Entry: lint, types, build, 136/136 tests. Exit on Node 24.24.0 with VERIFY_ATLAS=1: the same, plus the Delhi replay.
+Five browser journeys passed on the production build with the test database and no model provider.
+Checked from 360 to 1920 px. Test accounts removed.
+Not run: live model chat, npm run eval, real phones, Safari, Firefox. Not committed or deployed.
+Blocker: mocked tests add simulated costs to the test ledger, now ₹49.34 of ₹50. App ledger ₹4.26.
+Next: a few live chats, commit and deploy with approval, then Phase 8.
+Evidence: implementation-plans/07-8-stitch-frontend.md#record
+
+2026-12-26 | Phase 7.8 | Checks left open earlier | Complete locally, one safety problem found
+All five journeys passed in Edge, Firefox and WebKit on the production build. One WebKit phone width check
+failed because of the test tool. Fixed tab labels cut off at 360 px in Firefox.
+Live Genie worked in the new window with Groq and the paid model. No orders or unrequested cart changes.
+Exit on Node 24.24.0 with VERIFY_ATLAS=1: lint, types, build, Delhi replay, 136/136 tests.
+Problem: "peanuts make me swell up" is not saved as an allergy. "I'm allergic to peanuts" is. Not fixed yet.
+Problem: a group dinner request was searched as South Indian without being asked.
+Not run: real phones, real Safari, this version on Vercel, npm run eval. Not committed or deployed.
+Next: fix the allergy wording if the user agrees, deploy with approval, then Phase 8.
+Evidence: implementation-plans/07-8-stitch-frontend.md#follow-up-checks

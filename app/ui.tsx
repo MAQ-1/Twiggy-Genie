@@ -3,15 +3,35 @@
 import { X } from "lucide-react";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
+export function Logo() {
+  return (
+    <svg className="logo" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect width="28" height="28" rx="8" fill="#153D35" />
+      <path d="M9 19C9 13.5 13.5 9 19 9C19 14.5 14.5 19 9 19Z" fill="#BFE3BD" />
+      <circle cx="18.5" cy="18.5" r="2.2" fill="#DCD2EB" />
+    </svg>
+  );
+}
 export function GenieMark() {
-  return <svg className="mark" width="72" height="72" viewBox="0 0 84 80" aria-hidden="true">
-    <path fill="currentColor" d="M38 2C45 2 43 22 54 29S77 34 77 41 58 46 50 55 45 79 37 79 32 61 22 53 0 48 0 40 16 35 25 25 31 2 38 2"/>
-    <path d="M29 36v5m17-5v5m-14 6q6 6 12-1" fill="none" stroke="white" strokeWidth="3.8" strokeLinecap="round"/>
-    <path fill="currentColor" d="M68 0Q69 12 80 13 69 14 68 26 66 15 56 13 67 11 68 0M12 55Q13 63 21 64 13 65 12 73 11 65 3 64 11 63 12 55"/>
-  </svg>;
+  return (
+    <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="#BFE3BD" />
+      <circle cx="18.5" cy="5.5" r="1.5" fill="#DCD2EB" />
+    </svg>
+  );
 }
 
-export function Panel({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function Panel({
+  title,
+  close,
+  drawer = false,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  drawer?: boolean;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   // Closing before React removes the dialog lets the browser return focus to the opener.
   useLayoutEffect(() => {
@@ -19,8 +39,47 @@ export function Panel({ title, close, children }: { title: string; close: () => 
     dialog.showModal();
     return () => dialog.close();
   }, []);
-  return <dialog ref={ref} onCancel={close} aria-label={title}>
-    <div className="row panelTop"><h2>{title}</h2><button className="plain" onClick={close} aria-label="Close"><X /></button></div>
-    {children}
-  </dialog>;
+  return (
+    <dialog ref={ref} className={drawer ? "drawer" : undefined} onCancel={close} aria-label={title}>
+      <div className="row panelTop">
+        <h2>{title}</h2>
+        <button className="icon" onClick={close} aria-label="Close">
+          <X />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+
+export function SectionHead({ title, hint, children }: { title: string; hint?: string; children?: ReactNode }) {
+  return (
+    <div className="sectionHead">
+      <div>
+        <h2>{title}</h2>
+        {hint && <p>{hint}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// Also used for errors, with an action to recover.
+export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="empty">
+      <h2>{title}</h2>
+      {children}
+    </div>
+  );
+}
+
+export function Skeleton({ cards = 6 }: { cards?: number }) {
+  return (
+    <div role="status" aria-label="Loading menus" className="grid three">
+      {Array.from({ length: cards }, (_, i) => (
+        <div key={i} className="skeleton" />
+      ))}
+    </div>
+  );
 }

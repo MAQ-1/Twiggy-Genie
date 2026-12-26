@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twiggy — Cart &amp; Checkout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#153D35',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0D372F',
+        'primary-tint': '#C1EBDF',
+        'on-primary-tint': '#00201A',
+        'secondary': '#BFE3BD',
+        'on-secondary': '#032109',
+        'secondary-tint': '#F6FFF1',
+        'on-secondary-tint': '#19371D',
+        'accent': '#DCD2EB',
+        'on-accent': '#1E192A',
+        'accent-tint': '#F6EDFF',
+        'on-accent-tint': '#332D40',
+        'surface': '#F7F5EF',
+        'on-surface': '#202923',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#202923',
+        'surface-muted': '#F3F1EB',
+        'on-surface-muted': '#65716A',
+        'text-secondary': '#66736B',
+        'border': '#E1E6DF',
+        'border-strong': '#C0C8C5',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-tint': '#FFEDEA',
+        'on-error-tint': '#690005',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFEDE5',
+        'on-warning-tint': '#532200',
+        'veg': '#15803D',
+        'on-veg': '#FFFFFF',
+        'veg-tint': '#C5FFCA',
+        'on-veg-tint': '#003916',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Task Flow Header (Back + Brand) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" class="inline-flex items-center gap-1.5 text-on-surface hover:text-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            <span>Back to menu</span>
+          </a>
+        </div>
+        <a href="../twiggy-home/TwiggyHome.html" class="flex items-center gap-2" aria-label="Twiggy Home">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="8" fill="#153D35"></rect>
+            <path d="M9 19C9 13.5 13.5 9 19 9C19 14.5 14.5 19 9 19Z" fill="#BFE3BD"></path>
+            <circle cx="18.5" cy="18.5" r="2.2" fill="#DCD2EB"></circle>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary">Twiggy Checkout</span>
+        </a>
+        <div class="w-24"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1120px] w-full mx-auto px-4 md:px-8 py-8">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mb-6">Review &amp; place order</h1>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left: Address & Payment -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+          <!-- Delivery Address -->
+          <div class="bg-surface-card border border-border rounded-md p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">location_on</span>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Delivery address</h2>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm">24 mins</span>
+            </div>
+
+            <div class="p-4 rounded border border-primary bg-secondary-tint flex items-start justify-between gap-4">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Home • Indiranagar</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary mt-0.5">Apt 4B, Palm Grove Residency, 100 Ft Road, Indiranagar, Bengaluru 560038</p>
+              </div>
+              <span class="material-symbols-outlined text-primary" aria-hidden="true">check_circle</span>
+            </div>
+
+            <label class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Delivery instructions</span>
+              <input type="text" value="Leave at main gate security if no answer" class="w-full px-3.5 py-2.5 rounded bg-surface text-on-surface border border-border text-body-md focus:border-primary focus:ring-1 focus:ring-primary">
+            </label>
+          </div>
+
+          <!-- Payment Methods -->
+          <div class="bg-surface-card border border-border rounded-md p-6 flex flex-col gap-4">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">payments</span>
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Payment method</h2>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <label class="p-4 rounded border border-border hover:border-primary flex items-center justify-between cursor-pointer bg-surface">
+                <div class="flex items-center gap-3">
+                  <input type="radio" name="payment" checked class="text-primary focus:ring-primary">
+                  <div>
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">UPI (GPay, PhonePe, BHIM)</p>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Instant verification • Zero surcharge</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded bg-accent text-on-accent font-label text-label-sm">Recommended</span>
+              </label>
+
+              <label class="p-4 rounded border border-border hover:border-primary flex items-center gap-3 cursor-pointer">
+                <input type="radio" name="payment" class="text-primary focus:ring-primary">
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Credit or Debit Card</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Visa, Mastercard, RuPay</p>
+                </div>
+              </label>
+
+              <label class="p-4 rounded border border-border hover:border-primary flex items-center gap-3 cursor-pointer">
+                <input type="radio" name="payment" class="text-primary focus:ring-primary">
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Cash or UPI on Delivery</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Pay at your doorstep</p>
+                </div>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Order Summary -->
+        <aside class="lg:col-span-5 bg-surface-card border border-border rounded-md p-6 flex flex-col gap-5">
+          <div class="pb-3 border-b border-border">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Order Summary</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Dakshin Spice &amp; Co. • Indiranagar</p>
+          </div>
+
+          <div id="checkout-items" class="flex flex-col gap-3"></div>
+
+          <div class="pt-4 border-t border-border flex flex-col gap-2 text-body-md">
+            <div class="flex justify-between text-text-secondary">
+              <span>Item subtotal</span>
+              <span id="co-subtotal" class="tabular-nums text-on-surface">₹440</span>
+            </div>
+            <div class="flex justify-between text-text-secondary">
+              <span>Delivery fee (1.8 km)</span>
+              <span class="tabular-nums text-on-surface">₹35</span>
+            </div>
+            <div class="flex justify-between text-text-secondary">
+              <span>Taxes &amp; packaging</span>
+              <span id="co-taxes" class="tabular-nums text-on-surface">₹42</span>
+            </div>
+            <div class="pt-3 mt-1 border-t border-border flex justify-between font-headline text-headline-sm text-on-surface">
+              <span>To pay</span>
+              <span id="co-total" class="tabular-nums">₹517</span>
+            </div>
+          </div>
+
+          <button id="place-order-btn" type="button" onclick="confirmOrder()" class="w-full py-3.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg cursor-pointer transition-colors duration-state-change">
+            Confirm &amp; Pay ₹517
+          </button>
+
+          <div id="order-confirmed-banner" hidden class="p-4 rounded bg-secondary-tint border border-primary flex flex-col gap-2">
+            <p class="font-title text-title-md text-on-surface">Order #TWG-8492 Confirmed</p>
+            <p class="font-body text-body-sm text-text-secondary">Dakshin Spice &amp; Co. has received your order.</p>
+            <a href="../twiggy-order-tracking/TwiggyOrderTracking.html" class="inline-flex items-center justify-center py-2 px-4 rounded bg-primary text-on-primary font-label text-label-md">Track live order</a>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function getCart() {
+      try {
+        const raw = localStorage.getItem('twiggy_cart');
+        return raw ? JSON.parse(raw) : [
+          { name: 'Ghee Roast Masala Dosa', price: 245, restaurant: 'Dakshin Spice & Co.', qty: 1 },
+          { name: 'Podi Idli & Filter Kaapi Combo', price: 195, restaurant: 'Dakshin Spice & Co.', qty: 1 }
+        ];
+      } catch (e) {
+        return [
+          { name: 'Ghee Roast Masala Dosa', price: 245, restaurant: 'Dakshin Spice & Co.', qty: 1 },
+          { name: 'Podi Idli & Filter Kaapi Combo', price: 195, restaurant: 'Dakshin Spice & Co.', qty: 1 }
+        ];
+      }
+    }
+
+    function updateQty(idx, delta) {
+      const cart = getCart();
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      try { localStorage.setItem('twiggy_cart', JSON.stringify(cart)); } catch (e) {}
+      renderCheckout();
+    }
+
+    function renderCheckout() {
+      const cart = getCart();
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const taxes = Math.round(subtotal * 0.05) + 20;
+      const total = subtotal + 35 + taxes;
+
+      document.getElementById('co-subtotal').textContent = `₹${subtotal}`;
+      document.getElementById('co-taxes').textContent = `₹${taxes}`;
+      document.getElementById('co-total').textContent = `₹${total}`;
+      document.getElementById('place-order-btn').textContent = `Confirm & Pay ₹${total}`;
+
+      document.getElementById('checkout-items').innerHTML = cart.map((item, idx) => `
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-title text-title-md text-on-surface truncate">${item.name}</p>
+            <p class="font-body text-body-sm text-text-secondary">Standard prep • Peanut-free</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="inline-flex items-center border border-border rounded bg-surface">
+              <button type="button" onclick="updateQty(${idx}, -1)" class="px-2 py-0.5 cursor-pointer">−</button>
+              <span class="px-2 font-label text-label-sm tabular-nums">${item.qty}</span>
+              <button type="button" onclick="updateQty(${idx}, 1)" class="px-2 py-0.5 cursor-pointer">+</button>
+            </div>
+            <span class="font-label text-label-md text-on-surface tabular-nums w-14 text-right">₹${item.price * item.qty}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function confirmOrder() {
+      document.getElementById('place-order-btn').hidden = true;
+      document.getElementById('order-confirmed-banner').hidden = false;
+    }
+
+    renderCheckout();
+  </script>
+
+
+</body></html>

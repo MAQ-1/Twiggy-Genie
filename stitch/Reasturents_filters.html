@@ -1,0 +1,361 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twiggy — Restaurants &amp; Filters</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#153D35',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0D372F',
+        'primary-tint': '#C1EBDF',
+        'on-primary-tint': '#00201A',
+        'secondary': '#BFE3BD',
+        'on-secondary': '#032109',
+        'secondary-tint': '#F6FFF1',
+        'on-secondary-tint': '#19371D',
+        'accent': '#DCD2EB',
+        'on-accent': '#1E192A',
+        'accent-tint': '#F6EDFF',
+        'on-accent-tint': '#332D40',
+        'surface': '#F7F5EF',
+        'on-surface': '#202923',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#202923',
+        'surface-muted': '#F3F1EB',
+        'on-surface-muted': '#65716A',
+        'text-secondary': '#66736B',
+        'border': '#E1E6DF',
+        'border-strong': '#C0C8C5',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-tint': '#FFEDEA',
+        'on-error-tint': '#690005',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFEDE5',
+        'on-warning-tint': '#532200',
+        'veg': '#15803D',
+        'on-veg': '#FFFFFF',
+        'veg-tint': '#C5FFCA',
+        'on-veg-tint': '#003916',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes genieBreath {
+      0%, 100% { transform: scale(1); opacity: 0.35; }
+      50% { transform: scale(1.14); opacity: 0; }
+    }
+    .genie-breath-ring { animation: genieBreath 3.4s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .genie-breath-ring { animation: none; opacity: 0; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-6">
+          <a href="../twiggy-home/TwiggyHome.html" class="flex items-center gap-2.5 rounded" aria-label="Twiggy Home">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect width="28" height="28" rx="8" fill="#153D35"></rect>
+              <path d="M9 19C9 13.5 13.5 9 19 9C19 14.5 14.5 19 9 19Z" fill="#BFE3BD"></path>
+              <circle cx="18.5" cy="18.5" r="2.2" fill="#DCD2EB"></circle>
+            </svg>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary tracking-tight">Twiggy</span>
+          </a>
+
+          <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-card border border-border">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Indiranagar, 100 Ft Rd</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-6">
+          <a href="../twiggy-home/TwiggyHome.html" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface py-5">Discover</a>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary border-b-2 border-primary py-5">Restaurants</a>
+          <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface py-5">Featured Menu</a>
+          <a href="../twiggy-order-tracking/TwiggyOrderTracking.html" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface py-5">Orders</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="../twiggy-checkout/TwiggyCheckout.html" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Cart</span>
+            <span id="nav-cart-count" data-design-text-token="label-sm" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">2</span>
+          </a>
+          <button type="button" aria-label="Account profile" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-accent text-on-accent font-label text-label-md border border-border cursor-pointer">AK</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 md:px-8 py-8">
+      <!-- Page Header + Search -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-border">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Kitchens near Indiranagar</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary mt-1">Filter by dietary clarity, delivery time, budget, or cuisine.</p>
+        </div>
+        <div class="w-full md:w-80 relative flex items-center">
+          <span class="material-symbols-outlined text-[20px] text-text-secondary absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+          <input id="restaurant-search" type="search" oninput="applyFilters()" placeholder="Filter by kitchen or cuisine..." class="w-full pl-10 pr-4 py-2 rounded bg-surface-card text-on-surface border border-border placeholder:text-text-secondary focus:border-primary focus:ring-1 focus:ring-primary text-body-md">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
+        <!-- Left Filter Sidebar -->
+        <aside class="lg:col-span-3 flex flex-col gap-6">
+          <div class="bg-surface-card border border-border rounded-md p-5 flex flex-col gap-5">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Filters</h2>
+              <button type="button" onclick="resetFilters()" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline cursor-pointer">Reset</button>
+            </div>
+
+            <!-- Veg / Non-Veg -->
+            <div class="flex flex-col gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Dietary preference</span>
+              <label class="inline-flex items-center gap-2 text-body-sm text-on-surface cursor-pointer">
+                <input type="checkbox" id="f-veg" onchange="applyFilters()" class="rounded border-border text-primary focus:ring-primary">
+                <span>Pure Vegetarian only</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-body-sm text-on-surface cursor-pointer">
+                <input type="checkbox" id="f-peanut-free" onchange="applyFilters()" class="rounded border-border text-primary focus:ring-primary">
+                <span>Verified Peanut-free</span>
+              </label>
+            </div>
+
+            <!-- Delivery Time -->
+            <div class="flex flex-col gap-2 pt-3 border-t border-border">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Delivery time</span>
+              <label class="inline-flex items-center gap-2 text-body-sm text-on-surface cursor-pointer">
+                <input type="checkbox" id="f-fast" onchange="applyFilters()" class="rounded border-border text-primary focus:ring-primary">
+                <span>Under 30 minutes</span>
+              </label>
+            </div>
+
+            <!-- Budget -->
+            <div class="flex flex-col gap-2 pt-3 border-t border-border">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Budget for two</span>
+              <select id="f-budget" onchange="applyFilters()" class="w-full rounded border-border bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-primary">
+                <option value="all">Any budget</option>
+                <option value="600">Under ₹600 for two</option>
+                <option value="800">Under ₹800 for two</option>
+              </select>
+            </div>
+
+            <!-- Rating & Availability -->
+            <div class="flex flex-col gap-2 pt-3 border-t border-border">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Rating &amp; status</span>
+              <label class="inline-flex items-center gap-2 text-body-sm text-on-surface cursor-pointer">
+                <input type="checkbox" id="f-rating" onchange="applyFilters()" class="rounded border-border text-primary focus:ring-primary">
+                <span>Rated 4.7+</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-body-sm text-on-surface cursor-pointer">
+                <input type="checkbox" id="f-open" checked onchange="applyFilters()" class="rounded border-border text-primary focus:ring-primary">
+                <span>Open now</span>
+              </label>
+            </div>
+
+            <!-- Cuisine -->
+            <div class="flex flex-col gap-2 pt-3 border-t border-border">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Cuisine</span>
+              <select id="f-cuisine" onchange="applyFilters()" class="w-full rounded border-border bg-surface text-body-sm text-on-surface focus:border-primary focus:ring-primary">
+                <option value="all">All cuisines</option>
+                <option value="South Indian">South Indian</option>
+                <option value="North Indian">North Indian</option>
+                <option value="Hyderabadi">Hyderabadi</option>
+                <option value="Coastal Kerala">Coastal Kerala</option>
+                <option value="Modern Indian">Modern Indian</option>
+              </select>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Restaurant Grid -->
+        <section class="lg:col-span-9 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <p id="results-count" data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Showing 6 kitchens</p>
+          </div>
+
+          <div id="restaurant-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Genie -->
+  <div id="genie-root" class="fixed bottom-5 right-5 z-40">
+    <button id="genie-trigger" type="button" onclick="toggleGenie(true)" aria-label="Open Ask Genie" class="relative inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-primary text-on-primary hover:bg-primary-hover cursor-pointer" style="box-shadow: 0 10px 28px rgba(21, 61, 53, 0.18);">
+      <span class="genie-breath-ring absolute inset-0 rounded-full border-2 border-secondary pointer-events-none" aria-hidden="true"></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="#BFE3BD"></path>
+        <circle cx="18.5" cy="5.5" r="1.5" fill="#DCD2EB"></circle>
+      </svg>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg">Ask Genie</span>
+    </button>
+    <section id="genie-panel" hidden class="w-[calc(100vw-2rem)] sm:w-[440px] h-[min(560px,calc(1024px-3rem))] bg-surface-card border border-border rounded-lg flex flex-col overflow-hidden" style="box-shadow: 0 16px 40px rgba(21, 61, 53, 0.16);" data-stitch-vh="h-[min(560px,calc(1024px-3rem))]===h-[min(560px,calc(100vh-3rem))]">
+      <header class="px-5 py-3.5 bg-primary text-on-primary flex items-center justify-between">
+        <span class="font-title text-title-md">Genie • Kitchen Finder</span>
+        <button type="button" onclick="toggleGenie(false)" aria-label="Close Genie" class="p-1 rounded hover:bg-primary-hover cursor-pointer"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </header>
+      <div class="flex-1 p-4 bg-surface overflow-y-auto flex flex-col gap-3">
+        <div class="bg-surface-card border border-border rounded-md p-3.5 text-body-md">Need help narrowing down these kitchens? Tell me your spice level, budget, or allergen needs.</div>
+      </div>
+      <div class="p-3 bg-surface-card border-t border-border flex gap-2">
+        <input type="text" placeholder="Ask Genie..." class="flex-1 px-3 py-2 rounded bg-surface border border-border text-body-md">
+        <button type="button" class="px-3 rounded bg-primary text-on-primary cursor-pointer"><span class="material-symbols-outlined text-[20px]">send</span></button>
+      </div>
+    </section>
+  </div>
+
+  <script data-stitch-original-script="933356de9dca2f39===../../images/dish_masala_dosa.jpg|||ef51d348b532165b===../../images/dish_hyderabadi_biryani.jpg|||65ab99292d1d4360===../../images/dish_paneer_tikka.jpg|||a1db2c246551a8ef===../../images/dish_malabar_curry.jpg|||c266f3ea0f5fccc0===../../images/dish_chole_bhature.jpg|||2694aa212153af0d===../../images/dish_butter_chicken.jpg">
+    const RESTAURANTS = [
+      { name: 'Dakshin Spice & Co.', cuisine: 'South Indian', rating: 4.8, time: 22, priceForTwo: 500, vegOnly: true, peanutFree: true, open: true, img: 'https://lh3.googleusercontent.com/aida/ALJJyrBbRK6xxGTTZbQ8xk0kNW0RCwrRsitP5ELRQKlyQu4ZhJ_clwNglF46VWL9pxyJZ0OUX_NuKc-fwueh8FtEGeE0vBrS6Td1GFqiImGSsfZr8wh0ddTqmOdGJwngcinQeV0u1njuyYIHcBJ7AMliqQP6xiAl5hhXJq2farOCgY0PNJ8N79-ikpP1jdplLwosOPcwmVohLTyXm9p3BaLWjbSx8HbJLk84DBhtiVs85tgjUXHnJDYC8HCnWA', dietary: 'Pure Veg • Peanut-free options' },
+      { name: "Nizam's Handi Biryani", cuisine: 'Hyderabadi', rating: 4.8, time: 25, priceForTwo: 700, vegOnly: false, peanutFree: false, open: true, img: 'https://lh3.googleusercontent.com/aida/ALJJyrDsnzxL1lTPe6fDg9CkrMzMtqMsKc8h3CfVwnR8XFGyBJeeI28BYVEvUqjc_aaZHU4aEhG7BNqRzy04XW5kRqnqgsGmrE1nrLLQOoS2fmtYEacD17DN6rWZHrOv6N0KBWAy02-ulISNU-mHmis4g9E227ZJWb4oh-8c6SWk2zcsA8LD9uB22kXWVoYm0f6wBkXo4-xh7PgCUJuv2n7YDPJii5buVnN4-WvBHkcPpBaJnG3WFfmk9QxMk2a0oj6CyA', dietary: 'Veg & Non-Veg • Halal' },
+      { name: 'Bombay Canteen Kitchen', cuisine: 'Modern Indian', rating: 4.8, time: 28, priceForTwo: 850, vegOnly: false, peanutFree: true, open: true, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAI2-E-eIvuVZMxacasUOah0ecsQxN7K7EiD_PbrMpf5Yy-SfGjykCtl6CwzXdtbtM-8DbF82fah5CocobeqTEBD_x8V5Wr-EabjepW2GQFQi3tXqmTP5-BTqIV9K906VBzrFXcsRmqPvsLsImOqiWkQ5_hrNswFmxDFeedNJjoU0JXvBe_fwqzPCfr3aLKxL8h4zi8JWl0BfzcWGVqtMKypd2uO21p_VLo0G4jeFwYsjH7g7KR35rvTig', dietary: 'Peanut-free kitchen • Gluten-free options' },
+      { name: 'Kochi Coast Table', cuisine: 'Coastal Kerala', rating: 4.9, time: 24, priceForTwo: 650, vegOnly: false, peanutFree: true, open: true, img: 'https://lh3.googleusercontent.com/aida/ALJJyrA6vL0wpEAmHd5I3lJFhImbK2DFCXhiG8cB5Ew8qsxQt7DpGiPXdB717WsDrJ6qk331Avkdmvj-OwMg4z6XtNrs4YVXGW5jwFNfQKOOeZPsc8ixZE9_WRuK_n1ezUxGj79IJAcNIZVAR5HoRjBoL_b12cqDNViJFe4e62bPm_h-E0r3h4DbTk9kg0Ts2LhWMexHUeupgsaopNLWUfaqB0vLZkLmESdQjFwaTxh2NMP82qwCyax1hNi5CZ0', dietary: 'Peanut-free • Dairy-free curries' },
+      { name: 'Dilli Tandoor House', cuisine: 'North Indian', rating: 4.6, time: 32, priceForTwo: 550, vegOnly: true, peanutFree: false, open: true, img: 'https://lh3.googleusercontent.com/aida/ALJJyrB9V3CNpBenvbfd6ZjcLUWLNgp1jhnqwfzCkUDnjYOWzXdVt2LvaKaYEk8v5qJrYOESpcGrF0BUIqzLTdNRRzEYxN325IU3US3_EwHbG0HJc45VlwomArND2RMTUfA3bYCUC-WPxg7N9O7hAdqY8hyNWxwbYz2DBh7zj7rEgv06O7w6lnyWbyTldleGG-vPiyIz5ixsA56in5dFQ5VqIUt9jpMIEJJzJZ_ACPl__KkU4xlg6hi7UKJ_px1y', dietary: 'Pure Veg • Jain options' },
+      { name: 'Makhani Kitchen', cuisine: 'North Indian', rating: 4.7, time: 35, priceForTwo: 750, vegOnly: false, peanutFree: false, open: false, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAx55FEC1R6cBdkDaW7szMI9Rl_sXH0HSiep8qf77EBaXeuGTDJ2dXqpMHA5zlQ4PUXAaACA40PpiCZAQy8YwPcMSX8cgY23wdzyBh3yZVLNquyQH3Jt1LiedFqfOVFQIM8BrVfrquHaBFSrVcXCmQrnlOal7apnvlvks-LIA8_ow9559P0UssNzGUUsABBjQR9c2XpJLeoxZFWuBf8YV_jmxMWM25JKrzjpwk20IvGMCVhPVhBiBYLvXAQ-A', dietary: 'Opens at 7:00 PM' }
+    ];
+
+    function applyFilters() {
+      const q = (document.getElementById('restaurant-search').value || '').toLowerCase();
+      const veg = document.getElementById('f-veg').checked;
+      const peanutFree = document.getElementById('f-peanut-free').checked;
+      const fast = document.getElementById('f-fast').checked;
+      const budget = document.getElementById('f-budget').value;
+      const rating = document.getElementById('f-rating').checked;
+      const openOnly = document.getElementById('f-open').checked;
+      const cuisine = document.getElementById('f-cuisine').value;
+
+      const filtered = RESTAURANTS.filter(r => {
+        if (q && !r.name.toLowerCase().includes(q) && !r.cuisine.toLowerCase().includes(q)) return false;
+        if (veg && !r.vegOnly) return false;
+        if (peanutFree && !r.peanutFree) return false;
+        if (fast && r.time > 30) return false;
+        if (budget !== 'all' && r.priceForTwo > Number(budget)) return false;
+        if (rating && r.rating < 4.7) return false;
+        if (openOnly && !r.open) return false;
+        if (cuisine !== 'all' && r.cuisine !== cuisine) return false;
+        return true;
+      });
+
+      document.getElementById('results-count').textContent = `Showing ${filtered.length} kitchen${filtered.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('restaurant-grid');
+      grid.innerHTML = filtered.map(r => `
+        <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" class="bg-surface-card border border-border rounded-md overflow-hidden hover:border-primary transition-colors duration-state-change flex flex-col justify-between">
+          <img src="${r.img}" alt="${r.name}" class="w-full h-48 object-cover">
+          <div class="p-5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-headline text-headline-sm text-on-surface">${r.name}</h3>
+              <span class="px-2 py-0.5 rounded bg-secondary text-on-secondary font-label text-label-sm tabular-nums">${r.rating} ★</span>
+            </div>
+            <p class="font-body text-body-sm text-text-secondary">${r.cuisine} • ${r.time} mins • <span class="tabular-nums">₹${r.priceForTwo} for two</span></p>
+            <div class="pt-2 border-t border-border flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface">${r.dietary}</span>
+              <span class="font-label text-label-sm ${r.open ? 'text-veg' : 'text-text-secondary'}">${r.open ? 'Open now' : 'Closed'}</span>
+            </div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function resetFilters() {
+      document.getElementById('restaurant-search').value = '';
+      document.getElementById('f-veg').checked = false;
+      document.getElementById('f-peanut-free').checked = false;
+      document.getElementById('f-fast').checked = false;
+      document.getElementById('f-budget').value = 'all';
+      document.getElementById('f-rating').checked = false;
+      document.getElementById('f-open').checked = true;
+      document.getElementById('f-cuisine').value = 'all';
+      applyFilters();
+    }
+
+    function toggleGenie(open) {
+      document.getElementById('genie-trigger').hidden = open;
+      document.getElementById('genie-panel').hidden = !open;
+    }
+
+    try {
+      const cart = JSON.parse(localStorage.getItem('twiggy_cart') || '[]');
+      if (cart.length) document.getElementById('nav-cart-count').textContent = String(cart.reduce((s, i) => s + i.qty, 0));
+    } catch (e) {}
+
+    applyFilters();
+  </script>
+
+
+</body></html>

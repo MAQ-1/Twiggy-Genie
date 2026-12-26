@@ -1,8 +1,11 @@
 import { useSearchParams } from "next/navigation";
 
-export const views = ["Home", "Explore", "Genie", "Orders"] as const;
+const views = ["Home", "Explore", "Checkout", "Orders"] as const;
 export type View = (typeof views)[number];
-type Details = { restaurant?: string; cuisine?: string; order?: string };
+// Filters the restaurant list opens with. Everything else a user picks stays on the page.
+const filters = ["cuisine", "mood", "q", "max", "minutes"] as const;
+export type Filters = Partial<Record<(typeof filters)[number], string>>;
+type Details = Filters & { restaurant?: string; order?: string };
 
 // The URL holds the current view, so reload, Back and shared links work.
 export function useView() {
@@ -16,5 +19,13 @@ export function useView() {
     const search = query.size ? "?" + query : "";
     if (search !== window.location.search) window.history.pushState(null, "", "/" + search);
   }
-  return { view, show, restaurant: get("restaurant"), cuisine: get("cuisine"), order: get("order") };
+  return {
+    view,
+    show,
+    filters: Object.fromEntries(filters.map((name) => [name, get(name)])) as Filters,
+    restaurant: get("restaurant"),
+    order: get("order"),
+    // Genie used to be a page. Links to it open the chat window.
+    chat: get("view") === "genie",
+  };
 }

@@ -1,82 +1,126 @@
-import {
-  ChevronDown,
-  House,
-  MapPin,
-  ShoppingBag,
-  Sparkles,
-  Truck,
-  UserRound,
-  Utensils,
-} from "lucide-react";
-import { GenieMark } from "./ui";
-import { views, type View } from "./use-view";
+import { ArrowLeft, ChevronDown, MapPin, Search, ShoppingBag, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
+import { Logo } from "./ui";
 
-const symbols = { Home: House, Explore: Utensils, Genie: Sparkles, Orders: Truck };
+export type Tab = "Discover" | "Restaurants" | "Featured Menu" | "Orders";
+
+export function CartButton({ count, showCart }: { count: number; showCart: () => void }) {
+  return (
+    <button className="bag" aria-label={"Cart, " + count + (count === 1 ? " item" : " items")} onClick={showCart}>
+      <ShoppingBag />
+      <span className="bagLabel">Cart</span>
+      <span className="count" key={count}>
+        {count}
+      </span>
+    </button>
+  );
+}
 
 export function Header({
-  view,
-  go,
+  tab,
+  tabs,
   city,
   signedIn,
   open,
   chooseCity,
-  count,
-  price,
-  showCart,
+  search,
+  home,
+  cart,
 }: {
-  view: View;
-  go: (view: View) => void;
+  tab?: Tab;
+  tabs: { name: Tab; go: () => void; disabled?: boolean }[];
   city?: string;
   signedIn: boolean;
   open: (signup?: boolean) => void;
   chooseCity: () => void;
-  count: number;
-  price: string;
-  showCart: () => void;
+  search: () => void;
+  home: () => void;
+  cart: ReactNode;
 }) {
   return (
-    <header>
+    <header className="top">
       <div className="wrap bar">
-        <button className="brand" onClick={() => go("Home")}>
-          <GenieMark />
-          Twiggy Genie
-        </button>
-        <button className="location" onClick={() => (signedIn ? open() : chooseCity())}>
-          <MapPin />
-          {city ?? "City"}
-          <ChevronDown />
-        </button>
-        <nav>
-          {views.map((v) => {
-            const Symbol = symbols[v];
-            return (
-              <button key={v} aria-current={v === view ? "page" : undefined} onClick={() => go(v)}>
-                <Symbol />
-                {v}
-              </button>
-            );
-          })}
-        </nav>
-        <button className="bag" aria-label="Cart" onClick={showCart}>
-          <ShoppingBag />
-          {count}
-          {price && <span>{price}</span>}
-        </button>
-        {signedIn ? (
-          <button className="profile" aria-label="Your profile" onClick={() => open()}>
-            <UserRound />
+        <div className="start">
+          <button className="brand" onClick={home} aria-label="Twiggy home">
+            <Logo />
+            Twiggy
           </button>
-        ) : (
-          <>
-            <button className="plain login" onClick={() => open()}>
-              Log in
+          <button
+            className="location"
+            aria-label={"Delivery city, " + (city ?? "not set")}
+            onClick={() => (signedIn ? open() : chooseCity())}
+          >
+            <MapPin />
+            {city ?? "City"}
+            <ChevronDown />
+          </button>
+        </div>
+        <nav aria-label="Primary navigation">
+          {tabs.map(({ name, go, disabled }) => (
+            <button key={name} aria-current={name === tab ? "page" : undefined} disabled={disabled} onClick={go}>
+              {name}
             </button>
-            <button className="signup" onClick={() => open(true)}>
-              Sign up
+          ))}
+        </nav>
+        <div className="end">
+          <button className="searchLink" onClick={search}>
+            <Search />
+            Search dishes…
+          </button>
+          {cart}
+          {signedIn ? (
+            <button className="profile" aria-label="Your profile" onClick={() => open()}>
+              <UserRound />
             </button>
-          </>
-        )}
+          ) : (
+            <>
+              <button className="outline login" onClick={() => open()}>
+                Log in
+              </button>
+              <button className="outline signup" onClick={() => open(true)}>
+                Sign up
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </header>
+  );
+}
+
+export function CheckoutHeader({ back, home }: { back: () => void; home: () => void }) {
+  return (
+    <header className="top">
+      <div className="wrap bar">
+        <button className="back" onClick={back}>
+          <ArrowLeft />
+          Back to menu
+        </button>
+        <button className="brand" onClick={home} aria-label="Twiggy home">
+          <Logo />
+          Twiggy Checkout
+        </button>
+        <span className="balance" />
+      </div>
+    </header>
+  );
+}
+
+export function Footer({ city, links }: { city?: string; links: [string, () => void][] }) {
+  return (
+    <footer>
+      <div className="wrap">
+        <p>
+          <strong>Twiggy</strong> {city && "• " + city + " "}• Powered by Genie
+        </p>
+        <div>
+          {links.map(([name, go]) => (
+            <button key={name} onClick={go}>
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </footer>
   );
 }

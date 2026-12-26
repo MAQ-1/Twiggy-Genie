@@ -1,11 +1,11 @@
 "use client";
 
-import { GenieMark } from "./ui";
+import { Logo } from "./ui";
 
 export default function ErrorPage() {
   return (
     <main className="wrap notice">
-      <GenieMark />
+      <Logo />
       <h1>Something went wrong</h1>
       <p>Your cart and orders are saved. If you were ordering, check Orders before trying again.</p>
       <button onClick={() => window.location.reload()}>Reload</button>

@@ -77,7 +77,9 @@ async function discovery(location: string | undefined) {
       name: snapshot.restaurantName,
       total: snapshot.total,
       eta: snapshot.etaMinutes,
-      items: snapshot.items.map(({ id, name, quantity }) => ({ id, name, quantity })),
+      restaurant: snapshot.restaurantId,
+      address: snapshot.address.line + ", " + snapshot.address.city,
+      items: snapshot.items.map(({ id, name, quantity, price }) => ({ id, name, quantity, price })),
     }));
     return { venues, orders, version: tools?.owner.version, city: tools?.owner.profile.city ?? selected };
   } catch {

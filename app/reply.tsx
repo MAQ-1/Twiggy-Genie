@@ -1,7 +1,7 @@
 import { ShoppingBag } from "lucide-react";
 
-const stages = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
-const labels = ["Order placed", "Accepted", "Preparing", "Out for delivery", "Delivered"];
+export const stages = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+export const labels = ["Order placed", "Accepted", "Preparing", "Out for delivery", "Delivered"];
 
 export function Reply({ text, offer, review, time }: {
   text: string; offer?: string; review?: string; time?: number;

@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twiggy — Live Order Tracking</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#153D35',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0D372F',
+        'primary-tint': '#C1EBDF',
+        'on-primary-tint': '#00201A',
+        'secondary': '#BFE3BD',
+        'on-secondary': '#032109',
+        'secondary-tint': '#F6FFF1',
+        'on-secondary-tint': '#19371D',
+        'accent': '#DCD2EB',
+        'on-accent': '#1E192A',
+        'accent-tint': '#F6EDFF',
+        'on-accent-tint': '#332D40',
+        'surface': '#F7F5EF',
+        'on-surface': '#202923',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#202923',
+        'surface-muted': '#F3F1EB',
+        'on-surface-muted': '#65716A',
+        'text-secondary': '#66736B',
+        'border': '#E1E6DF',
+        'border-strong': '#C0C8C5',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-tint': '#FFEDEA',
+        'on-error-tint': '#690005',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFEDE5',
+        'on-warning-tint': '#532200',
+        'veg': '#15803D',
+        'on-veg': '#FFFFFF',
+        'veg-tint': '#C5FFCA',
+        'on-veg-tint': '#003916',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="../twiggy-home/TwiggyHome.html" class="flex items-center gap-2.5 rounded" aria-label="Twiggy Home">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="8" fill="#153D35"></rect>
+            <path d="M9 19C9 13.5 13.5 9 19 9C19 14.5 14.5 19 9 19Z" fill="#BFE3BD"></path>
+            <circle cx="18.5" cy="18.5" r="2.2" fill="#DCD2EB"></circle>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary tracking-tight">Twiggy</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-6">
+          <a href="../twiggy-home/TwiggyHome.html" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface py-5">Discover</a>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface py-5">Restaurants</a>
+          <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface py-5">Featured Menu</a>
+          <a href="../twiggy-order-tracking/TwiggyOrderTracking.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary border-b-2 border-primary py-5">Orders</a>
+        </nav>
+
+        <a href="../twiggy-home/TwiggyHome.html" class="px-4 py-1.5 rounded border border-border bg-surface-card font-label text-label-md text-on-surface hover:border-primary">Order again</a>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1040px] w-full mx-auto px-4 md:px-8 py-8 flex flex-col gap-8">
+      <!-- Top Status Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
+        <div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Order #TWG-8492 • Dakshin Spice &amp; Co.</span>
+          <h1 id="status-headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-1">Preparing your food</h1>
+        </div>
+        <div class="px-4 py-2 rounded-md bg-secondary text-on-secondary font-label text-label-lg tabular-nums self-start">
+          ETA: <span id="eta-text">18 mins</span>
+        </div>
+      </div>
+
+      <!-- 5-State Interactive Tracker -->
+      <section class="bg-surface-card border border-border rounded-lg p-6 md:p-8">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4" id="stepper-grid">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Simulator Controls (to preview every backend order state) -->
+        <div class="mt-8 pt-5 border-t border-border flex flex-wrap items-center justify-between gap-3">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Live Order State Simulator:</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setOrderState(0)" class="px-3 py-1 rounded border border-border bg-surface hover:border-primary font-label text-label-sm cursor-pointer">1. Confirmed</button>
+            <button type="button" onclick="setOrderState(1)" class="px-3 py-1 rounded border border-border bg-surface hover:border-primary font-label text-label-sm cursor-pointer">2. Preparing</button>
+            <button type="button" onclick="setOrderState(2)" class="px-3 py-1 rounded border border-border bg-surface hover:border-primary font-label text-label-sm cursor-pointer">3. Ready</button>
+            <button type="button" onclick="setOrderState(3)" class="px-3 py-1 rounded border border-border bg-surface hover:border-primary font-label text-label-sm cursor-pointer">4. Out for delivery</button>
+            <button type="button" onclick="setOrderState(4)" class="px-3 py-1 rounded border border-border bg-surface hover:border-primary font-label text-label-sm cursor-pointer">5. Delivered</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Delivery Partner & Order Receipt -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-surface-card border border-border rounded-md p-6 flex flex-col justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-accent text-on-accent font-label text-label-lg">RK</span>
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Ramesh Kumar</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Delivery Partner • Electric Scooter • 4.9 ★</p>
+            </div>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Delivering to Apt 4B, Palm Grove Residency, Indiranagar.</p>
+        </div>
+
+        <div class="bg-surface-card border border-border rounded-md p-6 flex flex-col gap-3">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Order items</h2>
+          <div class="flex justify-between text-body-md">
+            <span>1 × Ghee Roast Masala Dosa</span>
+            <span class="tabular-nums">₹245</span>
+          </div>
+          <div class="flex justify-between text-body-md">
+            <span>1 × Podi Idli &amp; Filter Kaapi Combo</span>
+            <span class="tabular-nums">₹195</span>
+          </div>
+          <div class="pt-3 border-t border-border flex justify-between font-title text-title-md">
+            <span>Paid via UPI</span>
+            <span class="tabular-nums">₹517</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STATES = [
+      { label: 'Order confirmed', sub: 'Kitchen accepted your order', eta: '24 mins', icon: 'receipt_long' },
+      { label: 'Preparing your food', sub: 'Fresh on the griddle now', eta: '18 mins', icon: 'skillet' },
+      { label: 'Ready for pickup', sub: 'Packed & sealed for dispatch', eta: '12 mins', icon: 'takeout_dining' },
+      { label: 'Out for delivery', sub: 'Ramesh is 1.2 km away', eta: '6 mins', icon: 'two_wheeler' },
+      { label: 'Delivered', sub: 'Enjoy your meal', eta: 'Arrived', icon: 'check_circle' }
+    ];
+
+    let currentIdx = 1;
+
+    function setOrderState(idx) {
+      currentIdx = idx;
+      const s = STATES[idx];
+      document.getElementById('status-headline').textContent = s.label;
+      document.getElementById('eta-text').textContent = s.eta;
+
+      document.getElementById('stepper-grid').innerHTML = STATES.map((st, i) => {
+        const done = i < idx;
+        const active = i === idx;
+        const badgeCls = active
+          ? 'bg-primary text-on-primary border-primary'
+          : done
+            ? 'bg-secondary text-on-secondary border-primary'
+            : 'bg-surface text-text-secondary border-border';
+
+        return `
+          <div class="flex flex-col gap-2 p-4 rounded-md border ${active ? 'border-primary bg-secondary-tint' : 'border-border bg-surface'}">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full border ${badgeCls}">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${done ? 'check' : st.icon}</span>
+            </span>
+            <h3 class="font-title text-title-md text-on-surface">${st.label}</h3>
+            <p class="font-body text-body-sm text-text-secondary">${st.sub}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    setOrderState(1);
+  </script>
+
+
+</body></html>

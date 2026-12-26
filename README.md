@@ -36,6 +36,8 @@ Only the server selects tool calls and renders validated results. The model prop
 
 Use Node 24.7 or later in the 24.x line for built-in Argon2id. Configure Atlas before signing in. The account service needs permission to create indexes. With VERIFY_ATLAS=1 the test suite creates temporary accounts in the test database, removes them after the test, and leaves short-lived rate counters to expire.
 
+The home page leads to restaurants, menus, checkout and order tracking. Genie opens from the button in the corner of every screen and shares the same cart.
+
 At /, create an account with your delivery address, diet, allergens and budget. You can enter coordinates for delivery estimates. Sign-in replaces the previous seven-day browser session. Under Personal MCP token, generate and copy the token immediately. Leaving the page or saving settings hides the token. Regenerate or revoke it there. Logging out only ends browser access.
 
 For an isolated simulated account, POST JSON to /api/eval/token with Content-Type application/json.

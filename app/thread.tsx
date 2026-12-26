@@ -2,7 +2,6 @@ import { CheckCircle2 } from "lucide-react";
 import { Meal, Restaurant, type Actions, type Venues } from "./discovery";
 import { Reply } from "./reply";
 import type { Update } from "./stream";
-import { GenieMark } from "./ui";
 
 type Props = {
   menus?: Venues;
@@ -46,29 +45,26 @@ function Answer({ line, menus, actions, suggestion, confirmation, review, orders
   const tracking = line.text?.match(/^(?:Order placed · )?([a-f0-9-]{36})(?: · [A-Z_]+)?$/);
   return (
     <div className="reply">
-      <GenieMark />
-      <div>
-        {line.error ? (
-          <p role="alert">{line.error}</p>
-        ) : line.dishId && cards[0] ? (
-          <>
-            <div>{cards}</div>
-            {line.suggestion === suggestion && <p>{line.text?.split("\n")[1]}</p>}
-          </>
-        ) : (
-          <>
-            {line.text && (
-              <Reply text={line.text} offer={line.suggestion} review={line.confirmation} time={line.time} />
-            )}
-            {cards}
-          </>
-        )}
-        {line.confirmation && line.confirmation === confirmation && (
-          <button onClick={review}>Review confirmation</button>
-        )}
-        {tracking && <button onClick={() => orders(tracking[1])}>Track order</button>}
-        {line.orders && <button onClick={() => orders()}>Check Orders</button>}
-      </div>
+      {line.error ? (
+        <p role="alert">{line.error}</p>
+      ) : line.dishId && cards[0] ? (
+        <>
+          {cards}
+          {line.suggestion === suggestion && <p>{line.text?.split("\n")[1]}</p>}
+        </>
+      ) : (
+        <>
+          {line.text && (
+            <Reply text={line.text} offer={line.suggestion} review={line.confirmation} time={line.time} />
+          )}
+          {cards}
+        </>
+      )}
+      {line.confirmation && line.confirmation === confirmation && (
+        <button onClick={review}>Review and confirm</button>
+      )}
+      {tracking && <button onClick={() => orders(tracking[1])}>Open live tracker</button>}
+      {line.orders && <button onClick={() => orders()}>Check Orders</button>}
     </div>
   );
 }

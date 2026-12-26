@@ -1,0 +1,746 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twiggy — Good food. Less thinking.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#153D35',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0D372F',
+        'primary-tint': '#C1EBDF',
+        'on-primary-tint': '#00201A',
+        'secondary': '#BFE3BD',
+        'on-secondary': '#032109',
+        'secondary-tint': '#F6FFF1',
+        'on-secondary-tint': '#19371D',
+        'accent': '#DCD2EB',
+        'on-accent': '#1E192A',
+        'accent-tint': '#F6EDFF',
+        'on-accent-tint': '#332D40',
+        'surface': '#F7F5EF',
+        'on-surface': '#202923',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#202923',
+        'surface-muted': '#F3F1EB',
+        'on-surface-muted': '#65716A',
+        'text-secondary': '#66736B',
+        'border': '#E1E6DF',
+        'border-strong': '#C0C8C5',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-tint': '#FFEDEA',
+        'on-error-tint': '#690005',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-tint': '#FFEDE5',
+        'on-warning-tint': '#532200',
+        'veg': '#15803D',
+        'on-veg': '#FFFFFF',
+        'veg-tint': '#C5FFCA',
+        'on-veg-tint': '#003916',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes genieBreath {
+      0%, 100% { transform: scale(1); opacity: 0.35; }
+      50% { transform: scale(1.14); opacity: 0; }
+    }
+    .genie-breath-ring { animation: genieBreath 3.4s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .genie-breath-ring { animation: none; opacity: 0; }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+        <!-- Left: Brand + Location -->
+        <div class="flex items-center gap-6">
+          <a href="../twiggy-home/TwiggyHome.html" class="flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded" aria-label="Twiggy Home">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect width="28" height="28" rx="8" fill="#153D35"></rect>
+              <path d="M9 19C9 13.5 13.5 9 19 9C19 14.5 14.5 19 9 19Z" fill="#BFE3BD"></path>
+              <circle cx="18.5" cy="18.5" r="2.2" fill="#DCD2EB"></circle>
+            </svg>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary tracking-tight">Twiggy</span>
+          </a>
+
+          <button id="location-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-card border border-border hover:border-border-strong transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface" id="current-location">Indiranagar, 100 Ft Rd</span>
+            <span class="material-symbols-outlined text-[16px] text-text-secondary" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+
+        <!-- Center: Nav Links -->
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-6">
+          <a href="../twiggy-home/TwiggyHome.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary border-b-2 border-primary py-5">Discover</a>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface py-5 transition-colors duration-state-change">Restaurants</a>
+          <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface py-5 transition-colors duration-state-change">Featured Menu</a>
+          <a href="../twiggy-order-tracking/TwiggyOrderTracking.html" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface py-5 transition-colors duration-state-change">Orders</a>
+        </nav>
+
+        <!-- Right: Search trigger + Cart + Profile -->
+        <div class="flex items-center gap-3">
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded bg-surface-card border border-border text-text-secondary hover:border-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Search dishes...</span>
+          </a>
+
+          <a href="../twiggy-checkout/TwiggyCheckout.html" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Cart</span>
+            <span id="nav-cart-count" data-design-text-token="label-sm" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">2</span>
+          </a>
+
+          <button type="button" aria-label="Account profile" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-accent text-on-accent font-label text-label-md border border-border cursor-pointer">
+            <span data-design-text-token="label-md">AK</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile sub-nav -->
+      <div class="lg:hidden border-t border-border px-4 py-2 flex items-center justify-between gap-2 overflow-x-auto bg-surface">
+        <a href="../twiggy-home/TwiggyHome.html" data-design-text-token="label-md" class="font-label text-label-md text-primary px-2.5 py-1 rounded-full bg-secondary">Discover</a>
+        <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-design-text-token="label-md" class="font-label text-label-md text-text-secondary px-2.5 py-1">Restaurants</a>
+        <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" data-design-text-token="label-md" class="font-label text-label-md text-text-secondary px-2.5 py-1">Menu</a>
+        <a href="../twiggy-order-tracking/TwiggyOrderTracking.html" data-design-text-token="label-md" class="font-label text-label-md text-text-secondary px-2.5 py-1">Orders</a>
+      </div>
+    </header>
+
+    <main class="flex-1 pb-24">
+      <!-- Asymmetrical Editorial Hero -->
+      <section class="max-w-[1280px] mx-auto px-4 md:px-8 pt-8 pb-12 md:pt-12 md:pb-14 border-b border-border">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div class="lg:col-span-7 flex flex-col gap-6">
+            <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-accent text-on-accent">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Genie AI Concierge • Bengaluru</span>
+            </div>
+
+            <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+              Good food. Less thinking.
+            </h1>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-text-secondary max-w-prose text-pretty">
+              Discover neighbourhood Indian kitchens, verified allergen clarity, and meals tailored to your mood—ordered effortlessly by browsing or asking Genie.
+            </p>
+
+            <!-- Prominent Search Bar -->
+            <div class="flex flex-col sm:flex-row gap-3 max-w-xl">
+              <label class="relative flex-1 flex items-center">
+                <span class="material-symbols-outlined text-[20px] text-text-secondary absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+                <input id="hero-search-input" type="search" placeholder="Search masala dosa, peanut-free bowls, or kitchens..." class="w-full pl-10 pr-4 py-3 rounded bg-surface-card text-on-surface border border-border placeholder:text-text-secondary focus:border-primary focus:ring-1 focus:ring-primary text-body-md">
+              </label>
+              <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change cursor-pointer shrink-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore kitchens</span>
+              </a>
+            </div>
+
+            <!-- Quick Genie Prompt Bar -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary mr-1">Try asking Genie:</span>
+              <button type="button" onclick="openGenieWithPrompt(&#39;Order something spicy under ₹300, vegetarian, no peanuts, and delivered within 30 minutes.&#39;)" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-card border border-border hover:border-primary text-on-surface transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Spicy veg under ₹300, no peanuts</span>
+              </button>
+              <button type="button" onclick="openGenieWithPrompt(&#39;Suggest something based on my previous orders.&#39;)" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-card border border-border hover:border-primary text-on-surface transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Based on past orders</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Editorial Photography Column -->
+          <div class="lg:col-span-5">
+            <div class="bg-surface-card border border-border rounded-lg p-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCvC6YdLVuJq99x86G7gXmSs1JuKtMHlv-kNL5VPXmqBz8w000Ap8JPIzzvr5ja-peaf7HO3NpP6B-D8l_o4WvnJunbyBXlJj9-qo1rL-8_nxs-UX4coPAl3-UF4I3EJa_AXHzzj-Ey5oMxqmYX__1VUdGpChedDa9sZ9r6vonwDgYb-2WQOo5OJmmHRJ90b9gaB5sdgzeoKFeFUnCrRnHm8u-KVUu3dJNvD25hboNb7i8Nz2PZA3Zsbow" alt="Editorial Indian meal spread with dal, blistered garlic naan, saffron rice, and mint chutney" class="w-full h-72 md:h-80 object-cover rounded-md">
+              <div class="pt-3 px-1 flex items-center justify-between gap-4">
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Curated Indiranagar Table</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">142 independent kitchens • Avg delivery 26 mins</p>
+                </div>
+                <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" class="inline-flex items-center gap-1 text-primary hover:underline shrink-0">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">View menu</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: What's your mood today? (Horizontal editorial strip) -->
+      <section class="max-w-[1280px] mx-auto px-4 md:px-8 py-10 border-b border-border">
+        <div class="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">What&#39;s your mood today?</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Pick a flavour direction or let Genie narrow it down.</p>
+          </div>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline shrink-0">All moods</a>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="bg-surface-card border border-border rounded-md p-4 hover:border-primary transition-colors duration-state-change flex flex-col justify-between gap-4">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-secondary text-on-secondary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">soup_kitchen</span>
+            </span>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Comforting &amp; warm</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Slow dals, khichdi, rasam</p>
+            </div>
+          </a>
+
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="bg-surface-card border border-border rounded-md p-4 hover:border-primary transition-colors duration-state-change flex flex-col justify-between gap-4">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-accent text-on-accent">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_fire_department</span>
+            </span>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Fiery &amp; bold</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Guntur spice, Chettinad</p>
+            </div>
+          </a>
+
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="bg-surface-card border border-border rounded-md p-4 hover:border-primary transition-colors duration-state-change flex flex-col justify-between gap-4">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-tint text-on-primary-tint">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span>
+            </span>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Light &amp; crisp</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Appams, idlis, millet bowls</p>
+            </div>
+          </a>
+
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="bg-surface-card border border-border rounded-md p-4 hover:border-primary transition-colors duration-state-change flex flex-col justify-between gap-4">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-muted text-on-surface">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+            </span>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Late-night cravings</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Kathi rolls, dum biryani</p>
+            </div>
+          </a>
+
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="bg-surface-card border border-border rounded-md p-4 hover:border-primary transition-colors duration-state-change flex flex-col justify-between gap-4 col-span-2 sm:col-span-1">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-secondary-tint text-on-secondary-tint border border-border">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">coffee</span>
+            </span>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Evening tiffin</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Filter kaapi, punugulu, chaat</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Section 2: Meals under ₹299 (Asymmetric Feature + List) -->
+      <section class="max-w-[1280px] mx-auto px-4 md:px-8 py-12 border-b border-border">
+        <div class="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Meals under ₹299</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Complete everyday plates without compromise.</p>
+          </div>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline shrink-0">See all under ₹299</a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Featured Dish Card -->
+          <article class="lg:col-span-5 bg-surface-card border border-border rounded-md overflow-hidden flex flex-col justify-between">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbRK6xxGTTZbQ8xk0kNW0RCwrRsitP5ELRQKlyQu4ZhJ_clwNglF46VWL9pxyJZ0OUX_NuKc-fwueh8FtEGeE0vBrS6Td1GFqiImGSsfZr8wh0ddTqmOdGJwngcinQeV0u1njuyYIHcBJ7AMliqQP6xiAl5hhXJq2farOCgY0PNJ8N79-ikpP1jdplLwosOPcwmVohLTyXm9p3BaLWjbSx8HbJLk84DBhtiVs85tgjUXHnJDYC8HCnWA" alt="Ghee Roast Masala Dosa with coconut chutney" class="w-full h-56 object-cover">
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="inline-flex items-center gap-1.5 text-veg font-label text-label-sm">
+                    <span class="w-2.5 h-2.5 rounded-sm border border-veg flex items-center justify-center"><span class="w-1.5 h-1.5 rounded-full bg-veg"></span></span>
+                    Pure Veg • Peanut-free
+                  </span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">22 mins</span>
+                </div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Ghee Roast Masala Dosa</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary mt-1">Dakshin Spice &amp; Co. • Stone-ground rice crepe, spiced potato mash, two chutneys.</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-border">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">₹245</span>
+                <button type="button" onclick="addToCart(&#39;Ghee Roast Masala Dosa&#39;, 245, &#39;Dakshin Spice &amp; Co.&#39;)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Add to cart</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Compact List of 3 Meals under 299 -->
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <article class="bg-surface-card border border-border rounded-md p-4 flex items-center gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB9V3CNpBenvbfd6ZjcLUWLNgp1jhnqwfzCkUDnjYOWzXdVt2LvaKaYEk8v5qJrYOESpcGrF0BUIqzLTdNRRzEYxN325IU3US3_EwHbG0HJc45VlwomArND2RMTUfA3bYCUC-WPxg7N9O7hAdqY8hyNWxwbYz2DBh7zj7rEgv06O7w6lnyWbyTldleGG-vPiyIz5ixsA56in5dFQ5VqIUt9jpMIEJJzJZ_ACPl__KkU4xlg6hi7UKJ_px1y" alt="Amritsari Chole Bhature" class="w-24 h-24 rounded object-cover shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-veg">Veg</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">• 26 mins</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Amritsari Chole &amp; 2 Bhature</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Dilli Tandoor House • Slow-simmered black chickpeas with pickled shallots.</p>
+              </div>
+              <div class="flex flex-col items-end gap-2 shrink-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹265</span>
+                <button type="button" onclick="addToCart(&#39;Amritsari Chole &amp; 2 Bhature&#39;, 265, &#39;Dilli Tandoor House&#39;)" class="px-3.5 py-1.5 rounded bg-surface-card border border-primary text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-md cursor-pointer">Add</button>
+              </div>
+            </article>
+
+            <article class="bg-surface-card border border-border rounded-md p-4 flex items-center gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAI2-E-eIvuVZMxacasUOah0ecsQxN7K7EiD_PbrMpf5Yy-SfGjykCtl6CwzXdtbtM-8DbF82fah5CocobeqTEBD_x8V5Wr-EabjepW2GQFQi3tXqmTP5-BTqIV9K906VBzrFXcsRmqPvsLsImOqiWkQ5_hrNswFmxDFeedNJjoU0JXvBe_fwqzPCfr3aLKxL8h4zi8JWl0BfzcWGVqtMKypd2uO21p_VLo0G4jeFwYsjH7g7KR35rvTig" alt="Smoky Paneer Tikka Roll" class="w-24 h-24 rounded object-cover shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-veg">Veg</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">• Peanut-free • 24 mins</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Charred Paneer Tikka Bowl</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Bombay Canteen Kitchen • Tandoor paneer, mint chutney, jeera rice.</p>
+              </div>
+              <div class="flex flex-col items-end gap-2 shrink-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹285</span>
+                <button type="button" onclick="addToCart(&#39;Charred Paneer Tikka Bowl&#39;, 285, &#39;Bombay Canteen Kitchen&#39;)" class="px-3.5 py-1.5 rounded bg-surface-card border border-primary text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-md cursor-pointer">Add</button>
+              </div>
+            </article>
+
+            <article class="bg-surface-card border border-border rounded-md p-4 flex items-center gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCJtyrGZwAJ3gq4-a_9_pwKA5GxRJx9tNx3NSHbCPNmwGCfVXAgZINDh8Ls0X5te6_LoD8VjHY30tvJ0weAMEWj9HJCcU-tsLTS_pMoApAb1e4JqXFn1vc9ptQ4BneEXF8y2zzvnayv6osmt47wq6tGS2uAMSTJYDqFM0F9LOGwZTnxgOwJ1CesTFp8dqR8GG2tHSLcwYk3A5S5yxwxqE2APIEPYtcllOxHIJXRpLJEhtCc2V1gWGmC8fQt" alt="Madras Filter Coffee &amp; Idli" class="w-24 h-24 rounded object-cover shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-veg">Veg</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">• 18 mins</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Podi Idli &amp; Filter Kaapi Combo</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Dakshin Spice &amp; Co. • Three steamed button idlis tossed in ghee podi + coffee.</p>
+              </div>
+              <div class="flex flex-col items-end gap-2 shrink-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹195</span>
+                <button type="button" onclick="addToCart(&#39;Podi Idli &amp; Filter Kaapi Combo&#39;, 195, &#39;Dakshin Spice &amp; Co.&#39;)" class="px-3.5 py-1.5 rounded bg-surface-card border border-primary text-primary hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-md cursor-pointer">Add</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Ready in 30 minutes -->
+      <section class="max-w-[1280px] mx-auto px-4 md:px-8 py-12 border-b border-border">
+        <div class="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Ready in 30 minutes</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Kitchens within 2.5 km with verified fast dispatch.</p>
+          </div>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline shrink-0">Filter by speed</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <article class="bg-surface-card border border-border rounded-md overflow-hidden flex flex-col justify-between h-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsnzxL1lTPe6fDg9CkrMzMtqMsKc8h3CfVwnR8XFGyBJeeI28BYVEvUqjc_aaZHU4aEhG7BNqRzy04XW5kRqnqgsGmrE1nrLLQOoS2fmtYEacD17DN6rWZHrOv6N0KBWAy02-ulISNU-mHmis4g9E227ZJWb4oh-8c6SWk2zcsA8LD9uB22kXWVoYm0f6wBkXo4-xh7PgCUJuv2n7YDPJii5buVnN4-WvBHkcPpBaJnG3WFfmk9QxMk2a0oj6CyA" alt="Hyderabadi Dum Biryani" class="w-full h-44 object-cover">
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm">25 mins</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">4.8 ★</span>
+                </div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Nizam&#39;s Handi Biryani</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary mt-1">Hyderabadi • Saffron basmati, mirchi ka salan, burani raita.</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-border">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹340</span>
+                <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Order now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-surface-card border border-border rounded-md overflow-hidden flex flex-col justify-between h-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAx55FEC1R6cBdkDaW7szMI9Rl_sXH0HSiep8qf77EBaXeuGTDJ2dXqpMHA5zlQ4PUXAaACA40PpiCZAQy8YwPcMSX8cgY23wdzyBh3yZVLNquyQH3Jt1LiedFqfOVFQIM8BrVfrquHaBFSrVcXCmQrnlOal7apnvlvks-LIA8_ow9559P0UssNzGUUsABBjQR9c2XpJLeoxZFWuBf8YV_jmxMWM25JKrzjpwk20IvGMCVhPVhBiBYLvXAQ-A" alt="Old Delhi Butter Chicken &amp; Parotta" class="w-full h-44 object-cover">
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm">28 mins</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">4.7 ★</span>
+                </div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Makhani Kitchen</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary mt-1">North Indian • Charcoal-roasted murgh makhani with Malabar parotta.</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-border">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹385</span>
+                <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Order now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-surface-card border border-border rounded-md overflow-hidden flex flex-col justify-between h-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA6vL0wpEAmHd5I3lJFhImbK2DFCXhiG8cB5Ew8qsxQt7DpGiPXdB717WsDrJ6qk331Avkdmvj-OwMg4z6XtNrs4YVXGW5jwFNfQKOOeZPsc8ixZE9_WRuK_n1ezUxGj79IJAcNIZVAR5HoRjBoL_b12cqDNViJFe4e62bPm_h-E0r3h4DbTk9kg0Ts2LhWMexHUeupgsaopNLWUfaqB0vLZkLmESdQjFwaTxh2NMP82qwCyax1hNi5CZ0" alt="Malabar Coastal Curry &amp; Red Rice" class="w-full h-44 object-cover">
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm">24 mins</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">4.9 ★</span>
+                </div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Kochi Coast Table</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary mt-1">Coastal Kerala • Coconut-simmered curry with steamed red matta rice.</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-border">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">₹320</span>
+                <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Order now</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 4 & 5: Vegetarian favourites + Local favourites (Split Editorial Showcase) -->
+      <section class="max-w-[1280px] mx-auto px-4 md:px-8 py-12 border-b border-border">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Vegetarian Favourites -->
+          <div class="bg-secondary-tint border border-border rounded-lg p-6 md:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary text-on-secondary font-label text-label-sm mb-3">Vegetarian favourites</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">100% Vegetarian Kitchens</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary mt-1">Dedicated vegetarian prep surfaces with clear dairy, nut, and gluten labels.</p>
+            </div>
+            <div class="flex flex-col gap-3">
+              <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" class="bg-surface-card border border-border rounded-md p-4 flex items-center justify-between hover:border-primary transition-colors duration-state-change">
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dakshin Spice &amp; Co.</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">South Indian • 4.8 ★ • 22 mins • ₹500 for two</p>
+                </div>
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">chevron_right</span>
+              </a>
+              <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" class="bg-surface-card border border-border rounded-md p-4 flex items-center justify-between hover:border-primary transition-colors duration-state-change">
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sattvik Thali House</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Gujarati &amp; Rajasthani • 4.7 ★ • 29 mins • ₹600 for two</p>
+                </div>
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">chevron_right</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Local Favourites & Trending -->
+          <div class="bg-surface-card border border-border rounded-lg p-6 md:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-on-accent font-label text-label-sm mb-3">Local favourites • Trending near you</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Indiranagar Neighbourhood Legends</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary mt-1">Most re-ordered kitchens within 3 km this week.</p>
+            </div>
+            <div class="flex flex-col gap-3">
+              <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" class="bg-surface border border-border rounded-md p-4 flex items-center justify-between hover:border-primary transition-colors duration-state-change">
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bombay Canteen Kitchen</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Modern Indian • 4.8 ★ • 28 mins • ₹850 for two</p>
+                </div>
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">chevron_right</span>
+              </a>
+              <a href="../twiggy-restaurant-menu/TwiggyRestaurantMenu.html" class="bg-surface border border-border rounded-md p-4 flex items-center justify-between hover:border-primary transition-colors duration-state-change">
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Nizam&#39;s Handi Biryani</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Hyderabadi • 4.8 ★ • 25 mins • ₹700 for two</p>
+                </div>
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">chevron_right</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Explore by Cuisine (Editorial Index) -->
+      <section class="max-w-[1280px] mx-auto px-4 md:px-8 py-12">
+        <div class="flex items-end justify-between gap-4 mb-6">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Explore by cuisine</h2>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">Browse all</a>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="px-4 py-2.5 rounded-md bg-surface-card border border-border hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">South Indian Tiffin</a>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="px-4 py-2.5 rounded-md bg-surface-card border border-border hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">Hyderabadi &amp; Awadhi</a>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="px-4 py-2.5 rounded-md bg-surface-card border border-border hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">Coastal Kerala</a>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="px-4 py-2.5 rounded-md bg-surface-card border border-border hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">Modern Bombay</a>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="px-4 py-2.5 rounded-md bg-surface-card border border-border hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">Dilli Chaat &amp; Tandoor</a>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="px-4 py-2.5 rounded-md bg-surface-card border border-border hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">Rajasthani Thalis</a>
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" class="px-4 py-2.5 rounded-md bg-surface-card border border-border hover:border-primary font-label text-label-lg text-on-surface transition-colors duration-state-change">Artisanal Filter Coffee</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-border bg-surface-muted mt-8">
+      <div class="max-w-[1280px] mx-auto px-4 md:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary">Twiggy</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">• Bengaluru • Powered by Genie</span>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="../twiggy-restaurants/TwiggyRestaurants.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted hover:text-on-surface">Kitchens</a>
+          <a href="../twiggy-checkout/TwiggyCheckout.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted hover:text-on-surface">Cart</a>
+          <a href="../twiggy-order-tracking/TwiggyOrderTracking.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted hover:text-on-surface">Track Order</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Genie AI Assistant -->
+  <div id="genie-root" class="fixed bottom-5 right-5 z-40">
+    <!-- Closed Trigger Button -->
+    <button id="genie-trigger" type="button" onclick="toggleGenie(true)" aria-label="Open Ask Genie food assistant" class="relative inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-primary text-on-primary border border-primary hover:bg-primary-hover transition-transform duration-state-change cursor-pointer" style="box-shadow: 0 10px 28px rgba(21, 61, 53, 0.18);">
+      <span class="genie-breath-ring absolute inset-0 rounded-full border-2 border-secondary pointer-events-none" aria-hidden="true"></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="#BFE3BD"></path>
+        <circle cx="18.5" cy="5.5" r="1.5" fill="#DCD2EB"></circle>
+      </svg>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg">Ask Genie</span>
+    </button>
+
+    <!-- Open Conversational Panel -->
+    <section id="genie-panel" hidden aria-label="Genie AI Food Assistant" class="w-[calc(100vw-2rem)] sm:w-[440px] h-[min(640px,calc(1024px-3rem))] bg-surface-card border border-border rounded-lg flex flex-col overflow-hidden" style="box-shadow: 0 16px 40px rgba(21, 61, 53, 0.16);" data-stitch-vh="h-[min(640px,calc(1024px-3rem))]===h-[min(640px,calc(100vh-3rem))]">
+      <!-- Genie Header -->
+      <header class="px-5 py-3.5 bg-primary text-on-primary flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-secondary text-on-secondary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+          </span>
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-primary leading-tight">Genie</h2>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block"></span>
+              Online • Indiranagar kitchens
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="toggleGenie(false)" aria-label="Minimize Genie" class="p-1.5 rounded hover:bg-primary-hover text-on-primary cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+          </button>
+          <button type="button" onclick="toggleGenie(false)" aria-label="Close Genie" class="p-1.5 rounded hover:bg-primary-hover text-on-primary cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Conversation History -->
+      <div id="genie-messages" class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 bg-surface">
+        <!-- Welcome message -->
+        <div class="flex flex-col gap-1.5 max-w-[88%]">
+          <div class="bg-surface-card border border-border rounded-md p-3.5">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+              Hi! Tell me what you&#39;re craving, your budget, or any allergies. I can compare dishes across kitchens and add them straight to your cart.
+            </p>
+          </div>
+        </div>
+
+        <!-- Suggestion Chips -->
+        <div id="genie-chips" class="flex flex-wrap gap-2">
+          <button type="button" onclick="sendGenieMessage(&#39;Find something spicy under ₹300, vegetarian, no peanuts, within 30 mins.&#39;)" class="px-3 py-1.5 rounded-full bg-accent text-on-accent hover:bg-accent-tint font-label text-label-sm text-left cursor-pointer transition-colors duration-state-change">
+            Spicy veg under ₹300, no peanuts
+          </button>
+          <button type="button" onclick="sendGenieMessage(&#39;Order a vegetarian meal&#39;)" class="px-3 py-1.5 rounded-full bg-accent text-on-accent hover:bg-accent-tint font-label text-label-sm cursor-pointer transition-colors duration-state-change">
+            Order a vegetarian meal
+          </button>
+          <button type="button" onclick="sendGenieMessage(&#39;Track my latest order&#39;)" class="px-3 py-1.5 rounded-full bg-accent text-on-accent hover:bg-accent-tint font-label text-label-sm cursor-pointer transition-colors duration-state-change">
+            Track my latest order
+          </button>
+        </div>
+      </div>
+
+      <!-- Input Footer -->
+      <form id="genie-form" onsubmit="handleGenieSubmit(event)" class="p-3 bg-surface-card border-t border-border flex items-center gap-2 shrink-0">
+        <input id="genie-input" type="text" placeholder="Ask Genie for dishes, budgets, or tracking..." class="flex-1 px-3.5 py-2 rounded bg-surface text-on-surface border border-border placeholder:text-text-secondary focus:border-primary focus:ring-1 focus:ring-primary text-body-md">
+        <button type="submit" aria-label="Send message to Genie" class="inline-flex items-center justify-center w-10 h-10 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="cart-toast" hidden class="fixed bottom-6 left-6 z-50 px-4 py-2.5 rounded-md bg-primary text-on-primary border border-border font-label text-label-md">
+    Added to cart
+  </div>
+
+  <script>
+    function getCart() {
+      try {
+        const raw = localStorage.getItem('twiggy_cart');
+        return raw ? JSON.parse(raw) : [
+          { name: 'Ghee Roast Masala Dosa', price: 245, restaurant: 'Dakshin Spice & Co.', qty: 1 },
+          { name: 'Podi Idli & Filter Kaapi Combo', price: 195, restaurant: 'Dakshin Spice & Co.', qty: 1 }
+        ];
+      } catch (e) {
+        return [{ name: 'Ghee Roast Masala Dosa', price: 245, restaurant: 'Dakshin Spice & Co.', qty: 1 }];
+      }
+    }
+
+    function saveCart(cart) {
+      try { localStorage.setItem('twiggy_cart', JSON.stringify(cart)); } catch (e) {}
+      updateCartBadge(cart);
+    }
+
+    function updateCartBadge(cart) {
+      const total = cart.reduce((sum, item) => sum + item.qty, 0);
+      const badge = document.getElementById('nav-cart-count');
+      if (badge) badge.textContent = String(total);
+    }
+
+    function addToCart(name, price, restaurant) {
+      const cart = getCart();
+      const existing = cart.find(i => i.name === name);
+      if (existing) existing.qty += 1;
+      else cart.push({ name, price, restaurant, qty: 1 });
+      saveCart(cart);
+      const toast = document.getElementById('cart-toast');
+      if (toast) {
+        toast.textContent = 'Added ' + name + ' to cart';
+        toast.hidden = false;
+        setTimeout(() => { toast.hidden = true; }, 2200);
+      }
+    }
+
+    function toggleGenie(open) {
+      const trigger = document.getElementById('genie-trigger');
+      const panel = document.getElementById('genie-panel');
+      if (!trigger || !panel) return;
+      trigger.hidden = open;
+      panel.hidden = !open;
+    }
+
+    function openGenieWithPrompt(text) {
+      toggleGenie(true);
+      sendGenieMessage(text);
+    }
+
+    function handleGenieSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('genie-input');
+      if (!input || !input.value.trim()) return;
+      const text = input.value.trim();
+      input.value = '';
+      sendGenieMessage(text);
+    }
+
+    function sendGenieMessage(text) {
+      const container = document.getElementById('genie-messages');
+      if (!container) return;
+
+      const userBubble = document.createElement('div');
+      userBubble.className = 'self-end bg-primary text-on-primary rounded-md px-3.5 py-2.5 max-w-[85%] font-body text-body-md';
+      userBubble.textContent = text;
+      container.appendChild(userBubble);
+
+      const statusEl = document.createElement('div');
+      statusEl.className = 'flex items-center gap-2 text-text-secondary font-label text-label-sm px-1';
+      statusEl.innerHTML = '<span class="material-symbols-outlined text-[15px]">sync</span><span>Searching nearby restaurants &amp; checking allergens...</span>';
+      container.appendChild(statusEl);
+      container.scrollTop = container.scrollHeight;
+
+      setTimeout(() => {
+        statusEl.remove();
+        const reply = document.createElement('div');
+        reply.className = 'flex flex-col gap-2.5 max-w-[92%]';
+
+        if (text.toLowerCase().includes('track')) {
+          reply.innerHTML = `
+            <div class="bg-surface-card border border-border rounded-md p-3.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-primary">Order #TWG-8492</span>
+                <span class="px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm">Preparing your food</span>
+              </div>
+              <p class="font-body text-body-sm text-text-secondary">Dakshin Spice &amp; Co. • Arriving in ~18 mins</p>
+              <a href="../twiggy-order-tracking/TwiggyOrderTracking.html" class="inline-flex items-center justify-center px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Open live tracker</a>
+            </div>
+          `;
+        } else {
+          reply.innerHTML = `
+            <div class="bg-surface-card border border-border rounded-md p-3.5">
+              <p class="font-body text-body-md text-on-surface mb-2">Here are verified options matching your constraints (vegetarian, peanut-free, under 30 mins):</p>
+              <div class="border border-border rounded p-3 bg-surface flex flex-col gap-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 class="font-title text-title-md text-on-surface">Guntur Chilli Paneer Bowl</h4>
+                    <p class="font-body text-body-sm text-text-secondary">Dakshin Spice &amp; Co. • 24 mins • Verified peanut-free</p>
+                  </div>
+                  <span class="font-label text-label-md text-on-surface tabular-nums">₹275</span>
+                </div>
+                <button type="button" onclick="addToCart('Guntur Chilli Paneer Bowl', 275, 'Dakshin Spice & Co.')" class="self-start px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm cursor-pointer">Add to cart</button>
+              </div>
+            </div>
+          `;
+        }
+        container.appendChild(reply);
+        container.scrollTop = container.scrollHeight;
+      }, 650);
+    }
+
+    updateCartBadge(getCart());
+  </script>
+
+
+</body></html>

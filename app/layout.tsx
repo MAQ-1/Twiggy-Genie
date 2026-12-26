@@ -1,4 +1,4 @@
-import "@fontsource-variable/manrope/index.css";
+import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "@fontsource-variable/inter/index.css";
 export const viewport = { interactiveWidget: "resizes-content" as const };
 import "./globals.css";
