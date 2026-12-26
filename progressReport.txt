@@ -46,6 +46,8 @@ Phase 7.10 · Chat continuity · Complete locally
 Genie resumes within ten minutes, then starts afresh with one card. Live order card, Order Again. 170/170 tests passed. Not committed or deployed.
 Theme switcher · Light, Dark and System · Complete locally
 Frontend only. 173/173 tests and browser checks in both themes passed. Not committed or deployed.
+Header search · Typing, live suggestions and one search shared with Explore · Complete locally
+Frontend only. 177/177 tests and browser checks passed. Not committed or deployed.
 Phase 9 · Voice in · Complete locally, built before Phase 8 with approval
 Mic button in Genie. Voice out not built. 159/159 tests passed. Not committed or deployed.
 Phase 8 is pending.
@@ -560,4 +562,18 @@ Edge at 1440 and 375 px in both themes: every screen, text contrast, hover state
 Header at 21 widths from 320 to 1440 px. Light screens matched the old ones apart from the header, times, IDs and animations.
 Test accounts removed. No model calls.
 Not run: Firefox, Safari, real phones, Node 24, the error page and the second-assistant approval dialog in dark.
+Next: user review, commit and deploy with approval, then Phase 8.
+
+2026-12-26 | Header search | Live suggestions, shared with Explore | Complete locally, not committed or deployed
+Not a phase. Server, API, MCP, Genie and checkout rules unchanged. No new dependencies.
+The header search is now a real field with a list of dishes, restaurants and cuisines, 300 ms after typing stops.
+The list and the Explore page use the same search in app/search.ts, over the menus the server already sent. Typing sends no requests.
+Dishes outside the saved diet, allergies or limits are never suggested. Filters chosen on Explore stay on.
+Both fields share one text. On Explore it is kept in the URL, so reload, Back and shared links work.
+Below 1220 px search opens from a button and covers the top row. To make room, the logo stands without its name below 500 px,
+was 375, the city shows only its pin below 350 px, the cart label starts at 768 px, was 600, and Sign up hides from 1024 to 1059 px.
+Entry on Node 20.19.3: lint, types, 91 passed and 6 Atlas tests skipped.
+Exit: lint, types, build, 177/177 tests with VERIFY_ATLAS=1. After them only the order of one message in the list changed.
+Edge on the production build at 1440, 1220, 820, 390 and 320 px, guest and signed in, light and dark. Test account removed. No model calls.
+Not run: Firefox, Safari, real phones, Node 24, live Genie replies.
 Next: user review, commit and deploy with approval, then Phase 8.

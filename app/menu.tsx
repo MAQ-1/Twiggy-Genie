@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Search, SlidersHorizontal } from "lucide-react";
-import { lowest, Meal, minutes, Photo, type Actions, type Dish, type Venue } from "./discovery";
+import { lowest, Meal, minutes, Photo, type Actions, type Venue } from "./discovery";
 import { active, anything, DietChips, DishFields, fits, type Choices } from "./filters";
+import { section } from "./search";
 import { Empty } from "./ui";
 
-// "Masala Dosa (Large)" belongs under Masala Dosa. The catalogue has no other menu sections.
-const section = (d: Dish) => d.name.replace(/ \((?:Large|Combo|Regular|Special)\)$/, "");
 const slug = (name: string) => "menu-" + name.toLowerCase().replace(/[^a-z]+/g, "-");
 
 export function Menu({

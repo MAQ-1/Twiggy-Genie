@@ -7,6 +7,17 @@ const filters = ["cuisine", "mood", "q", "max", "minutes"] as const;
 export type Filters = Partial<Record<(typeof filters)[number], string>>;
 type Details = Filters & { restaurant?: string; order?: string };
 
+/** The search text in the address bar, which is ahead of useSearchParams right after a change. */
+export const urlQuery = () => new URLSearchParams(window.location.search).get("q") ?? "";
+/** Puts the search text in the URL without adding a step to Back. */
+export function keepQuery(q: string) {
+  const query = new URLSearchParams(window.location.search);
+  if (query.get("view") !== "explore" || (query.get("q") ?? "") === q) return;
+  if (q) query.set("q", q);
+  else query.delete("q");
+  window.history.replaceState(null, "", "/?" + query);
+}
+
 // The URL holds the current view, so reload, Back and shared links work.
 export function useView() {
   const params = useSearchParams();

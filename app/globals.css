@@ -543,7 +543,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .brand .logo rect { fill: rgb(var(--fill-tile) / 24%); }
 .bar .back { align-self: center; }
 .balance { display: flex; justify-content: end; width: 100px; }
-.location,.searchLink {
+.location {
   min-height: 36px;
   padding: 7px 14px;
   gap: 6px;
@@ -555,14 +555,66 @@ fieldset { margin: 0; padding: 0; border: 0; }
   white-space: nowrap;
   box-shadow: 0 1px 4px rgb(var(--shade) / 6%);
 }
-.location:hover,.searchLink:hover {
+.location:hover {
   background: var(--card) !important;
   border-color: var(--primary);
   box-shadow: 0 2px 8px rgb(var(--shade) / 10%);
 }
 .location svg { width: 15px; height: 15px; }
-.location svg:last-child,.searchLink { color: var(--secondary); }
-.searchLink { font-size: 13px; font-weight: 400; }
+.location svg:last-child { color: var(--secondary); }
+
+/* Search in the header. The narrow layout is under Responsive. */
+.headSearch { display: flex; flex: none; }
+.headSearch form { position: relative; display: flex; align-items: center; gap: 8px; width: 154px; }
+.end:has(.profile) .headSearch form { width: 240px; }
+.headSearch .searchBox svg { left: 14px; }
+.headSearch .spin { position: absolute; left: 16px; top: 50%; margin-top: -7px; color: var(--secondary); }
+.headSearch input {
+  min-height: 36px;
+  padding: 7px 8px 7px 38px;
+  border-color: var(--line);
+  border-radius: var(--pill);
+  font-size: 13px;
+  box-shadow: 0 1px 4px rgb(var(--shade) / 6%);
+}
+.headSearch input:hover { border-color: var(--primary); }
+.headSearch input:focus { box-shadow: 0 0 0 3px var(--primary-tint); }
+.searchToggle,.searchClose { display: none; }
+.suggestions {
+  position: absolute; z-index: 1;
+  top: calc(100% + 10px); right: 0;
+  width: 380px;
+  max-height: min(560px, calc(100dvh - var(--header) - 24px));
+  padding: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--float);
+  animation: appear 180ms ease-out;
+}
+/* Above the chat window while the list is open. */
+.top:has(.suggestions) { z-index: 45; }
+.suggestions h3 { padding: 10px 12px 4px; font-size: 12px; line-height: 16px; color: var(--secondary); }
+.suggestions p { padding: 14px 12px; font-size: 13px; line-height: 18px; }
+.suggestions button {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  gap: 1px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+.suggestions button:hover { background: var(--muted); }
+.suggestions button[aria-selected="true"] { background: var(--primary-tint); }
+.suggestions small { font-weight: 400; font-size: 12px; line-height: 16px; }
+.suggestions [role="listbox"] > button { margin-top: 4px; color: var(--primary); }
+.suggestions [role="listbox"] > button svg { width: 15px; margin-left: 6px; }
 .top nav {
   display: flex;
   align-self: stretch;
@@ -630,7 +682,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .profile:hover:not(:disabled) { background: var(--sage-mid); }
 /* Theme button and its menu */
 .theme { position: relative; display: flex; flex: none; }
-.themeButton {
+.themeButton,.searchToggle {
   position: relative;
   width: 38px; min-height: 38px;
   padding: 0; border-radius: 50%;
@@ -638,7 +690,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
   color: var(--primary);
   border-color: var(--line);
 }
-.themeButton:hover:not(:disabled),.themeButton[aria-expanded="true"] { background: var(--primary-tint); }
+.themeButton:hover:not(:disabled),.searchToggle:hover:not(:disabled),.themeButton[aria-expanded="true"] { background: var(--primary-tint); }
 .themeButton svg { position: absolute; transition: transform 300ms cubic-bezier(0.34,1.56,0.64,1), opacity 300ms ease-out; }
 .themeButton .moon,[data-theme="dark"] .themeButton .sun { transform: rotate(-90deg) scale(0); opacity: 0; }
 [data-theme="dark"] .themeButton .moon { transform: none; opacity: 1; }
@@ -2013,7 +2065,19 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
 
 /* ─── Responsive ─────────────────────────────────────── */
 @media (max-width: 1219px) {
-  .searchLink { display: none; }
+  .searchToggle { display: inline-flex; }
+  .headSearch form,.end:has(.profile) .headSearch form { display: none; }
+  .headSearch.open form {
+    position: absolute; inset: 0 0 auto; z-index: 2;
+    display: flex;
+    width: auto;
+    height: 66px;
+    padding-inline: var(--gutter);
+    background: var(--surface);
+  }
+  .headSearch input { min-height: 44px; font-size: 14px; }
+  .searchClose { display: inline-flex; flex: none; }
+  .suggestions { top: calc(100% + 4px); left: var(--gutter); right: var(--gutter); width: auto; }
 }
 /* The tabs share the row with everything else here. */
 @media (min-width: 1024px) and (max-width: 1299px) {
@@ -2021,6 +2085,7 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .top nav button { padding-inline: 10px; }
 }
 @media (min-width: 1024px) and (max-width: 1059px) {
+  .signup { display: none; }
   .top nav button { padding-inline: 7px; }
 }
 @media (max-width: 1023px) {
@@ -2075,8 +2140,8 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .mobileCart ~ :is(.genie,.geniePill) { bottom: 74px; }
 }
 @media (max-width: 767px),(pointer: coarse) {
-  button,.add,.counter button,.bag,.profile,.themeButton,.outline,.location,.chips button,.pills button,.top nav button,.icon { min-height: 42px; }
-  .counter button,.icon,.profile,.themeButton { width: 42px; }
+  button,.add,.counter button,.bag,.profile,.themeButton,.searchToggle,.outline,.location,.chips button,.pills button,.top nav button,.icon { min-height: 42px; }
+  .counter button,.icon,.profile,.themeButton,.searchToggle { width: 42px; }
   .link { min-height: 32px; }
   .check { min-height: 32px; }
   input:not([type="checkbox"]),select,.field input:not([type="checkbox"]),.field select,.sort select {
@@ -2085,6 +2150,7 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
 }
 @media (max-width: 767px) {
   :root { --gutter: 18px; --header: 122px; }
+  .bagLabel { display: none; }
   .hero h1 { font-size: 36px; line-height: 42px; letter-spacing: -0.8px; }
   h1       { font-size: 30px; line-height: 36px; }
   main > section.wrap { padding-block: 36px; }
@@ -2097,10 +2163,9 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .finder { flex-direction: column; align-items: stretch; gap: 12px; }
 }
 @media (max-width: 699px) {
-  .signup { display: none; }
+  .signup,.location svg:last-child { display: none; }
 }
 @media (max-width: 599px) {
-  .bagLabel,.location svg:last-child { display: none; }
   .bag { padding-inline: 10px; gap: 6px; }
   .login { padding-inline: 10px; }
   .start { gap: 8px; }
@@ -2155,8 +2220,8 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .end,.end:has(.login) { gap: 4px; }
   .bag,.login { padding-inline: 7px; }
   .login { font-size: 12px; }
-  .themeButton { width: 36px; min-height: 36px; }
-  .themeButton::after { content: ""; position: absolute; inset: -4px 0; } /* keeps the touch area tall */
+  .themeButton,.searchToggle { width: 36px; min-height: 36px; }
+  .themeButton::after,.searchToggle::after { content: ""; position: absolute; inset: -4px 0; } /* keeps the touch area tall */
   .brand { gap: 5px; padding: 5px 9px 5px 5px; font-size: 15px; }
   .brand .logo { width: 24px; height: 24px; }
 }
@@ -2166,7 +2231,7 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .bar .back { gap: 4px; margin: 0; padding-inline: 0; }
 }
 /* The logo stands alone here, so the city keeps its name. */
-@media (max-width: 374px) {
+@media (max-width: 499px) {
   .start .brand { gap: 0; padding: 5px 9px; font-size: 0; }
 }
 /* Only the arrow shows, so the theme button fits beside the checkout title. */
@@ -2174,6 +2239,9 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .bar .back { gap: 0; min-width: 42px; justify-content: start; font-size: 0; }
 }
 @media (max-width: 349px) {
+  /* Only the pin fits beside the search button. Pages name the city in their headings. */
+  .location svg:first-child { display: block; }
+  .location span { display: none; }
   .top nav button { padding-inline: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {

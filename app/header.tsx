@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, MapPin, Search, ShoppingBag, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronDown, MapPin, ShoppingBag, UserRound } from "lucide-react";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { ThemeSwitch } from "./theme-switch";
@@ -43,7 +43,7 @@ export function Header({
   signedIn: boolean;
   open: (signup?: boolean) => void;
   chooseCity: () => void;
-  search: () => void;
+  search: ReactNode;
   home: () => void;
   cart: ReactNode;
 }) {
@@ -80,10 +80,7 @@ export function Header({
         </nav>
 
         <div className="end">
-          <button className="searchLink" onClick={search}>
-            <Search />
-            Search dishes…
-          </button>
+          {search}
           {cart}
           <ThemeSwitch />
           {signedIn ? (

@@ -6,6 +6,7 @@ import { Checkout, type Placed } from "./checkout";
 import type { Actions } from "./discovery";
 import { Explore } from "./explore";
 import { CartButton, CheckoutHeader, Footer, Header, type Tab } from "./header";
+import { HeaderSearch } from "./header-search";
 import { unfinished } from "./history";
 import { Cuisines, Hero, Moods, Picks } from "./landing";
 import { Menu } from "./menu";
@@ -21,6 +22,7 @@ import type { Outcome } from "./preview";
 import { useActiveOrder } from "./use-active-order";
 import { useCart } from "./use-cart";
 import { useChats } from "./use-chats";
+import { useSearch } from "./use-search";
 import { useView, type Filters, type View } from "./use-view";
 import { LiveOrder, Welcome } from "./welcome";
 
@@ -58,6 +60,7 @@ export default function Genie({
   const profile = account?.profile;
   const menus = data?.venues;
   const { view, show, ...url } = useView();
+  const { search, set: setSearch, reset } = useSearch(view, url.filters);
   const selected = menus?.some((r) => r.id === url.restaurant) ? url.restaurant : undefined;
   const venue = menus?.find((r) => r.id === selected);
   const [panel, setPanel] = useState<"cart" | "location">();
@@ -142,10 +145,13 @@ export default function Genie({
     if (next === "Orders") reload();
     setPlaced(undefined);
     show(next, details);
+    setSearch({ q: details?.q ?? "" });
     window.scrollTo(0, 0);
   }
 
   const browse = (filters: Filters = {}) => go("Explore", filters);
+  // On Explore a new search keeps the filters already chosen there.
+  const filters = view === "Explore" ? { ...url.filters, q: search.q.trim() } : {};
 
   function showCart() {
     if (!account) return open();
@@ -327,7 +333,7 @@ export default function Genie({
     cart: current,
     locked,
     change,
-    menu: (restaurant) => go("Explore", { ...url.filters, restaurant }),
+    menu: (restaurant) => go("Explore", { ...filters, restaurant }),
     ask: (text, dish) => send(text, { dish }),
   };
 
@@ -440,7 +446,21 @@ export default function Genie({
           signedIn={!!account}
           open={open}
           chooseCity={() => setPanel("location")}
-          search={() => browse()}
+          search={
+            <HeaderSearch
+              menus={menus}
+              loading={loading || refreshing}
+              search={search}
+              type={(q) => setSearch({ q })}
+              results={(q) => browse({ ...filters, q })}
+              cuisine={(cuisine) => {
+                if (view !== "Explore") return browse({ cuisine });
+                browse({ ...filters, q: "" });
+                setSearch({ cuisine });
+              }}
+              menu={(restaurant) => go("Explore", { ...filters, q: search.q.trim(), restaurant })}
+            />
+          }
           home={home}
           cart={<CartButton count={count} showCart={showCart} />}
         />
@@ -477,8 +497,9 @@ export default function Genie({
             <>
               <div hidden={!!venue}>
                 <Explore
-                  key={JSON.stringify(url.filters)}
-                  initial={url.filters}
+                  search={search}
+                  set={setSearch}
+                  reset={reset}
                   city={city}
                   menus={menus}
                   actions={actions}
@@ -489,7 +510,7 @@ export default function Genie({
                   key={venue.id}
                   venue={venue}
                   actions={actions}
-                  back={() => browse(url.filters)}
+                  back={() => browse(filters)}
                   basket={
                     account ? (
                       basket(true)

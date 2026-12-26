@@ -1,8 +1,9 @@
 "use client";
 
 import { Check, Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { choices, choose, listen, read, show } from "./theme";
+import { useDismiss } from "./use-dismiss";
 
 const options = { light: ["Light", Sun], dark: ["Dark", Moon], system: ["System", Monitor] } as const;
 
@@ -22,18 +23,7 @@ export function ThemeSwitch() {
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const outside = (event: Event) => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("focusin", outside);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("focusin", outside);
-    };
-  }, [open]);
+  useDismiss(box, open, () => setOpen(false));
 
   function close() {
     setOpen(false);
