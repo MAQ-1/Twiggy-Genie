@@ -96,9 +96,9 @@ export function describe({ lines }: Conversation): string {
   const asked = lines.findLast((line) => line.mine && line.text && !reply.test(line.text.trim()))?.text;
   let outcome = "";
   for (let i = lines.length - 1; i >= 0 && !outcome; i--) {
-    const { text = "", updated, mine, suggestion, dishId } = lines[i];
+    const { text = "", updated, mine, suggestion, dishId, placed } = lines[i];
     if (mine) continue;
-    if (text.startsWith("Order placed · ")) outcome = "Order placed";
+    if (placed) outcome = "Order placed";
     else if (updated) {
       const { items } = updated.cart;
       const names = items.slice(0, 2).map((i) => i.quantity + " × " + i.name).join(", ");

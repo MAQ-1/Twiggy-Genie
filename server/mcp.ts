@@ -21,6 +21,8 @@ export const cart = z.object({
   items: z.array(dish.extend({ quantity: z.int().positive() })),
   total: z.int(), etaMinutes: z.int(), address: z.object({ city, line: z.string(), coordinates }),
   warnings: z.array(z.string()), policy,
+  // Rises when the profile or restrictions change, which the revision doesn't show.
+  policyVersion: revision,
 });
 export const preview = cart.extend({
   confirmationId: z.uuid(), expires: z.iso.datetime(), stage: z.enum(["first", "second"]),

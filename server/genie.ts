@@ -77,7 +77,7 @@ type Cart = z.infer<typeof cart>;
 type Preview = z.infer<typeof preview>;
 type Change = z.infer<typeof edit>;
 // What the chat's cart card shows. The browser saves replies, so the address and policy stay out.
-const receipt = cart.omit({ address: true, policy: true });
+const receipt = cart.omit({ address: true, policy: true, policyVersion: true });
 export type CartUpdate = { change: ReturnType<typeof cartChange>; cart: z.infer<typeof receipt> };
 type State = {
   _id: ObjectId;
@@ -130,6 +130,11 @@ type Emit = (event: {
   address?: string;
   // The reply is a yes or no question about the cart. This names what yes does, for a button.
   asks?: string;
+  // This reply placed an order, or turned down the waiting preview.
+  placed?: { orderId: string };
+  declined?: boolean;
+  // The status this reply reports.
+  tracking?: { orderId: string; status: string };
   // The user asked to forget the chat, so the browser drops its copy too.
   forgot?: boolean;
 }) => void;
@@ -315,6 +320,13 @@ export async function turn(
     devanagari.test(text) ||
     (current && state.talk!.hindi && /^(?:\d+|ok(?:ay)?|hmm+|\P{L}*)[.!?]?$/iu.test(text.trim()));
   const say = (line: string, translated?: string) => emit({ text: (hindi && translated) || line });
+  const decline = () =>
+    emit({
+      text: hindi
+        ? "Theek hai. Order place nahi hua. Cart mein koi change nahi hua."
+        : "Okay. No order placed. Your cart is unchanged.",
+      ...((state.pending || confirmation) && { declined: true }),
+    });
   // The chat draws `updated` as a card. The text is what memory and other readers use.
   const showUpdate = (before: Cart, after: Cart) =>
     emit({
@@ -354,7 +366,7 @@ export async function turn(
         if (result.outcome === "placed") {
           await save({ orderId: result.orderId });
           emit({ settings: true });
-          return say("Order placed · " + result.orderId);
+          return emit({ text: "Order placed · " + result.orderId, placed: { orderId: result.orderId } });
         }
       }
     }
@@ -412,11 +424,7 @@ export async function turn(
     if (negative.test(text)) held = undefined;
     if (negative.test(text) && answering)
       return say("No problem. What would you like instead?", "Koi baat nahi. Phir kya khana pasand karenge?");
-    if (negative.test(text))
-      return say(
-        "Okay. No order placed. Your cart is unchanged.",
-        "Theek hai. Order place nahi hua. Cart mein koi change nahi hua.",
-      );
+    if (negative.test(text)) return decline();
     // An approval that names an order only ever leads to a preview when none is waiting.
     const ordering = approves(text) && /\b(?:order|place)\b/i.test(text);
     const yes = affirmative.test(text) || (approves(text) && !ordering);
@@ -698,11 +706,7 @@ export async function turn(
         text,
       );
     // While a preview was waiting, "cancel it" meant that preview, not an earlier order.
-    if (cancel && pending)
-      return say(
-        "Okay. No order placed. Your cart is unchanged.",
-        "Theek hai. Order place nahi hua. Cart mein koi change nahi hua.",
-      );
+    if (cancel && pending) return decline();
     const follow = async (cancel: boolean) => {
       if (!state.orderId) return say("I have no recent Genie order to check.");
       const result = await call(
@@ -710,7 +714,7 @@ export async function turn(
         { orderId: state.orderId },
         z.object({ status: z.string() }),
       );
-      say(state.orderId + " · " + result.status);
+      emit({ text: state.orderId + " · " + result.status, tracking: { orderId: state.orderId, status: result.status } });
     };
     if (
       cancel ||

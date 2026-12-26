@@ -238,8 +238,10 @@ for (const version of ["2025-11-25", "2026-07-28"]) {
       await a.set(revision++, "D2103");
       const stale = await a.call("preview_order", { revision });
       const kept = await a.call("view_cart", { restrictions: { diet: "eggetarian" } });
-      assert.equal(kept.revision, revision);
-      await a.call("view_cart", { restrictions: { allergens: ["nuts"], diet: "jain" } });
+      assert.deepEqual([kept.revision, kept.policyVersion], [revision, stale.policyVersion]);
+      // The revision stays, so this number is how a client learns that the rules changed.
+      const tighter = await a.call("view_cart", { restrictions: { allergens: ["nuts"], diet: "jain" } });
+      assert.deepEqual([tighter.revision, tighter.policyVersion], [revision, stale.policyVersion + 1]);
       await a.place(stale.confirmationId, first, "allergen");
       await a.call("preview_order", { revision }, "allergen");
       await a.call("add_to_cart", { edit: { operation: "remove", revision: revision++, dishId: "all" } });

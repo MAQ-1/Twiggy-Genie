@@ -32,7 +32,6 @@ type Props = {
 };
 
 const previewed = (line: Update) => !!line.confirmation || !!line.preview;
-const ordered = (line: Update) => line.text?.startsWith("Order placed · ");
 
 function Answer({
   line,
@@ -65,8 +64,7 @@ function Answer({
     );
   });
 
-  const placed = ordered(line);
-  const tracking = line.text?.match(/^(?:Order placed · )?([a-f0-9-]{36})(?: · [A-Z_]+)?$/);
+  const order = (line.placed ?? line.tracking)?.orderId;
 
   // An order preview is shown as a card with its own buttons.
   const quote = line.confirmation ? quotes.get(line.confirmation) : undefined;
@@ -91,7 +89,7 @@ function Answer({
             <CartCard update={line.updated} latest={newestCart} menus={menus} actions={actions} open={openCart} />
           )}
           {line.text && !quote && !line.updated && (
-            <Reply text={line.text} offer={line.suggestion} review={previewed(line)} time={line.time} />
+            <Reply text={line.text} order={line.placed ? { ...line.placed, status: "PLACED" } : line.tracking} offer={line.suggestion} review={previewed(line)} time={line.time} />
           )}
           {line.address && <p><MapPin /> {line.address}</p>}
           {cards}
@@ -107,6 +105,7 @@ function Answer({
             latest,
             time,
             revision: actions.cart?.revision,
+            policyVersion: actions.cart?.policyVersion,
             items: actions.cart?.items.length ?? 0,
             outcome: line.confirmation ? outcomes[line.confirmation] : undefined,
           })}
@@ -123,14 +122,14 @@ function Answer({
         </div>
       )}
 
-      {tracking && (
-        <button onClick={() => orders(tracking[1])}>{placed ? "View order" : "Open live tracker"}</button>
+      {order && (
+        <button onClick={() => orders(order)}>{line.placed ? "View order" : "Open live tracker"}</button>
       )}
       {line.orders && (
         <button onClick={() => orders()}>Check Orders</button>
       )}
 
-      {/* Completed activity log — compact, expandable */}
+      {/* What Genie did in this turn — compact, expandable */}
       {line.completedActivities && line.completedActivities.length > 0 && (
         <ActivityLog activities={line.completedActivities} />
       )}
@@ -141,7 +140,7 @@ function Answer({
 export function Thread({ messages, ...props }: Props & { messages: Update[] }) {
   const last = messages.findLastIndex(previewed);
   // Ordering empties the cart, so no card from before it is current.
-  const cart = messages.findLastIndex((line) => line.updated || ordered(line));
+  const cart = messages.findLastIndex((line) => line.updated || line.placed);
   return (
     <AnimatePresence initial={false}>
       {messages.map((line, i) =>

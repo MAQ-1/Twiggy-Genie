@@ -56,7 +56,8 @@ export async function POST(request: NextRequest) {
           const tools = { ...login, session: conversation(login.session, "chat" in data.data ? data.data.chat : undefined) };
           if ("cart" in data.data) {
             const current = await tools.call("view_cart", {}, cart);
-            emit({ cart: current, waiting: await tools.waiting(current.revision) });
+            const [waiting, newest] = await Promise.all([tools.waiting(current.revision), tools.newestOrder()]);
+            emit({ cart: current, waiting, newest });
           } else if ("edit" in data.data) await tools.call("add_to_cart", data.data, cart);
           else if ("track" in data.data)
             emit({

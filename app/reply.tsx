@@ -3,14 +3,12 @@ import { ShoppingBag } from "lucide-react";
 export const stages = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 export const labels = ["Order placed", "Accepted", "Preparing", "Out for delivery", "Delivered"];
 
-export function Reply({ text, offer, review, time }: {
-  text: string; offer?: string; review?: boolean; time?: number;
+export function Reply({ text, order, offer, review, time }: {
+  text: string; order?: { orderId: string; status: string }; offer?: string; review?: boolean; time?: number;
 }) {
   // Keep the complete server message if the response format changes.
-  const tracking = /^([a-f0-9-]{36}) · ([A-Z_]+)$/.exec(text);
-  const placed = /^Order placed · ([a-f0-9-]{36})$/.exec(text);
-  if (tracking || placed) {
-    const status = tracking?.[2] ?? "PLACED";
+  if (order) {
+    const { status } = order;
     const index = stages.indexOf(status);
     if (index >= 0 || status === "CANCELLED") return <div className="tracking">
       <h3><ShoppingBag />{labels[index] ?? "Order cancelled"}</h3>
@@ -18,7 +16,7 @@ export function Reply({ text, offer, review, time }: {
         <li key={label} className={i <= index ? "reached" : ""} aria-current={i === index ? "step" : undefined}>
           {label}
         </li>)}</ol>}
-      <small>Order {tracking?.[1] ?? placed?.[1]}</small>
+      <small>Order {order.orderId}</small>
       {time && <small>Checked at {new Date(time).toLocaleTimeString()}</small>}
     </div>;
   }

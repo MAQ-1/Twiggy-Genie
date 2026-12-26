@@ -3,7 +3,7 @@ import { useState, useEffect, useEffectEvent, useRef } from "react";
 import { ShoppingBag } from "lucide-react";
 import { Chat } from "./chat";
 import { Checkout, type Placed } from "./checkout";
-import type { Actions } from "./discovery";
+import type { Actions, Cart } from "./discovery";
 import { Explore } from "./explore";
 import { CartButton, CheckoutHeader, Footer, Header, type Tab } from "./header";
 import { HeaderSearch } from "./header-search";
@@ -21,6 +21,7 @@ import { Empty, Panel, Skeleton } from "./ui";
 import type { Outcome } from "./preview";
 import { useActiveOrder } from "./use-active-order";
 import { useCart } from "./use-cart";
+import { behind, withSteps } from "./sync";
 import { useChats } from "./use-chats";
 import { useSearch } from "./use-search";
 import { useView, type Filters, type View } from "./use-view";
@@ -78,7 +79,7 @@ export default function Genie({
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
   const [pressed, setPressed] = useState<{ id: string; button: "confirm" | "cancel" }>();
 
-  const { current, stale, waiting, update: setCurrent, refresh } = useCart(account, ended);
+  const { current, stale, waiting, newest, update: setCurrent, refresh } = useCart(account, ended);
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   function working(on: boolean) {
@@ -95,18 +96,23 @@ export default function Genie({
   const { lines: messages, suggestion } = chats.now;
   const { change: setMessages, suggest: setSuggestion } = chats;
 
-  const { active, last } = useActiveOrder(account?.id, data?.orders, ended, (order) =>
+  const { active, last, ...tracker } = useActiveOrder(account?.id, data?.orders, ended, (order) =>
     setToast("Your order from " + order.name + " was delivered"),
   );
-  // Another assistant can place an order too, which empties the cart. Fetch it so it can be tracked.
-  const filled = useRef(false);
-  const emptied = useEffectEvent(() => {
-    if (!running.current) reload();
+  // Another assistant can change the rules or place an order. Menus and orders come with the page, so load it again.
+  // Each cart check repeats this, so stop after a few tries at the same change.
+  const tried = useRef({ change: "", times: 0 });
+  const follow = useEffectEvent((cart: Cart) => {
+    if (!account || loading || refreshing || running.current) return;
+    if (!behind({ policyVersion: cart.policyVersion, newest }, account.version, data?.orders)) return;
+    const change = cart.policyVersion + " " + newest;
+    const times = tried.current.change === change ? tried.current.times : 0;
+    if (times === 3) return;
+    tried.current = { change, times: times + 1 };
+    reload();
   });
   useEffect(() => {
-    if (!current) return;
-    if (filled.current && !current.items.length) emptied();
-    filled.current = current.items.length > 0;
+    if (current) follow(current);
   }, [current]);
 
   useEffect(() => {
@@ -265,26 +271,20 @@ export default function Genie({
           // Update the live activity list for ThinkingPill
           activityMap.set(update.activity.id, update.activity);
           setLiveActivities(Array.from(activityMap.values()));
-          // Activities don't go into the message list during streaming;
-          // they appear as completedActivities on the final answer message.
+          // The message list gets them once the turn is over.
         } else if (update.error || update.text || update.choices) {
           answered = true;
-          // Attach completed activities to the final answer so the log appears
-          const completedActivities = Array.from(activityMap.values()).filter(
-            (a) => a.state === "Completed",
-          );
-          const line = { ...update, time: Date.now(), completedActivities };
+          const line = { ...update, time: Date.now() };
           if (update.forgot) chats.forget([line]);
           else report(line);
-          const order = update.text?.match(/^Order placed · ([a-f0-9-]{36})$/)?.[1];
-          if (order) {
+          if (update.placed) {
             if (answering) settle(answering, "confirmed");
             setPlaced({
-              id: order,
+              id: update.placed.orderId,
               name: quote?.restaurantName ?? "The kitchen",
               total: quote?.total ?? 0,
             });
-          } else if (answering && /No order placed|Order place nahi hua/.test(update.text ?? "")) settle(answering, "cancelled");
+          } else if (answering && update.declined) settle(answering, "cancelled");
           else if (quiet && update.text && !update.review) {
             // A question needs an answer, so show the chat instead of a passing note.
             if (update.text.includes("?")) openChat();
@@ -305,6 +305,7 @@ export default function Genie({
           orders: true,
         });
     } finally {
+      setMessages((lines) => withSteps(lines, [...activityMap.values()]));
       working(false);
       refresh();
     }
@@ -559,8 +560,7 @@ export default function Genie({
               key={url.order}
               orders={data.orders}
               initial={url.order}
-              account={account.id}
-              ended={ended}
+              tracker={tracker}
               again={orderAgain}
               busy={busy || loading}
               browse={() => browse()}

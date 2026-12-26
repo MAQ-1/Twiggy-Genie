@@ -1,14 +1,13 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useState } from "react";
 import { Bike, Check, CircleCheck, CircleX, CookingPot, MapPin, PackageCheck, ReceiptText } from "lucide-react";
 import type { Discovery } from "./page";
 import { labels, stages } from "./reply";
-import { stream } from "./stream";
 import { Empty } from "./ui";
+import { finished, type Tracker } from "./use-active-order";
 
 type Orders = NonNullable<Discovery>["orders"];
 type Session = {
-  account: string;
-  ended: (error: unknown) => boolean;
+  tracker: Tracker;
   // Asks Genie to put a past order back in the cart, as the chat's own Order Again does.
   again: (order: Orders[number]) => void;
   busy: boolean;
@@ -60,48 +59,15 @@ export function Tracking({
     </div>
   );
 }
-function Live({ order, account, ended, again, busy }: Session & { order: Orders[number] }) {
-  const [state, set] = useState("");
-  const [checked, check] = useState("");
-  const [error, fail] = useState("");
-  // Kept apart from polling errors, which the next successful check clears.
-  const [refused, refuse] = useState("");
-  const lost = useEffectEvent((error: unknown) => {
-    if (ended(error)) return;
-    if (cancelling) refuse("Connection lost. Check the status below before cancelling again.");
-    else fail("Could not check this order. Retrying…");
-  });
-  const [cancelling, cancel] = useState(false);
-  const done = ["DELIVERED", "CANCELLED"].includes(state);
+function Live({ order, tracker, again, busy }: Session & { order: Orders[number] }) {
+  const { checked, error, refused, cancelling, watch, cancel } = tracker;
+  const state = checked[order.id]?.status ?? order.status;
+  const done = finished(state);
+  // The shared loop also follows the order on this page.
   useEffect(() => {
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    async function read() {
-      if (!document.hidden || cancelling) {
-        try {
-          await stream(account, { track: order.id, ...(cancelling ? { cancel: true } : {}) }, (event) => {
-            if (stopped) return;
-            if (event.error) (cancelling ? refuse : fail)(event.error);
-            if (event.tracking) {
-              set(event.tracking.status);
-              check(new Date().toLocaleTimeString());
-              fail("");
-            }
-          });
-        } catch (error) {
-          if (!stopped) lost(error);
-        }
-      }
-      if (stopped) return;
-      if (cancelling) cancel(false);
-      else timer = setTimeout(read, 6000);
-    }
-    if (!done) void read();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [account, order.id, cancelling, done]);
+    watch(order.id);
+    return () => watch(undefined);
+  }, [order.id, watch]);
   const cancelled = state === "CANCELLED";
   const now = stages.indexOf(state);
   return (
@@ -111,7 +77,7 @@ function Live({ order, account, ended, again, busy }: Session & { order: Orders[
           <small>
             Order {order.id} • {order.name}
           </small>
-          <h1 aria-live="polite">{cancelled ? "Order cancelled" : (labels[now] ?? (state || "Checking delivery…"))}</h1>
+          <h1 aria-live="polite">{cancelled ? "Order cancelled" : (labels[now] ?? state)}</h1>
         </div>
         {!done && (
           <span className="badge big">
@@ -119,8 +85,8 @@ function Live({ order, account, ended, again, busy }: Session & { order: Orders[
           </span>
         )}
       </div>
-      {refused && <p role="alert">{refused}</p>}
-      {error && <p role="alert">{error}</p>}
+      {refused?.id === order.id && <p role="alert">{refused.text}</p>}
+      {error?.id === order.id && <p role="alert">{error.text}</p>}
       <section className="card">
         {cancelled ? (
           <p>
@@ -147,7 +113,7 @@ function Live({ order, account, ended, again, busy }: Session & { order: Orders[
               ? "Simulated order. Final status."
               : "Simulated order. The status moves on by itself and is checked every few seconds."}
           </small>
-          {checked && <small>Checked at {checked}</small>}
+          {checked[order.id] && <small>Checked at {new Date(checked[order.id].at).toLocaleTimeString()}</small>}
         </div>
       </section>
       <div className="grid two">
@@ -164,15 +130,12 @@ function Live({ order, account, ended, again, busy }: Session & { order: Orders[
             {["PLACED", "ACCEPTED"].includes(state) && (
               <button
                 className="outline danger"
-                disabled={cancelling}
+                disabled={!!cancelling}
                 onClick={() => {
-                  if (window.confirm("Cancel this order from " + order.name + "?")) {
-                    refuse("");
-                    cancel(true);
-                  }
+                  if (window.confirm("Cancel this order from " + order.name + "?")) void cancel(order.id);
                 }}
               >
-                {cancelling ? "Cancelling…" : "Cancel order"}
+                {cancelling === order.id ? "Cancelling…" : "Cancel order"}
               </button>
             )}
           </div>

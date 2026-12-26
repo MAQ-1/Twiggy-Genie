@@ -18,6 +18,10 @@ type Reply = {
   dishId?: string;
   reason?: string;
   waiting?: string | null;
+  newest?: string | null;
+  placed?: { orderId: string };
+  declined?: boolean;
+  tracking?: { orderId: string; status: string };
   updated?: CartUpdate;
 };
 // Fields that live models have filled in without being asked. They must never reach the user's account.
@@ -507,6 +511,28 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
         assert.match((await chat.say("cancel it")).text!, /No order placed/);
         assert.match((await chat.say("where is my order")).text!, /PLACED|ACCEPTED/);
         assert.match((await chat.say("order ko cancel kar dijiye")).text!, /CANCELLED/);
+      },
+    ],
+    [
+      "placing, declining and tracking say so in fields, in English and Hinglish",
+      async (chat) => {
+        const read = async () => (await chat.events({ cart: true })).at(-1)!;
+        assert.equal((await read()).newest, null);
+        for (const [no, yes, where] of [["no", "yes", "where is my order"], ["nahi", "haan kar do", "mera order kahan hai"]]) {
+          await chat.put("D2114", 1, (await db.collection("carts").findOne({ _id: chat.owner }))?.revision ?? 0);
+          let { confirmation } = await chat.say("preview");
+          const refused = (await chat.events({ text: no, confirmation })).filter((e) => e.text);
+          assert.deepEqual(refused.map((e) => [e.declined, e.placed]), [[true, undefined]]);
+          // With no preview waiting, the same word declines nothing.
+          assert(!(await chat.events({ text: no })).some((e) => e.declined));
+          ({ confirmation } = await chat.say("preview"));
+          const reply = (await chat.events({ text: yes, confirmation })).find((e) => e.placed)!;
+          assert.equal(reply.declined, undefined);
+          const { orderId } = reply.placed!;
+          assert(await db.collection<{ _id: string }>("orders").findOne({ _id: orderId, owner: chat.owner }));
+          assert.equal((await read()).newest, orderId);
+          assert.equal((await chat.events({ text: where })).find((e) => e.tracking)?.tracking?.orderId, orderId);
+        }
       },
     ],
     [

@@ -2,17 +2,19 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import type { Cart } from "./discovery";
 import { poll } from "./poll";
 import { stream } from "./stream";
+import { later } from "./sync";
 
 export function useCart(account: { id: string; version: number } | undefined, ended: (e: unknown) => boolean) {
   const [current, setCurrent] = useState<Cart>();
   const [stale, setStale] = useState(false);
   const [waiting, setWaiting] = useState<string>();
+  const [newest, setNewest] = useState<string>();
   const now = useRef(() => {});
   const failed = useEffectEvent((error: unknown) => {
     if (!ended(error)) setStale(true);
   });
   const update = useCallback((next: Cart) => {
-    setCurrent((previous) => (previous && previous.revision > next.revision ? previous : next));
+    setCurrent((previous) => later(previous, next));
     setStale(false);
   }, []);
   const { id, version } = account ?? {};
@@ -28,6 +30,7 @@ export function useCart(account: { id: string; version: number } | undefined, en
           if (event.cart) {
             update(event.cart);
             setWaiting(event.waiting ?? undefined);
+            setNewest(event.newest ?? undefined);
           }
           if (event.error) setStale(true);
         });
@@ -59,5 +62,5 @@ export function useCart(account: { id: string; version: number } | undefined, en
     };
   }, [id, version, update]);
   const refresh = useCallback(() => now.current(), []);
-  return { current, stale, waiting, update, refresh };
+  return { current, stale, waiting, newest, update, refresh };
 }

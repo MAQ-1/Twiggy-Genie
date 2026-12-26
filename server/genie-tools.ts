@@ -127,8 +127,9 @@ export async function genieTools(
     }
   }
   const waiting = (revision: number) => deps.commerce.waiting(owner.userId, revision, owner.version);
+  const newestOrder = () => deps.commerce.newestOrder(owner.userId);
   // Names this login without revealing its cookie, so a conversation ends with it.
   const session = createHash("sha256").update("chat:" + cookie).digest("base64url").slice(0, 22);
-  return { owner, session, call, waiting, browser: (input: object) => api.browser(input, cookie, "genie") };
+  return { owner, session, call, waiting, newestOrder, browser: (input: object) => api.browser(input, cookie, "genie") };
 }
 export type Tools = Awaited<ReturnType<typeof genieTools>>;

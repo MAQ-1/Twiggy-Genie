@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { cardState, cartCard } from "../app/preview";
 
-const quote = { confirmationId: "a", revision: 3, expires: new Date(1000).toISOString() };
-const now = { confirmation: "a", latest: true, revision: 3, time: 0, items: 2 };
+const quote = { confirmationId: "a", revision: 3, policyVersion: 2, expires: new Date(1000).toISOString() };
+const now = { confirmation: "a", latest: true, revision: 3, policyVersion: 2, time: 0, items: 2 };
 
 test("a preview card works only while its own confirmation, cart and time are current", () => {
   assert.deepEqual(cardState(quote, now), { live: true });
   for (const [change, note] of [
     [{ revision: 4 }, /cart changed/],
+    [{ policyVersion: 3 }, /restrictions changed/],
     [{ time: 1000 }, /expired/],
     [{ confirmation: undefined }, /no longer active/],
     [{ confirmation: "b" }, /no longer active/],
@@ -17,6 +18,11 @@ test("a preview card works only while its own confirmation, cart and time are cu
     assert(!state.live && state.retry, String(note));
     assert.match(state.note, note);
   }
+});
+
+test("a preview made just after a rule change works while the page still shows older rules", () => {
+  assert.deepEqual(cardState(quote, { ...now, policyVersion: 1 }), { live: true });
+  assert.deepEqual(cardState(quote, { ...now, policyVersion: undefined }), { live: true });
 });
 
 test("finished, replaced and empty previews never offer another try", () => {

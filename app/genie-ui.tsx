@@ -82,11 +82,11 @@ export function ThinkingPill({ activities }: { activities: Activity[] }) {
   );
 }
 
-/* ─── Completed activity log ─────────────────────────── */
+/* ─── What a turn did ────────────────────────────────── */
 
 export function ActivityLog({ activities }: { activities: Activity[] }) {
-  const done = activities.filter((a) => a.state === "Completed");
-  if (!done.length) return null;
+  if (!activities.length) return null;
+  const missed = activities.filter((a) => a.state === "Failed").length;
   return (
     <motion.details
       className="activityLog"
@@ -95,15 +95,20 @@ export function ActivityLog({ activities }: { activities: Activity[] }) {
       transition={{ duration: 0.3 }}
     >
       <summary>
-        <CheckCircle2 />
-        {done.length} step{done.length > 1 ? "s" : ""} completed
+        {missed ? <AlertTriangle className="missed" /> : <CheckCircle2 />}
+        {activities.length} step{activities.length > 1 ? "s" : ""}{missed ? ", " + missed + " not completed" : " completed"}
         <ChevronDown style={{ width: 11, height: 11, marginLeft: 2 }} />
       </summary>
       <div>
-        {done.map((a, i) => (
+        {activities.map((a, i) => (
           <small key={i} style={{ display: "flex", gap: 4, alignItems: "center", color: "var(--secondary)" }}>
-            <CheckCircle2 style={{ width: 10, height: 10, color: "var(--veg)", flexShrink: 0 }} />
+            {a.state === "Failed" ? (
+              <AlertTriangle className="missed" style={{ width: 10, height: 10, flexShrink: 0 }} />
+            ) : (
+              <CheckCircle2 style={{ width: 10, height: 10, color: "var(--veg)", flexShrink: 0 }} />
+            )}
             {a.label}
+            {a.state === "Failed" && (a.result === "Unavailable" ? " · failed" : " · refused")}
             {a.duration !== undefined && (
               <span style={{ marginLeft: "auto", opacity: 0.6 }}>{a.duration}ms</span>
             )}

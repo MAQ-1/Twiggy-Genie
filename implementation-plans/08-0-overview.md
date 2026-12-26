@@ -1,6 +1,6 @@
 # Phase 8 overview
 
-[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 to 8.4 are complete, the rest is pending
+[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 to 8.5 are complete, the rest is pending
 
 Phase 8 fixes what the audit found, proves what was never proven on the current code, then deploys, measures and submits. The stack, the architecture and the eight tools stay as they are.
 
@@ -14,7 +14,7 @@ Phase 8 fixes what the audit found, proves what was never proven on the current 
 | [8.2 Account isolation and privacy](08-2-account-isolation.md) | P0 | 8.1 | F08–F11, V01–V04 | 30–45 min | [Complete](08-2-account-isolation.md#24-evidence-and-completion-record) |
 | [8.3 Cart transactions](08-3-cart-transactions.md) | P1 | 8.2 | F12, F16, V05 | 25–40 min | [Complete](08-3-cart-transactions.md#24-evidence-and-completion-record) |
 | [8.4 Genie correctness](08-4-genie-correctness.md) | P1 | 8.1, 8.3 | F13–F15, V13–V15 | 40–60 min | [Complete](08-4-genie-correctness.md#24-evidence-and-completion-record) |
-| [8.5 Frontend sync](08-5-frontend-sync.md) | P1 | 8.2, 8.3, 8.4 | F17–F21, F28 | 45–70 min | Pending |
+| [8.5 Frontend sync](08-5-frontend-sync.md) | P1 | 8.2, 8.3, 8.4 | F17–F21, F28 | 45–70 min | [Complete](08-5-frontend-sync.md#24-evidence-and-completion-record) |
 | [8.6 MCP and integration](08-6-mcp-integration.md) | P0 | 8.1–8.5 | V06–V12, V16 | 30–45 min | Pending |
 | [8.7 Evaluation harness](08-7-eval-harness.md) | P1 | 8.6 | F22–F25 | 20–30 min | Pending |
 | [8.8 Regression and release candidate](08-8-regression.md) | P1 | 8.1–8.7 | V17, V18 | 45–75 min | Pending |
@@ -200,7 +200,7 @@ A later failure reopens the subphase that owns it and pauses everything after it
 - [x] No account can see another's data, in the server or the page · 8.2
 - [x] Failed cart changes leave the cart alone · 8.3
 - [x] Long chats, unavailable food and combined conditions behave · 8.4
-- [ ] The page follows changes made by other clients · 8.5
+- [x] The page follows changes made by other clients · 8.5
 - [ ] All Atlas suites pass with none skipped · 8.6
 - [ ] Evaluation cost, scoring and provenance are right · 8.7
 - [ ] A clean copy installs, builds and passes on Node 24 · 8.8

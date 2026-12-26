@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 export function Logo() {

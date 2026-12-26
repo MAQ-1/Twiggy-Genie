@@ -7,6 +7,8 @@ import { own } from "../app/own";
 import { poll } from "../app/poll";
 import type { Update } from "../app/stream";
 import { greeting, keeping } from "../app/greeting";
+import { behind, later, withSteps } from "../app/sync";
+import type { Activity } from "../server/genie-tools";
 
 test("polls never overlap, survive failures and rerun when asked during a run", async (t) => {
   let running = 0;
@@ -50,6 +52,37 @@ const step = (state: "Running" | "Completed"): Update => ({
 });
 
 const chat = (lines: Update[], at = Date.now(), suggestion?: string): Conversation => ({ id: randomUUID(), at, lines, suggestion });
+
+test("an overtaken cart answer never replaces a later one", () => {
+  const cart = (revision: number, policyVersion: number) => ({ revision, policyVersion });
+  const shown = cart(3, 2);
+  assert.equal(later(undefined, shown), shown);
+  for (const next of [cart(3, 2), cart(4, 2), cart(3, 3), cart(4, 3)]) assert.equal(later(shown, next), next);
+  for (const next of [cart(2, 2), cart(3, 1), cart(2, 1)]) assert.equal(later(shown, next), shown);
+});
+
+test("the page reloads for newer rules, an unknown order or missing data, and otherwise not", () => {
+  const orders = [{ id: "a" }];
+  assert.equal(behind({ policyVersion: 1, newest: "a" }, 1, orders), false);
+  assert.equal(behind({ policyVersion: 1 }, 1, []), false);
+  // An answer from before the last save.
+  assert.equal(behind({ policyVersion: 1 }, 2, []), false);
+  assert.equal(behind({ policyVersion: 2 }, 1, orders), true);
+  assert.equal(behind({ policyVersion: 1, newest: "b" }, 1, orders), true);
+  assert.equal(behind({ policyVersion: 1 }, 1, undefined), true);
+});
+
+test("a turn shows its steps once, on its last line, with the failed ones", () => {
+  const steps = (["Completed", "Failed", "Running"] as const).map((state, id): Activity => ({ id, name: "view_cart", label: "Checking your cart", state }));
+  const lines: Update[] = [{ text: "checkout", mine: true }, { text: "One" }, { text: "Two" }];
+  const after = withSteps(lines, steps);
+  assert.deepEqual(after.map((line) => line.completedActivities?.map((a) => a.state)), [undefined, undefined, ["Completed", "Failed"]]);
+  assert.equal(withSteps(lines, []), lines);
+  assert.equal(withSteps(lines, [steps[2]]), lines);
+  // No reply arrived, so there is no line to put them on.
+  assert.equal(withSteps(lines.slice(0, 1), steps).length, 1);
+  assert.deepEqual(withSteps([], steps), []);
+});
 
 test("a saved chat belongs to one account and flags an interrupted reply", () => {
   const storage = memory();
@@ -163,7 +196,9 @@ test("the summary says what was asked and what came of it, not the last button p
   const updated = { change: "added", cart: { items } } as unknown as Update["updated"];
   assert.equal(describe(chat([asked, offer, { text: "add it", mine: true }, { text: "Cart updated", updated }])),
     "“something spicy under 300” • 2 × Idli, 2 × Vada and 1 more in your cart");
-  assert.match(describe(chat([asked, { text: "Confirm order", mine: true }, { text: "Order placed · " + randomUUID() }])), /300” • Order placed$/);
+  assert.match(describe(chat([asked, { text: "Confirm order", mine: true }, { text: "Order placed", placed: { orderId: randomUUID() } }])), /300” • Order placed$/);
+  // A chat saved before that field existed still reads.
+  assert.equal(describe(chat([asked, { text: "Order placed · " + randomUUID() }])), "“something spicy under 300”");
   assert.match(describe(chat([asked, { text: "Here are 3 options. Which one should I add?\n1. Rasmalai · ₹90 · A\n2. Chikki · ₹80 · B\n3. Custard · ₹70 · C" }])),
     /Suggested Rasmalai, Chikki and 1 more$/);
   assert.equal(describe(chat([{ text: "hi", mine: true }, { text: "Hello!" }])), "Pick up where you left off");

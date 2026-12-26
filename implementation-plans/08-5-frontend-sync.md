@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-Frontend integration and state synchronization. **Pending.** Nothing here is implemented.
+Frontend integration and state synchronization. **Complete locally, 2026-12-26.** See the [record](#24-evidence-and-completion-record). Sections 3 to 7 describe the code before the fixes.
 
 ## 2. Objective
 
@@ -75,14 +75,14 @@ Keep polling. A push channel is optional (see 23).
 
 ## 11. Checklist
 
-- [ ] **Verify** · Entry conditions in section 19
-- [ ] **Fix** · F17 `policyVersion` in the cart output, cart hook and preview card
-- [ ] **Fix** · F20 typed placement and decline events
-- [ ] **Fix** · F19 new orders from other clients appear
-- [ ] **Fix** · F18 one status loop per order
-- [ ] **Fix** · F21 each step shown once, failures included
-- [ ] **Fix** · F28 unused import, so lint is clean
-- [ ] **Regress** · Cart card, chat continuity, delivery toast, cancel and offline behaviour
+- [x] **Verify** · Entry conditions in section 19
+- [x] **Fix** · F17 `policyVersion` in the cart output, cart hook and preview card
+- [x] **Fix** · F20 typed placement and decline events
+- [x] **Fix** · F19 new orders from other clients appear
+- [x] **Fix** · F18 one status loop per order
+- [x] **Fix** · F21 each step shown once, failures included
+- [x] **Fix** · F28 unused import, so lint is clean
+- [x] **Regress** · Cart card, chat continuity, delivery toast, cancel and offline behaviour
 
 ## 12. Edge cases and failures
 
@@ -163,11 +163,50 @@ Redesign, a push channel (G3, SSE or WebSocket), a second state library, voice, 
 
 ## 24. Evidence and completion record
 
-- Entry: _pending_
-- Reproductions before the fix: _pending_
-- Tests and browser results: _pending_
-- Checks not run, and why: _pending_
-- Completion (date, revision, reviewer): _pending_
+**Entry, 2026-12-26, 52c38e4, Node 24.24.0, Windows 11.** The 8.4 checklist and record are complete. Lint (F28 warning only), types, build and the Delhi replay passed. `VERIFY_ATLAS=1 npm test`: 272 passed, 0 failed, 0 skipped.
+
+**Before the fixes.** The same Edge script ran on the old build. The preview still looked live 12 s after an allergy was added over `/mcp` (F17). One order got 6 status requests in 18.5 s (F18). An order placed elsewhere with an empty cart didn't appear within 12 s (F19). A refused step wasn't listed (F21). F20 follows from the code: the old text matches did work for today's English and Hinglish wording.
+
+**Changes**
+- **F17.** Every cart from `/mcp` now has `policyVersion`. Previews in the chat and on the checkout page turn off when it is newer than theirs. The note says "Your profile or restrictions changed", because address and budget changes raise it too. Menus and the account load again, at most three times for one change.
+- **F18.** `useActiveOrder` owns every status, the last check, errors and cancelling. It has one loop. When the tracking page shows an older unfinished order, the loop checks that one and the newest. A late answer can't undo a final status.
+- **F19.** The cart check returns the newest order ID. An unknown one loads the orders again.
+- **F20.** Replies carry `placed`, `declined` and `tracking`. No text is matched to decide order state.
+- **F21.** A turn's steps go on its last line once it ends. Refused and failed steps are listed and marked.
+- **F28.** Unused import removed.
+
+**Tests.** 5 new: the preview card, overtaken carts, when the page reloads, steps per turn, and typed fields in English and Hinglish. The MCP test, in both protocol versions, checks that `policyVersion` rises while the revision stays. One expectation changed: a chat summary now takes "Order placed" from the field.
+
+| Manual check | Result, Edge on the production build |
+|---|---|
+| 1. Allergy added over MCP | Preview off after 5.7 s, menus updated after 5.9 s, one reload |
+| 2. Order placed by another client, web cart empty | Appeared after 4.5 s |
+| 3. Tracking page | 3 requests in 18.5 s, one every 6 s |
+| 4. Place and decline, English and Hinglish | Cards and the checkout page behave the same |
+| Two orders, late cancel, cancel in time | Passed |
+
+The second client in these checks was a script calling `/mcp` with a personal token. Inspector's own client (0.15.0, already installed) separately listed the eight tools and accepted the new field, using an eval token.
+
+**Exit, 2026-12-26, uncommitted changes on 52c38e4, Node 24.24.0**
+
+| Check | Result |
+|---|---|
+| Lint | 0 errors, 0 warnings |
+| Types, build | Passed |
+| All test files with `VERIFY_ATLAS=1` | 277 passed, 0 failed, 0 skipped |
+| `npm run test:conversation` | Passed, zero orders |
+| Edge, 7.9, 7.10, 8.2, 8.3 and 8.4 journeys | Passed |
+
+The test files ran as four processes at once. A first try at running all the browser journeys together ran out of memory and hit the sign-up limit. They passed when run two at a time. Test accounts removed.
+
+**Known limits**
+- A change shows at the next cart check, so allow about 6 seconds.
+- Order buttons in chats saved before this change show only as text. Orders still lists those orders.
+- `npm run eval` now expects `policyVersion`, so run it only after 8.9 deploys.
+
+**Not run:** live model replies, `npm run eval`, the Inspector web page, ten minutes asleep in a real browser, Firefox, Safari, real phones. No model spending.
+
+**Completion:** 2026-12-26. Awaiting user review and commit.
 
 ## 25. Next
 

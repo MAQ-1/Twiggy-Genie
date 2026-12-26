@@ -1,20 +1,21 @@
 import { useEffect, useState } from "react";
 import { Banknote, CircleCheck, MapPin, ShieldCheck } from "lucide-react";
-import { allergenLabel, diet, type Actions, type Venues } from "./discovery";
+import { allergenLabel, diet, type Actions, type Cart, type Venues } from "./discovery";
 import { Budget, Lines, type Review } from "./orders";
+import { changedRules, outdated } from "./preview";
 import { Empty } from "./ui";
 
 export type Placed = { id: string; name: string; total: number };
 
 function Approval({
   quote,
-  revision,
+  cart,
   busy,
   preview,
   answer,
 }: {
   quote: Review;
-  revision?: number;
+  cart: Cart;
   busy: boolean;
   preview: () => void;
   answer: (text: "yes" | "no") => void;
@@ -24,10 +25,11 @@ function Approval({
     const timer = setTimeout(() => expire(true), Math.max(0, Date.parse(quote.expires) - Date.now()));
     return () => clearTimeout(timer);
   }, [quote]);
-  if (expired || revision !== quote.revision)
+  const ruled = outdated(quote, cart.policyVersion);
+  if (expired || ruled || cart.revision !== quote.revision)
     return (
       <>
-        <p role="alert">{expired ? "This preview expired." : "Your cart changed."}</p>
+        <p role="alert">{expired ? "This preview expired." : ruled ? changedRules : "Your cart changed."}</p>
         <button className="wide" disabled={busy} onClick={preview}>
           Get fresh preview
         </button>
@@ -190,7 +192,7 @@ export function Checkout({
               <Approval
                 key={quote.confirmationId}
                 quote={quote}
-                revision={cart.revision}
+                cart={cart}
                 busy={busy || actions.locked}
                 preview={preview}
                 answer={answer}

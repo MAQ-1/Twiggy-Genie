@@ -15,6 +15,12 @@ export type Update = {
   reason?: string;
   orders?: boolean;
   waiting?: string | null;
+  /** The user's newest order, sent with each cart check. */
+  newest?: string | null;
+  /** This reply placed an order. */
+  placed?: { orderId: string };
+  /** This reply turned down the waiting preview. */
+  declined?: boolean;
   step?: string;
   cart?: Cart;
   /** Genie changed the cart in this reply. */
@@ -30,7 +36,7 @@ export type Update = {
   address?: string;
   suggestion?: string;
   settings?: boolean;
-  /** Activities completed during this turn, attached to the final answer message. */
+  /** The turn's finished steps, failed ones included, on its last line only. */
   completedActivities?: Activity[];
 };
 // The session ended, or another tab signed in to a different account.

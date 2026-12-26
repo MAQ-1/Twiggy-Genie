@@ -192,6 +192,11 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     return rows.map(({ _id, placed, cancelled, snapshot }) => ({ id: _id, placed, status: status(placed, cancelled, now()), snapshot }));
   }
 
+  async function newestOrder(owner: ObjectId) {
+    const order = await orders.findOne({ owner }, { sort: { placed: -1 }, projection: { _id: 1 } });
+    return order?._id ?? null;
+  }
+
   async function cancelOrder(owner: ObjectId, orderId: string) {
     const result = await orders.updateOne({ _id: z.uuid().parse(orderId), owner, cancelled: false,
       placed: { $gt: new Date(now() - 45000) } }, { $set: { cancelled: true } });
@@ -202,5 +207,5 @@ export function checkout(db: Db, now = Date.now, prefix = "") {
     return { orderId, status: "CANCELLED" as const };
   }
 
-  return { addToCart, viewCart, previewOrder, waiting, review, placeOrder, trackOrder, pastOrders, cancelOrder };
+  return { addToCart, viewCart, previewOrder, waiting, review, placeOrder, trackOrder, pastOrders, newestOrder, cancelOrder };
 }

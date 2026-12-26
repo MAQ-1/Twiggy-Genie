@@ -1540,6 +1540,7 @@ main > .note { padding-top: 10px; }
 }
 .activityLog summary::-webkit-details-marker { display: none; }
 .activityLog summary svg { width: 11px; height: 11px; color: var(--veg); }
+.activityLog svg.missed { color: var(--error); }
 .activityLog > div {
   margin-top: 4px;
   padding: 8px 10px;
