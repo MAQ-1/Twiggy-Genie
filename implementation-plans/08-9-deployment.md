@@ -230,6 +230,21 @@ Checks on Node 24.24.0: lint, types, build, 322 tests with `VERIFY_ATLAS=1` and 
 
 Limits: "some are vegetarian" gives no number, so half the group gets vegetarian food. Diets of part of a group are used by group plans only, not by single suggestions.
 
+**Swapping in the suggested dish, 2026-12-27, uncommitted on b346f96.** The user asked for it. "Swap my cart item with the suggested item" got "Which dish do you mean?", because a swap needed two dish names or the word milder.
+
+| Situation | Now |
+|---|---|
+| One cart dish and a suggestion | Swapped at once, keeping the quantity, and the updated cart is shown |
+| Several cart dishes, unclear which | Asks which one. A name or number answers it. "Yes" does not |
+| Nothing suggested | Shows up to three dishes from the same restaurant that fit the rules |
+| Empty cart | Says so and offers to add the dish |
+| Another restaurant | Explains and asks before replacing the cart |
+| Over the price limit | Asks for a new limit |
+
+New: `server/swap.ts` and `tests/swap.test.ts`. The commerce service, MCP tools and model prompt are unchanged. Placing an order still needs a preview and a yes.
+
+Checks on Node 24.24.0: lint, types, build, 333 tests with `VERIFY_ATLAS=1` and none skipped, the Delhi replay, and 159 of 159 benchmark cases without a model. **Not run:** real-model calls and browser journeys. The new chat tests failed before the change.
+
 **Read-only live checks, 2026-12-27**
 
 | Check | Result |

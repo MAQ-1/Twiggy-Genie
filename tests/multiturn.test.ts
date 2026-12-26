@@ -86,6 +86,7 @@ const script: Record<string, Scripted> = {
   "I want chicken but make it vegetarian, very spicy but zero spice": { action: "clarify", reply: "Got it — veg, but do you want it really spicy or with no spice at all?" },
   "Mysore Masala Dosa, not too spicy": { action: "add", dish: "Mysore Masala Dosa" },
   "scrap that please": { action: "cancel" },
+  "hmm I think you should swap the thing I have with the one you suggested": { action: "swap", dish: "thing", to: "one you suggested" },
   "swap one Mysore Masala Dosa for Medu Vada (Special)": { action: "swap", dish: "Mysore Masala Dosa", to: "Medu Vada (Special)", quantity: 1 },
 };
 
@@ -772,6 +773,127 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       // "It" is now the dish that was just swapped in.
       await chat.say("make it two");
       assert.deepEqual(await chat.lines(), [line("D2114", 2), line("D2124", 2)]);
+    }],
+    ["the only cart dish is swapped for the suggested one without asking again", {}, async (chat) => {
+      for (const [text, quantity] of [
+        ["swap my cart item with the suggested item", 2], ["replace it with this", 2], ["can you change it to that one?", 1], ["swap it", 3],
+      ] as const) {
+        await chat.post({ edit: { operation: "remove", dishId: "all" } });
+        await chat.post({ edit: { operation: "set", dishId: "D2114", quantity } });
+        await chat.post({ dish: "D2124" });
+        const reply = await chat.say(text);
+        assert.match(reply, /^Cart updated\n[^]*Medu Vada \(Special\)/, text);
+        assert.deepEqual(await chat.lines(), [{ dishId: "D2124", quantity }], text);
+      }
+      // A swap is never an order. That still needs a preview and a yes.
+      assert.match(await chat.say("yes"), /Nothing changed/);
+      await chat.say("checkout");
+      assert(chat.shown().confirmation);
+      assert.equal(await chat.orders(), 0);
+    }],
+    ["with several dishes in the cart, Genie asks which one to replace", {}, async (chat) => {
+      const line = (dishId: string, quantity: number) => ({ dishId, quantity });
+      const cart = [line("D2114", 2), line("D2118", 1)];
+      const put = async () => {
+        await chat.post({ edit: { operation: "set_many", clear: true, lines: cart } });
+        await chat.post({ dish: "D2124" });
+      };
+      await put();
+      assert.match(await chat.say("replace my item with this"), /^Which dish should I replace\?\n1\. Mysore Masala Dosa \(Regular\)\n2\. Masala Dosa \(Large\)$/);
+      assert.deepEqual(await chat.lines(), cart);
+      // "Yes" picks neither, and must not add the dish instead.
+      assert.match(await chat.say("yes"), /^Which dish should I replace\?/);
+      assert.deepEqual(await chat.lines(), cart);
+      await chat.say("the second one");
+      assert.deepEqual(await chat.lines(), [line("D2114", 2), line("D2124", 1)]);
+      await put();
+      await chat.say("swap one with this");
+      await chat.say("Mysore Masala Dosa");
+      assert.deepEqual(await chat.lines(), [line("D2114", 1), line("D2118", 1), line("D2124", 1)]);
+      // Tapping another dish while Genie waits for the answer still shows that dish.
+      await put();
+      await chat.say("replace it with this");
+      await chat.post({ dish: "D2124" });
+      assert.equal(chat.shown().dishId, "D2124");
+      // A dish picked from a list is remembered while Genie asks what it replaces.
+      await chat.say("Show me three vegetarian South Indian dishes");
+      const local = (await dishes(chat.shown().choices!)).map((d) => d.restaurant_id === "R085" && !cart.some((l) => l.dishId === d.id));
+      const [first] = await dishes(chat.shown().choices!);
+      assert.match(await chat.say("replace my item with the first one"), /^Which dish should I replace\?/);
+      const answer = await chat.say("Mysore Masala Dosa");
+      if (local[0]) assert.deepEqual(await chat.lines(), [line("D2118", 1), line(first.id, 2)]);
+      else assert(answer.includes(first.name), answer);
+      // Naming the dish needs no question.
+      await put();
+      await chat.say("replace the mysore masala dosa with that one");
+      assert.deepEqual(await chat.lines(), [line("D2118", 1), line("D2124", 2)]);
+      await put();
+      assert.match(await chat.say("replace the butter chicken with this"), /isn’t in your cart[^]*Which dish should I replace/);
+      await chat.say("no");
+      assert.deepEqual(await chat.lines(), cart);
+    }],
+    ["a swap with nothing suggested shows options from the same restaurant first", {}, async (chat) => {
+      await chat.post({ edit: { operation: "set", dishId: "D2114", quantity: 2 } });
+      assert.match(await chat.say("swap my cart item"), /^What should replace Mysore Masala Dosa \(Regular\)\?\n1\. /);
+      const ids = chat.shown().choices!;
+      const [old, ...options] = await dishes(["D2114", ...ids]);
+      assert(options.length > 1 && options.every((d) => d.restaurant_id === old.restaurant_id && d.id !== old.id));
+      assert.deepEqual(await chat.lines(), [{ dishId: "D2114", quantity: 2 }]);
+      await chat.say("the second one");
+      assert.deepEqual(await chat.lines(), [{ dishId: ids[1], quantity: 2 }]);
+    }],
+    ["a swap with an empty cart offers to add the dish instead", {}, async (chat) => {
+      await chat.post({ dish: "D2124" });
+      assert.match(await chat.say("swap my cart item with this"), /cart is empty[^]*add Medu Vada \(Special\)/);
+      assert.deepEqual(await chat.lines(), []);
+      await chat.say("yes");
+      assert.deepEqual(await chat.lines(), [{ dishId: "D2124", quantity: 1 }]);
+      await chat.say("clear my cart");
+      chat.refresh();
+      assert.match(await chat.say("replace it with this"), /cart is empty[^]*Which dish/);
+    }],
+    ["a swap to another restaurant explains and asks before clearing the cart", {}, async (chat) => {
+      const cart = [{ dishId: "D2114", quantity: 2 }, { dishId: "D2118", quantity: 1 }];
+      await chat.post({ edit: { operation: "set_many", lines: cart } });
+      await chat.say("suggest me something sweet");
+      const [sweet] = await dishes([chat.shown().dishId!]);
+      assert.notEqual(sweet.restaurant_id, "R085");
+      const reply = await chat.say("replace the mysore masala dosa with this");
+      assert.match(reply, /can only come from one restaurant\. Replace your cart with 2 × /);
+      assert.deepEqual(await chat.lines(), cart);
+      await chat.say("yes");
+      assert.deepEqual(await chat.lines(), [{ dishId: sweet.id, quantity: 2 }]);
+    }],
+    ["a swap over the price limit waits for a new limit", {}, async (chat) => {
+      const cart = [{ dishId: "D2114", quantity: 1 }];
+      await chat.post({ edit: { operation: "set", dishId: "D2114", quantity: 1 } });
+      const [old] = await dishes(["D2114"]);
+      const menu = await db.collection<Dish>("dishes").find({ restaurant_id: old.restaurant_id }).toArray();
+      const dear = menu.filter((d) => d.price > old.price).sort((a, b) => b.price - a.price)[0];
+      await chat.post({ dish: dear.id });
+      // Another client sets the limit while the dearer dish is on screen.
+      await chat.restrict({ price: { value: dear.price - 1, inclusive: true } });
+      assert.match(await chat.say("swap it with this"), new RegExp("₹" + dear.price + " exceeds your ₹" + (dear.price - 1) + " limit"));
+      assert.deepEqual(await chat.lines(), cart);
+      await chat.say(String(dear.price));
+      assert.deepEqual(await chat.lines(), [{ dishId: dear.id, quantity: 1 }]);
+    }],
+    ["a swap can't bring in a dish the user has since become unable to eat", {}, async (chat) => {
+      await chat.post({ edit: { operation: "set", dishId: "D2114", quantity: 2 } });
+      const [old] = await dishes(["D2114"]);
+      const menu = await db.collection<Dish>("dishes").find({ restaurant_id: old.restaurant_id }).toArray();
+      const risky = menu.find((d) => d.id !== old.id && d.allergens.some((a) => !old.allergens.includes(a)))!;
+      await chat.post({ dish: risky.id });
+      await chat.restrict({ allergens: [risky.allergens.find((a) => !old.allergens.includes(a))!] });
+      await chat.say("swap it with this");
+      assert.match(chat.shown().error!, /conflicts with your restrictions/);
+      assert.deepEqual(await chat.lines(), [{ dishId: "D2114", quantity: 2 }]);
+    }],
+    ["a swap only the model understands still uses the suggested dish", {}, async (chat) => {
+      await chat.post({ edit: { operation: "set", dishId: "D2114", quantity: 2 } });
+      await chat.post({ dish: "D2124" });
+      await chat.say("hmm I think you should swap the thing I have with the one you suggested");
+      assert.deepEqual(await chat.lines(), [{ dishId: "D2124", quantity: 2 }]);
     }],
     ["“instead” only replaces a cart dish it was compared with", {}, async (chat) => {
       await chat.post({ edit: { operation: "set", dishId: "D2118", quantity: 2, revision: 0 } });

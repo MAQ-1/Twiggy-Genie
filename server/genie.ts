@@ -48,6 +48,7 @@ import {
 } from "./replies";
 import { maxQuantity, restarts, type edit } from "./cart";
 import { checkout } from "./checkout";
+import { swapRequest, swapsForOffer, type Swap } from "./swap";
 import {
   affirmative,
   allergenWords,
@@ -97,7 +98,10 @@ type State = {
   proposal?: Change;
   needs?: number;
   // Dishes Genie listed when it asked "Which option do you want?".
-  options?: { dishes: Option[]; quantity: number; revision: number; fresh?: boolean };
+  // `over` is the cart dish the chosen one replaces.
+  options?: { dishes: Option[]; quantity: number; revision: number; fresh?: boolean; over?: string };
+  // Genie asked which of these cart dishes to replace.
+  swap?: { lines: string[]; quantity?: number; pick?: number; other?: boolean; revision: number };
   // The dish the last chat edit changed, for "one more".
   focus?: { id: string; revision: number };
   // The last search, so "below 300" or "something else" continues it.
@@ -231,6 +235,13 @@ export function followUp(text: string): Request | undefined {
     };
 }
 
+const plainName = (name: string) => singular(name).replace(/[()]|\b(?:a|an|the|some) /g, "").replace(/\s+/g, " ");
+// "Veg biryani" is Veg Dum Biryani too, so every word has to appear but not side by side.
+function nameHas(name: string, part: string) {
+  const whole = plainName(name).split(" ");
+  return plainName(name).includes(plainName(part)) || plainName(part).split(" ").every((word) => whole.includes(word));
+}
+
 type Counts = { items: Pick<Cart["items"][number], "id" | "quantity">[] };
 // A swap both adds and removes, so it counts as a change.
 export function cartChange(before: Counts, after: Counts) {
@@ -263,7 +274,8 @@ export async function turn(
 ) {
   // "Clear my cart and add this" reads as "add this" to an empty cart. The edit itself then replaces everything at once.
   const original = text;
-  const fresh = newCart(text);
+  const swapping = swapRequest(text);
+  const fresh = swapping ? undefined : newCart(text);
   if (fresh) text = fresh;
   const db = database(),
     store = db.collection<State>("genie");
@@ -284,7 +296,7 @@ export async function turn(
     { ...key, $or: [{ until: { $exists: false } }, { until: { $lt: new Date() } }] },
     {
       $set: { lock, until: new Date(Date.now() + 60000) },
-      $unset: { pending: "", proposal: "", needs: "", suggestion: "", options: "", plan: "", open: "" },
+      $unset: { pending: "", proposal: "", needs: "", suggestion: "", options: "", swap: "", plan: "", open: "" },
     },
     { returnDocument: "before" },
   );
@@ -292,7 +304,7 @@ export async function turn(
   // Signing in again or starting afresh begins a new conversation. Orders and the daily limit belong to the account.
   const talking = state.talk?.session === session;
   if (state.talk && !talking) {
-    for (const key of ["pending", "proposal", "needs", "suggestion", "options", "focus", "search", "seen", "plan", "party", "open"] as const)
+    for (const key of ["pending", "proposal", "needs", "suggestion", "options", "swap", "focus", "search", "seen", "plan", "party", "open"] as const)
       delete state[key];
     // The lock above cleared the rest. Left stored, these would look current from the next message on.
     await store.updateOne({ ...key, lock }, { $unset: { focus: "", search: "", seen: "", party: "" } });
@@ -565,6 +577,87 @@ export async function turn(
           dish + " add karun? ₹" + total + " hoga.\n“yes” ya “no” likhein.",
       );
     };
+    type Line = Cart["items"][number];
+    const linesNamed = (name: string) => {
+      const found = c.items.filter((i) => nameHas(i.name, name));
+      // "Masala Dosa" is also part of Mysore Masala Dosa.
+      const same = (short: boolean) => found.filter((i) => plainName(short ? i.name.replace(/ \([^)]*\)$/, "") : i.name) === plainName(name));
+      return [same(false), same(true), found].find((list) => list.length) ?? [];
+    };
+    const askWhichLine = async (lines: Line[], want: Swap, note = "") => {
+      const { quantity, pick, other } = want;
+      await save({
+        swap: { lines: lines.map((i) => i.id), ...(quantity && { quantity }), ...(pick !== undefined && { pick }), ...(other && { other }), revision: c.revision },
+        // The chosen place only means something beside its list.
+        ...(pick !== undefined && listed && { options: listed }),
+      });
+      const list = lines.map((i, n) => n + 1 + ". " + i.name).join("\n");
+      say(note + "Which dish should I replace?\n" + list, note + "Kaunsi dish badlun?\n" + list);
+    };
+    // The user already said to swap, so this asks nothing unless the cart would be cleared or a limit is in the way.
+    const swapTo = async (line: Line, d: Omit<Option, "name"> & { name?: string }, quantity = line.quantity) => {
+      if (d.id === line.id) return say(line.name + " is already in your cart. Which dish would you like instead?", line.name + " pehle se cart mein hai. Uski jagah kya chahiye?");
+      if (quantity > line.quantity)
+        return say("Your cart has only " + line.quantity + " × " + line.name + ". Nothing changed.", "Cart mein sirf " + line.quantity + " × " + line.name + " hai. Kuch change nahi hua.");
+      if (d.restaurantId !== c.restaurantId) return await askToReplace(d, quantity);
+      const edit: Change = { operation: "swap", revision: c.revision, dishId: line.id, replacement: d.id, quantity };
+      const total = c.total + (d.price - line.price) * quantity;
+      if (!within(total, c.policy.limits.price)) return await overLimit(edit, total);
+      if (await apply(edit)) updated();
+    };
+    const overLimit = async (edit: Change, total: number) => {
+      await save({ proposal: edit, needs: total });
+      const cap = c.policy.limits.price?.value;
+      say(
+        "₹" + total + " exceeds your ₹" + cap + " limit. What new limit should I use?",
+        "₹" + total + " aapki ₹" + cap + " limit se zyada hai. Nayi limit kitni rakhun?",
+      );
+    };
+    // With no dish on screen to swap in, show some that would fit in the same cart.
+    const swapOptions = async (line: Line, quantity = line.quantity) => {
+      const { restaurant } = await call("get_menu", { restaurantId: c.restaurantId }, z.object({ restaurant: menu }));
+      if (!restaurant.is_open) return say(c.restaurantName + " isn’t taking orders right now. Your cart is unchanged.");
+      const { limits } = c.policy;
+      const dishes = restaurant.dishes
+        .filter((d) => !c.items.some((i) => i.id === d.id) && !refusal(c.policy, d) && inTime(d.etaMinutes, limits.minutes) &&
+          within(c.total + (d.price - line.price) * quantity, limits.price))
+        .sort((a, b) => relatedness(line.name, b.name) - relatedness(line.name, a.name) || b.rating - a.rating || a.price - b.price)
+        .slice(0, 3);
+      if (!dishes.length)
+        return say(
+          "Nothing else at " + c.restaurantName + " fits your restrictions. Your cart is unchanged.",
+          c.restaurantName + " mein aur kuch aapki restrictions mein nahi hai. Cart mein koi change nahi hua.",
+        );
+      showing.push(...dishes.map((d) => shown(d, restaurant)));
+      emit({ choices: dishes.map((d) => d.id) });
+      await save({ options: { dishes: dishes.map((d) => ({ id: d.id, name: d.name, price: d.price, restaurantId: restaurant.id })), quantity, revision: c.revision, over: line.id } });
+      const list = dishes.map((d, i) => i + 1 + ". " + d.name + " · ₹" + d.price).join("\n");
+      say("What should replace " + line.name + "?\n" + list, line.name + " ki jagah kya chahiye?\n" + list);
+    };
+    const swapIn = async (want: Swap) => {
+      const offer = !want.other && currentSuggestion(state.suggestion, replyTo, c.revision) ? state.suggestion : undefined;
+      if (!c.items.length) {
+        if (!offer?.name)
+          return say("Your cart is empty, so there’s nothing to swap. Which dish should I add?", "Aapka cart khali hai, isliye badalne ko kuch nahi hai. Kaunsi dish add karun?");
+        // The next "yes" answers this question.
+        held = { ...offer, carried: false };
+        return say(
+          "Your cart is empty, so there’s nothing to swap. Should I add " + offer.name + " for ₹" + offer.price + " instead?",
+          "Aapka cart khali hai, isliye badalne ko kuch nahi hai. Kya main " + offer.name + " add karun? ₹" + offer.price + " hai.",
+        );
+      }
+      const named = want.from === undefined ? undefined : /^last(?: (?:one|dish|item))?$/i.test(want.from) ? c.items.slice(-1) : linesNamed(want.from);
+      // Without a name it is the only dish, or the one Genie compared this suggestion with.
+      const compared = offer && c.items.find((i) => i.id === offer.over);
+      const lines = named ?? (compared ? [compared] : c.items);
+      if (!lines.length) return await askWhichLine(c.items, want, hindi ? want.from + " aapke cart mein nahi hai. " : want.from + " isn’t in your cart. ");
+      if (lines.length > 1) return await askWhichLine(lines, want);
+      const [line] = lines;
+      const pick = want.pick === undefined ? undefined : listed?.dishes[want.pick];
+      if (pick) return await swapTo(line, pick, want.quantity);
+      if (offer && want.pick === undefined) return await swapTo(line, offer, want.quantity);
+      return await swapOptions(line, want.quantity);
+    };
     if (Object.keys(direct).length) emit({ settings: true });
     const paused = () =>
       say(
@@ -666,6 +759,17 @@ export async function turn(
     const request = politeRequest(text);
     const offerValid = currentSuggestion(state.suggestion, replyTo, c.revision);
     const listed = state.options?.revision === c.revision ? state.options : undefined;
+    if (swapping && !(swapping.bare && swapping.from && !linesNamed(swapping.from).length && !menuPhrase(swapping.from))) return await swapIn(swapping);
+    // An answer to "Which dish should I replace?". A yes picks none of them, so ask again.
+    const choosing = state.swap?.revision === c.revision ? state.swap : undefined;
+    // Tapping a dish sends no text, and then the dish is shown as usual.
+    if (choosing && tidyReply(text)) {
+      const lines = choosing.lines.flatMap((id) => c.items.find((i) => i.id === id) ?? []);
+      const answer = lines[picks(text) ?? -1];
+      const named = answer ? [answer] : linesNamed(tidyReply(text)).filter((i) => choosing.lines.includes(i.id));
+      if (named.length === 1) return await swapIn({ from: named[0].name, quantity: choosing.quantity, pick: choosing.pick, other: choosing.other });
+      if (named.length || yes || agrees(text)) return await askWhichLine(named.length ? named : lines, choosing);
+    }
     if (accepting && !offerValid && listed) {
       await save({ options: replacing ? { ...listed, fresh: true } : listed });
       const names = listed.dishes.map((d, i) => i + 1 + ". " + d.name + " · ₹" + d.price).join("\n");
@@ -686,14 +790,11 @@ export async function turn(
     }
     if (offerValid && accepting && state.suggestion) {
       if (state.suggestion.fresh) startFresh();
-      const { id, over, restaurantId } = state.suggestion;
+      const { over, restaurantId } = state.suggestion;
       const line = instead ? c.items.find((i) => i.id === over) : undefined;
       if (c.restaurantId && restaurantId !== c.restaurantId)
         return await askToReplace(state.suggestion, taken?.quantity ?? line?.quantity ?? 1);
-      if (line) {
-        if (await apply({ operation: "swap", revision: c.revision, dishId: line.id, replacement: id, quantity: line.quantity })) updated();
-        return;
-      }
+      if (line) return await swapTo(line, state.suggestion);
     }
     if (!offerValid) {
       if (state.suggestion && (/^double /i.test(request) || amountChange(request)))
@@ -775,13 +876,15 @@ export async function turn(
       );
     if (count !== undefined) return clarify();
     if (!c.items.length && !state.suggestion && /^make it (two|\d+)/i.test(request)) return clarify();
-    // Only literal food names can select a replacement. Never infer a swap from a suggestion.
+    // Only literal food names can select a replacement here. Swaps for the dish on screen were handled above.
     const replace = /^(?:replace|change|swap) (.+?) (?:with|to|for) (.+?)[.!]?$/i.exec(request);
     let namedSwap: string[] | null =
       replace && [replace[1], replace[2]].every((s) => menuPhrase(s) || /^paneer$/i.test(s)) ? replace : null;
     let comparison = compares(text);
     const chosen = listed?.dishes[picks(text) ?? listed.dishes.findIndex((d) => singular(d.name) === singular(tidyReply(text)))];
     if (chosen && listed!.fresh) startFresh();
+    const swapped = chosen && c.items.find((i) => i.id === listed!.over);
+    if (swapped) return await swapTo(swapped, chosen, listed!.quantity);
     const venue = /\bmenu\b/i.test(text) ? (restaurantIn(text) ?? (c.restaurantName || undefined)) : undefined;
     const moving = search?.missing && !narrowing;
     const again = search && { dish: moving ? undefined : search.dish, cuisine: moving ? undefined : search.cuisine, restaurant: search.restaurant, spicy: search.spicy, mild: search.mild, again: true };
@@ -1003,6 +1106,9 @@ export async function turn(
     if (input.to && !devanagari.test(text) && !words(input.to).some((w) => words(text).some((said) => near(said, w)))) input = { ...input, to: undefined };
     // Models fill in a number nobody said, so only the user's words can split a line.
     if (input.action === "swap") input = { ...input, quantity: swapCount(text) };
+    // The rules above didn't know the wording, but the model did. Its idea of the old dish counts only when the cart has it.
+    if (input.action === "swap" && !namedSwap && swapsForOffer(text))
+      return await swapIn({ from: input.dish && linesNamed(input.dish).length ? input.dish : undefined, quantity: input.quantity });
     const inCart = (name?: string) => !!name && c.items.some((i) => singular(i.name).includes(singular(name)));
     if (["swap", "set"].includes(input.action) && !namedSwap && (input.action === "swap" || !input.quantity) && !input.double && input.by === undefined && !input.clear) {
       const wanted = input.to ?? input.dish;
@@ -1268,13 +1374,7 @@ export async function turn(
       text: string,
     ): Promise<Change | undefined> {
       const { revision, items, policy } = c;
-      const bare = (name: string) => singular(name).replace(/[()]|\b(?:a|an|the|some) /g, "").replace(/\s+/g, " ");
-      // "Veg biryani" is Veg Dum Biryani too, so every word has to appear but not side by side.
-      const nameHas = (name: string, part: string) => {
-        const whole = bare(name).split(" ");
-        return bare(name).includes(bare(part)) || bare(part).split(" ").every((word) => whole.includes(word));
-      };
-      const literal = (v?: string) => (v && bare(text).includes(bare(v)) ? v : undefined);
+      const literal = (v?: string) => (v && plainName(text).includes(plainName(v)) ? v : undefined);
       // A dish the user didn't type must be one we already know, or it is dropped.
       const known = [offer?.name, ...items.map((i) => i.name)].find((n) => n && n.toLowerCase() === input.dish?.toLowerCase());
       const typed = input.again ? input.dish : literal(input.dish);
@@ -1414,12 +1514,7 @@ export async function turn(
         const total = c.total + (quantity - previous) * price;
         const change: Change = { operation: replacing ? "replace" : "set", revision, dishId: id, quantity };
         if (quantity > previous && !within(total, policy.limits.price)) {
-          await save({ proposal: change, needs: total });
-          const cap = policy.limits.price?.value;
-          say(
-            "₹" + total + " exceeds your ₹" + cap + " limit. What new limit should I use?",
-            "₹" + total + " aapki ₹" + cap + " limit se zyada hai. Nayi limit kitni rakhun?",
-          );
+          await overLimit(change, total);
           return;
         }
         return change;
