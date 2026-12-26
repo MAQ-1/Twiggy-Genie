@@ -5,6 +5,7 @@ import type { Discovery } from "./page";
 import { Panel } from "./ui";
 import Genie from "./genie";
 import { clear } from "./history";
+import { own } from "./own";
 import { AccountError, checkAccount } from "./stream";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import type { Profile, Rules, effective } from "../server/policy";
@@ -139,6 +140,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
     setNotice("");
   }
   const [account, setAccount] = useState<Account | null>(null);
+  const data = own(discovery, account);
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState("");
@@ -242,7 +244,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
       <button className="link" onClick={()=>open()}>Edit restrictions</button>
     </p>}
     <Genie draft={draft} setDraft={setDraft} chatting={chatting} setChatting={setChatting} key={account?.id ?? "guest"} account={account ?? undefined} cities={cities}
-      data={account ? account.version===discovery?.version && account.profile.city===discovery.city ? discovery:null : discovery?.version===undefined ? discovery:null}
+      data={data}
       loading={busy} refreshing={refreshing} open={open} approve={id => void approve(id)} ended={ended}
       reload={() => void reload()} />
     {waiting && account && <Panel title="Approve checkout" close={close}>
@@ -260,7 +262,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
               autoComplete={signup ? "new-password" : "current-password"} required /></label>
             {signup && <small>Use at least 12 characters.</small>}
           </>}
-          {(account || signup) && <ProfileFields value={account?.profile} city={discovery?.city} />}
+          {(account || signup) && <ProfileFields value={account?.profile} city={data?.city} />}
           {failed && <p role="alert">{failed}</p>}
           <div className="actions"><button aria-busy={entering}>{entering ? <><span className="spin" />{signup ? "Creating account…" : "Logging in…"}</>
             : account ? "Save profile" : signup ? "Create account" : "Log in"}</button></div>
@@ -269,7 +271,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
           {signup ? "Already registered? Log in" : "New to Twiggy? Create account"}</button>}
       </section>
       {account && <>
-        {!!discovery?.orders.length&&<details><summary>Recent orders</summary>{discovery.orders.map(o=><p key={o.id}>{o.name} · ₹{o.total} · {new Date(o.placed).toLocaleDateString()}<small>{o.items.map(i=>i.quantity+" × "+i.name).join(", ")}</small></p>)}</details>}
+        {!!data?.orders.length&&<details><summary>Recent orders</summary>{data.orders.map(o=><p key={o.id}>{o.name} · ₹{o.total} · {new Date(o.placed).toLocaleDateString()}<small>{o.items.map(i=>i.quantity+" × "+i.name).join(", ")}</small></p>)}</details>}
         <section>
           <h2>Ordering restrictions</h2>
           <p>Every dish must satisfy {account.policy.diets.map(d => diets[d]).join(" and ")} rules.

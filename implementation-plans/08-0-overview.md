@@ -1,6 +1,6 @@
 # Phase 8 overview
 
-[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 is complete, the rest is pending
+[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 and 8.2 are complete, the rest is pending
 
 Phase 8 fixes what the audit found, proves what was never proven on the current code, then deploys, measures and submits. The stack, the architecture and the eight tools stay as they are.
 
@@ -11,7 +11,7 @@ Phase 8 fixes what the audit found, proves what was never proven on the current 
 | Plan | Priority | Needs | Covers | Effort | Status |
 |---|---|---|---|---|---|
 | [8.1 Safety capture and limits](08-1-safety-capture.md) | P0 | Phases 1–7.10 | F01–F07, M1 | 35–50 min | [Complete](08-1-safety-capture.md#24-evidence-and-completion-record) |
-| [8.2 Account isolation and privacy](08-2-account-isolation.md) | P0 | 8.1 | F08–F11, V01–V04 | 30–45 min | Pending |
+| [8.2 Account isolation and privacy](08-2-account-isolation.md) | P0 | 8.1 | F08–F11, V01–V04 | 30–45 min | [Complete](08-2-account-isolation.md#24-evidence-and-completion-record) |
 | [8.3 Cart transactions](08-3-cart-transactions.md) | P1 | 8.2 | F12, F16, V05 | 25–40 min | Pending |
 | [8.4 Genie correctness](08-4-genie-correctness.md) | P1 | 8.1, 8.3 | F13–F15, V13–V15 | 40–60 min | Pending |
 | [8.5 Frontend sync](08-5-frontend-sync.md) | P1 | 8.2, 8.3, 8.4 | F17–F21, F28 | 45–70 min | Pending |
@@ -197,7 +197,7 @@ A later failure reopens the subphase that owns it and pauses everything after it
 ## Submission checklist
 
 - [x] Allergies, diets and limits hold with no model available · 8.1
-- [ ] No account can see another's data, in the server or the page · 8.2
+- [x] No account can see another's data, in the server or the page · 8.2
 - [ ] Failed cart changes leave the cart alone · 8.3
 - [ ] Long chats, unavailable food and combined conditions behave · 8.4
 - [ ] The page follows changes made by other clients · 8.5

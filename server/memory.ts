@@ -35,6 +35,8 @@ type Exchange = {
 const kept = 7 * 86_400_000; // as long as a login session
 export const idle = 2 * 3_600_000; // after this, an exchange is history, not the current conversation
 const scanned = 60;
+// An order ID means nothing to a model, and it began as a confirmation ID.
+const ids = /(?: · )?\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\b(?: · )?/g;
 const collection = (db: Db) => db.collection<Exchange>("genieTurns");
 
 let ready: Promise<unknown> | undefined;
@@ -60,7 +62,7 @@ export async function remember(
     at,
     expires: new Date(at.getTime() + kept),
     said: exchange.said.slice(0, 400),
-    reply: exchange.reply.slice(0, 400),
+    reply: exchange.reply.replace(ids, " ").trim().slice(0, 400),
     dishes: exchange.dishes.slice(0, 5).map((dish) => {
       const kept = { ...dish };
       delete kept.blocked;

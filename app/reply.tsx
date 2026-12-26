@@ -4,7 +4,7 @@ export const stages = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "D
 export const labels = ["Order placed", "Accepted", "Preparing", "Out for delivery", "Delivered"];
 
 export function Reply({ text, offer, review, time }: {
-  text: string; offer?: string; review?: string; time?: number;
+  text: string; offer?: string; review?: boolean; time?: number;
 }) {
   // Keep the complete server message if the response format changes.
   const tracking = /^([a-f0-9-]{36}) · ([A-Z_]+)$/.exec(text);

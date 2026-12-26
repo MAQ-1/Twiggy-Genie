@@ -24,6 +24,10 @@ export type Update = {
   /** The user asked Genie to forget the chat. */
   forgot?: boolean;
   confirmation?: string;
+  /** A saved order preview. Its confirmation ID was not kept, so it can only be asked for again. */
+  preview?: boolean;
+  /** Where the cart in this reply is going. Shown now, never saved. */
+  address?: string;
   suggestion?: string;
   settings?: boolean;
   /** Activities completed during this turn, attached to the final answer message. */

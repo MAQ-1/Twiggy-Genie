@@ -74,7 +74,7 @@ async function discovery(location: string | undefined) {
       address: snapshot.address.line + ", " + snapshot.address.city,
       items: snapshot.items.map(({ id, name, quantity, price }) => ({ id, name, quantity, price })),
     }));
-    return { venues, orders, version: tools?.owner.version, city: tools?.owner.profile.city ?? selected };
+    return { venues, orders, owner: tools?.owner.id, version: tools?.owner.version, city: tools?.owner.profile.city ?? selected };
   } catch {
     return null;
   }

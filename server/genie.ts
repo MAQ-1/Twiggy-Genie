@@ -123,6 +123,8 @@ type Emit = (event: {
   dishId?: string;
   choices?: string[];
   updated?: CartUpdate;
+  // Where the cart in this reply is going.
+  address?: string;
   // The reply is a yes or no question about the cart. This names what yes does, for a button.
   asks?: string;
   // The user asked to forget the chat, so the browser drops its copy too.
@@ -221,13 +223,13 @@ export function cartChange(before: Counts, after: Counts) {
   const more = grew(before, after);
   return more === grew(after, before) ? "changed" : more ? "added" : "removed";
 }
+// Replies are saved and remembered, so the address is sent beside the text and never in it.
 export function summary(c: Cart) {
   if (!c.items.length) return "Your cart is empty.";
   return [
     c.restaurantName,
     ...c.items.map((i) => i.quantity + " × " + i.name + " · ₹" + i.price + " each"),
     "₹" + c.total + " · " + c.etaMinutes + " min",
-    c.address.line + ", " + c.address.city,
     ...c.warnings,
   ].join("\n");
 }
@@ -709,7 +711,10 @@ export async function turn(
     const focus = c.items.find((i) => state.focus?.revision === c.revision && i.id === state.focus.id);
     const subject = focus ?? (c.items.length === 1 ? c.items[0] : undefined);
     const asked = cartQuestion(text);
-    if (asked === "cart") return say(summary(c), c.items.length ? summary(c) : "Aapka cart khali hai.");
+    if (asked === "cart")
+      return c.items.length
+        ? emit({ text: summary(c), address: c.address.line + ", " + c.address.city })
+        : say(summary(c), "Aapka cart khali hai.");
     const offer = offerValid ? state.suggestion : undefined;
     if (asked === "total") {
       if (offer) return say((offer.name ?? "That dish") + " is ₹" + offer.price + ".", (offer.name ?? "Yeh dish") + " ₹" + offer.price + " ki hai.");

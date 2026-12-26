@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { ObjectId } from "mongodb";
 import { comparison, explanation, groupPlan } from "../server/compose";
 import { chatReply } from "../server/conversation";
+import { summary } from "../server/genie";
 import { summarize, type Metric } from "../server/metrics";
 import { recollect, relevant, type Shown } from "../server/memory";
 
@@ -48,6 +49,14 @@ test("the token budget drops chat before it ever drops a rule", () => {
   else process.env.MAX_CONTEXT_TOKENS = before;
   assert(memo.context.startsWith(facts.join("\n")));
   assert(Buffer.byteLength(memo.context) < 800);
+});
+
+test("a remembered cart reply gives the model no address", () => {
+  const address = { city: "Pune", line: "Flat 4, Masala Dosa Lane" };
+  const cart = { items: [{ quantity: 1, name: "Masala Dosa", price: 272 }], restaurantName: "Sweet Corner 85", total: 272, etaMinutes: 19, warnings: [], address };
+  const rows = [row("show my cart", [], summary(cart as never))];
+  assert.match(rows[0].reply, /₹272 · 19 min$/);
+  assert.doesNotMatch(recollect(rows, rows[0], "and now?", []).context, /Flat 4|Lane/);
 });
 
 test("comparisons and explanations state only the dish's own values", () => {

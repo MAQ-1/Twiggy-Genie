@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
+import { MapPin } from "lucide-react";
 import { Meal, Restaurant, type Actions, type Venues } from "./discovery";
 import { Reply } from "./reply";
 import { ActivityLog, CartCard, OrderPreviewCard, type PreviewActions } from "./genie-ui";
@@ -30,6 +31,7 @@ type Props = {
   answer: (text: "yes" | "no", label: string) => void;
 };
 
+const previewed = (line: Update) => !!line.confirmation || !!line.preview;
 const ordered = (line: Update) => line.text?.startsWith("Order placed · ");
 
 function Answer({
@@ -66,7 +68,7 @@ function Answer({
   const placed = ordered(line);
   const tracking = line.text?.match(/^(?:Order placed · )?([a-f0-9-]{36})(?: · [A-Z_]+)?$/);
 
-  // A message with a confirmation is an order preview, shown as a card with its own buttons.
+  // An order preview is shown as a card with its own buttons.
   const quote = line.confirmation ? quotes.get(line.confirmation) : undefined;
 
   return (
@@ -89,14 +91,15 @@ function Answer({
             <CartCard update={line.updated} latest={newestCart} menus={menus} actions={actions} open={openCart} />
           )}
           {line.text && !quote && !line.updated && (
-            <Reply text={line.text} offer={line.suggestion} review={line.confirmation} time={line.time} />
+            <Reply text={line.text} offer={line.suggestion} review={previewed(line)} time={line.time} />
           )}
+          {line.address && <p><MapPin /> {line.address}</p>}
           {cards}
         </>
       )}
 
       {/* After a reload only the text is left, so the card just offers a fresh preview. */}
-      {line.confirmation && (
+      {previewed(line) && (
         <OrderPreviewCard
           quote={quote}
           state={cardState(quote, {
@@ -105,10 +108,10 @@ function Answer({
             time,
             revision: actions.cart?.revision,
             items: actions.cart?.items.length ?? 0,
-            outcome: outcomes[line.confirmation],
+            outcome: line.confirmation ? outcomes[line.confirmation] : undefined,
           })}
           busy={busy || actions.locked}
-          pressed={pressed?.id === line.confirmation ? pressed.button : undefined}
+          pressed={pressed && pressed.id === line.confirmation ? pressed.button : undefined}
           actions={previewActions}
         />
       )}
@@ -136,7 +139,7 @@ function Answer({
 }
 
 export function Thread({ messages, ...props }: Props & { messages: Update[] }) {
-  const last = messages.findLastIndex((line) => line.confirmation);
+  const last = messages.findLastIndex(previewed);
   // Ordering empties the cart, so no card from before it is current.
   const cart = messages.findLastIndex((line) => line.updated || ordered(line));
   return (

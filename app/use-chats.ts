@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { blank, listen, load, read, resume, save, type Chats, type Conversation } from "./history";
+import { blank, follow, listen, load, read, resume, save, type Chats, type Conversation } from "./history";
 import type { Update } from "./stream";
 
 /**
@@ -46,7 +46,7 @@ export function useChats(account: string | undefined, open: boolean, busy: () =>
     if (!account) return;
     const other = read(account);
     if (!other) ended.current = true;
-    else if (!busy()) set(other);
+    else if (!busy()) set((all) => follow(all.now, other));
   });
   useEffect(() => {
     const visibility = () => shown();

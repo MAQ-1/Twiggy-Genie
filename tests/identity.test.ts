@@ -135,6 +135,18 @@ test("Atlas identity, browser boundary, revocation and durable policy", {
     assert.ok(!created[0].equals(created[1]));
     assert.equal((await post({ action: "profile", profile, version: 0, userId: created[0] }, key)).status, 400);
     assert.equal((await post({ action: "profile", profile: { ...profile, budget: 600 }, version: 0 }, key)).status, 200);
+    // An email can be registered once, however it is typed, and trying again changes nothing.
+    const twin = await post({ action: "signup", email: " " + email.toUpperCase(), password: randomUUID(), profile });
+    assert.deepEqual([twin.status, twin.cookies.get("__Host-twiggy")], [409, undefined]);
+    assert.equal(await users.countDocuments({ email }), 1);
+    // Two pages save from the same version. One wins, and the other is told to reload.
+    const edits = await Promise.all([{ budget: 700 }, { addressLine: "Other street" }].map((change) =>
+      post({ action: "profile", profile: { ...profile, ...change }, version: 1 }, key)));
+    assert.deepEqual(edits.map((r) => r.status).sort(), [200, 409]);
+    const read = async (cookie: string) => (await post({ action: "read" }, cookie)).json();
+    const won = await edits.find((r) => r.status === 200)!.json();
+    assert.deepEqual((await read(key)).profile, won.profile);
+    assert.equal((await post({ action: "profile", profile: { ...profile, budget: 600 }, version: 2 }, key)).status, 200);
     const issue = async () => (await (await post({ action: "issue" }, key)).json()).token;
     const first = await issue();
     const header = "Bearer " + first;
@@ -147,12 +159,12 @@ test("Atlas identity, browser boundary, revocation and durable policy", {
     const fresh = await identity(db);
     const saved = await fresh.bearer(header);
     assert.equal(saved.profile.budget, 600);
-    assert.equal(saved.version, 3);
+    assert.equal(saved.version, 5);
     assert.ok(saved.policy.diets.includes("veg"));
     assert.deepEqual(new Set(saved.policy.excluded), new Set(["dairy","soy","peanut","tree_nut"]));
     assert.equal(saved.policy.limits.price?.value, 300);
     assert.equal((await post({ action: "limits", limits: {}, version: 1 }, key)).status, 409);
-    assert.equal((await post({ action: "limits", limits: {}, version: 3 }, key)).status, 200);
+    assert.equal((await post({ action: "limits", limits: {}, version: 5 }, key)).status, 200);
     assert.deepEqual((await fresh.bearer(header)).policy.limits, {});
     const raised = await fresh.bearer(header, { price: { value: 600, inclusive: true } });
     assert.equal(raised.policy.limits.price?.value, 600);
@@ -176,8 +188,14 @@ test("Atlas identity, browser boundary, revocation and durable policy", {
     assert.equal((await post({ action: "login", email, password: randomUUID() })).status, 401);
     const active = await post({ action: "login", email, password });
     const activeCookie = active.cookies.get("__Host-twiggy")!.value;
-    await users.updateOne({ email }, { $set: { "session.expires": new Date(0) } });
+    // Signing in elsewhere shows the saved profile there and ends this session at once.
+    const newer = (await post({ action: "login", email, password })).cookies.get("__Host-twiggy")!.value;
+    assert.equal((await read(newer)).profile.budget, 600);
     assert.equal((await post({ action: "read" }, activeCookie)).status, 401);
+    await assert.rejects(api.sessionOwner(activeCookie), Refusal);
+    await users.updateOne({ email }, { $set: { "session.expires": new Date(0) } });
+    assert.equal((await post({ action: "read" }, newer)).status, 401);
+    await assert.rejects(api.sessionOwner(newer), Refusal);
   } finally {
     await users.deleteOne({ email });
     await users.deleteMany({ _id: { $in: created }, kind: "eval" });

@@ -58,7 +58,7 @@ Diet, allergen, budget, availability, revision and confirmation checks run insid
 - Older turns are found by word overlap and words such as "earlier" or "pehle". This needs no model call or vector store.
 - The context starts with active rules, the cart and the current search. If `MAX_CONTEXT_TOKENS` is reached, old chat is dropped first and rules never are.
 - Memory belongs to one chat in one login. The browser sends a chat ID, and the server stores turns under the login and that ID. A new chat starts with none of the old one's context, and going back to a chat restores it. Signing in again deletes every earlier chat. "Forget this chat" deletes them at once.
-- The browser keeps the messages it shows in `localStorage` until logout. They are only for display and never go to the model. After ten minutes away it starts a new chat and offers the old one back for the rest of that day.
+- The browser keeps the messages it shows in `localStorage` until logout. They are only for display and never go to the model. Saved messages hold no delivery address and no confirmation ID, and neither do the remembered replies in `genieTurns`. After ten minutes away it starts a new chat and offers the old one back for the rest of that day.
 
 ## Cost and measurements
 

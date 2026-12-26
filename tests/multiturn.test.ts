@@ -8,7 +8,7 @@ import { separateLedger } from "./ledger";
 
 // Multi-turn chats through the chat route with a scripted Groq and paid model, and real Atlas state.
 const live = process.env.VERIFY_ATLAS === "1";
-type Reply = { text?: string; error?: string; confirmation?: string; suggestion?: string; dishId?: string; choices?: string[] };
+type Reply = { text?: string; error?: string; reason?: string; address?: string; review?: { stage: string; address: { line: string } }; confirmation?: string; suggestion?: string; dishId?: string; choices?: string[] };
 type Scripted = Partial<Intent> | ((context: string) => Partial<Intent>);
 // Find a dish's number the way a model would, by reading the context.
 const ref = (context: string, name: RegExp) => Number(context.match(/#\d+ [^#]*?\(₹/g)?.find((d) => name.test(d))?.slice(1).split(" ")[0]);
@@ -72,12 +72,15 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
   });
   const contexts: Record<string, string> = {};
   const calls: { to: string; said: string }[] = [];
+  // Everything any model was sent.
+  const sent: string[] = [];
   const real = globalThis.fetch;
   t.mock.method(globalThis, "fetch", async (url: string | URL | Request, init?: RequestInit) => {
     const target = String(url instanceof Request ? url.url : url);
     if (!/groq\.com|aicredits/.test(target)) return real(url, init);
     if (target.endsWith("/models"))
       return Response.json({ data: [{ id: "test/model", is_active: true, endpoints: ["/v1/chat/completions"], input_cost_per_token_inr: 1e-9, output_cost_per_token_inr: 1e-9 }] });
+    sent.push(String(init?.body));
     const { messages } = JSON.parse(String(init?.body));
     const said = messages.at(-1).content;
     const context = messages.length > 2 ? messages[1].content : "";
@@ -124,6 +127,7 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       const pick = <K extends keyof Reply>(name: K) => lines.findLast((e) => e[name])?.[name];
       return (shown = {
         confirmation: pick("confirmation"), suggestion: pick("suggestion"), dishId: pick("dishId"), choices: pick("choices"), error: pick("error"),
+        reason: pick("reason"), address: pick("address"), review: pick("review"),
         text: lines.map((e) => e.text).filter(Boolean).join("\n"),
       });
     }
@@ -133,6 +137,7 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       shown: () => shown,
       refresh: () => { shown = {}; },
       login: async () => { ({ cookie } = await api.browser({ action: "login", ...login }, undefined, "multi-" + randomUUID())); shown = {}; },
+      browser: (data: object) => api.browser(data, cookie, "multi-" + owner.toHexString()),
       policy: async () => (await api.sessionOwner(cookie!)).policy,
       lines: async () => (await db.collection("carts").findOne({ _id: owner }))?.lines ?? [],
       orders: () => db.collection("orders").countDocuments({ owner }),
@@ -470,6 +475,58 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       assert.equal(rows.length, 5);
       for (const row of rows) assert(!row.allergens.includes("peanut"));
     }],
+    ["the address and order IDs stay out of replies, memory and every model request", { addressLine: "Flat 4, Masala Dosa Lane" }, async (chat) => {
+      const address = "Flat 4, Masala Dosa Lane, Bengaluru";
+      await chat.post({ dish: "D2118" });
+      await chat.say("yes");
+      // Where it is shown, it comes beside the text.
+      assert.doesNotMatch(await chat.say("show my cart"), /Flat 4/);
+      assert.equal(chat.shown().address, address);
+      assert.doesNotMatch(await chat.say("checkout"), /Flat 4/);
+      assert.equal(chat.shown().review?.address.line, "Flat 4, Masala Dosa Lane");
+      await chat.say("it was a long day");
+      await chat.say("checkout");
+      assert.match(await chat.say("yes"), /^Order placed/);
+      await chat.say("I feel low today");
+      // Above ₹2,000 the second preview shows it too.
+      await chat.post({ edit: { operation: "set", dishId: "D2118", quantity: 8 } });
+      await chat.say("checkout");
+      assert.match(await chat.say("yes"), /Confirm again/);
+      assert.deepEqual([chat.shown().review?.stage, chat.shown().review?.address.line], ["second", "Flat 4, Masala Dosa Lane"]);
+      const rows = JSON.stringify((await db.collection("genieTurns").find({ owner: chat.owner }).toArray()).map(({ said, reply }) => [said, reply]));
+      assert.match(rows, /Order placed/);
+      assert.doesNotMatch(rows, /Flat 4|[a-f0-9]{8}-[a-f0-9]{4}-/);
+      const order = await db.collection("orders").findOne({ owner: chat.owner });
+      assert(!sent.some((body) => body.includes(String(order!._id))));
+    }],
+    ["another user's preview, order and chat can't be read, used or changed", {}, async (chat) => {
+      const { orderId } = await ordered(chat);
+      const talk = randomUUID();
+      await chat.post({ text: "I want biryani.", chat: talk });
+      await chat.post({ edit: { operation: "set", dishId: "D2118", quantity: 1 } });
+      const { confirmation } = await chat.post({ text: "checkout", chat: talk });
+      assert(confirmation);
+      const records = () => Promise.all([
+        ...["orders", "previews"].map((name) => db.collection(name).find({ owner: chat.owner }).toArray()),
+        ...["accounts", "carts"].map((name) => db.collection(name).find({ _id: chat.owner }).toArray()),
+      ]);
+      const before = await records();
+      const other = await open();
+      try {
+        await other.post({ text: "yes", confirmation, chat: talk });
+        const answer = { confirmationId: confirmation, stage: "first", accept: true, acceptBudget: true };
+        for (const data of [{ action: "review", confirmationId: confirmation }, { action: "decide", ...answer }, { action: "decide", ...answer, accept: false }])
+          await assert.rejects(other.browser(data), { reason: "invalid_confirmation" });
+        for (const body of [{ track: orderId }, { track: orderId, cancel: true }])
+          assert.equal((await other.post(body)).reason, "unknown_order");
+        // Even the same chat ID leads only to their own chat.
+        assert.doesNotMatch((await other.post({ text: "what did I ask for initially?", chat: talk })).text!, /biryani/i);
+        assert.deepEqual([await other.lines(), await other.orders()], [[], 0]);
+        assert.deepEqual(await records(), before);
+      } finally {
+        await other.close();
+      }
+    }],
     ["the chat follows the user's language", {}, async (chat) => {
       assert.match(await chat.say("mera cart dikhao"), /khali/);
       assert.match(await chat.say("show my cart"), /empty/);
@@ -483,4 +540,6 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       await chat.close();
     }
   })));
+  // Every account here has "Test road" or "Masala Dosa Lane" as its address.
+  assert(sent.length > 20 && !sent.some((body) => /Test road|Masala Dosa Lane/.test(body)));
 });

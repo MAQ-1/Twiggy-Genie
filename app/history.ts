@@ -25,10 +25,17 @@ export function resume(chats: Chats, time = Date.now()): Chats {
   return { now: now.lines.length ? blank() : now, before: kept };
 }
 
-// Consent is never saved, so an old preview can't be approved.
+// Older saved chats have the delivery address on its own line under the total.
+const oldAddress = /^(₹\d+ · \d+ min)\n[^]*, (?:Bengaluru|Chennai|Delhi|Hyderabad|Mumbai|Pune)$/m;
+// Consent and addresses are never kept, so an old preview can't be approved.
+const clean = ({ confirmation, ...line }: Update): Update => ({
+  ...line,
+  ...(confirmation && { preview: true }),
+  ...(line.text && !line.mine && { text: line.text.replace(oldAddress, "$1") }),
+});
 const slim = (chat: Conversation): Conversation => ({
   ...chat,
-  lines: chat.lines.slice(-limit).map((line) => ({ ...line, review: undefined, cart: undefined })),
+  lines: chat.lines.slice(-limit).map((line) => ({ ...clean(line), review: undefined, cart: undefined, address: undefined })),
 });
 /** Keeps the chats in this browser until the user logs out. */
 export function save(account: string, { now, before }: Chats, storage: Storage = localStorage) {
@@ -44,7 +51,8 @@ export function read(account: string, storage: Storage = localStorage): Chats | 
   try {
     const saved = JSON.parse(storage.getItem(key) ?? "null");
     if (saved?.account !== account || !Array.isArray(saved.now?.lines)) return;
-    return { now: saved.now, before: Array.isArray(saved.before?.lines) ? saved.before : undefined };
+    const tidy = (chat: Conversation) => ({ ...chat, lines: chat.lines.map(clean) });
+    return { now: tidy(saved.now), before: Array.isArray(saved.before?.lines) ? tidy(saved.before) : undefined };
   } catch {}
 }
 /** The chats to open the page with. */
@@ -60,6 +68,12 @@ export function load(account: string, storage?: Storage, time?: number): Chats {
       orders: true,
     });
   return resume({ ...saved, now: { ...saved.now, lines: done } }, time);
+}
+/** Follows the copy another tab saved. Lines this tab already shows keep the approval and address the copy leaves out. */
+export function follow(shown: Conversation, saved: Chats): Chats {
+  if (saved.now.id !== shown.id) return saved;
+  const known = (line: Update) => shown.lines.find((own) => !own.mine && own.time === line.time && own.text === line.text);
+  return { ...saved, now: { ...saved.now, lines: saved.now.lines.map((line) => (!line.mine && line.time && known(line)) || line) } };
 }
 export function clear() {
   try {

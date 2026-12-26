@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { describe, load, resume, save, type Conversation } from "../app/history";
+import { describe, follow, load, resume, save, type Conversation } from "../app/history";
+import { own } from "../app/own";
 import { poll } from "../app/poll";
 import type { Update } from "../app/stream";
 import { greeting, keeping } from "../app/greeting";
@@ -69,12 +70,62 @@ test("a saved chat belongs to one account and flags an interrupted reply", () =>
   assert.deepEqual(load("a", storage).now.lines, []);
 });
 
-test("saved chats drop the attached preview, so it can't be approved later", () => {
+test("saved chats hold no address and nothing that could approve a preview", () => {
   const storage = memory();
-  const review = { confirmationId: "old-preview" } as unknown as Update["review"];
-  const old = chat([{ text: "Preview", review }]);
+  const address = "12, Test Lane";
+  const review = { confirmationId: "old-preview", address: { line: address } } as unknown as Update["review"];
+  const old = chat([
+    { text: "Sweet Corner 85\n₹272 · 19 min", address: address + ", Pune", time: 1 },
+    { text: "Preview", confirmation: "old-preview", review, time: 2 },
+  ]);
   save("a", { now: old, before: old }, storage);
-  assert.doesNotMatch(storage.getItem("twiggy-chat")!, /old-preview/);
+  assert.doesNotMatch(storage.getItem("twiggy-chat")!, /old-preview|Test Lane/);
+  // The card still knows it was a preview, so it can offer a fresh one.
+  const { now } = load("a", storage);
+  assert.deepEqual(now.lines.map((line) => [line.preview, line.confirmation]), [[undefined, undefined], [true, undefined]]);
+
+  // Another tab saves the same chat. This tab keeps the approval it is showing, and only for the same chat.
+  assert.deepEqual(follow(old, { now }).now.lines, old.lines);
+  const other = { now: chat(now.lines) };
+  assert.equal(follow(old, other), other);
+});
+
+test("chats saved before addresses were left out are cleaned when read", () => {
+  const storage = memory();
+  const top = "Sweet Corner 85\n1 × Masala Dosa · ₹272 each\n₹272 · 19 min";
+  const end = "\nThis order exceeds your ₹200 budget.\nPlace this order and accept any warnings?";
+  for (const address of ["12 Test Lane", "Flat 4, Masala Dosa Street, Pune", "Line one, Delhi\nLine two"]) {
+    const lines: Update[] = [
+      { text: top + "\n" + address + ", Delhi" + end, confirmation: "old-preview", time: 1 },
+      { text: "deliver to 12 Test Lane, Delhi", mine: true },
+      { text: "Cart updated\n" + top + "\n" + address + ", Delhi", time: 2 },
+    ];
+    storage.setItem("twiggy-chat", JSON.stringify({ account: "a", now: chat(lines), before: chat(lines) }));
+    const { now } = load("a", storage);
+    assert.deepEqual(now.lines.map((line) => line.text), [top + end, lines[1].text, "Cart updated\n" + top], address);
+    save("a", { now }, storage);
+    assert.doesNotMatch(storage.getItem("twiggy-chat")!, /old-preview/);
+    // Cleaning twice changes nothing more.
+    assert.deepEqual(load("a", storage).now.lines, now.lines);
+  }
+});
+
+test("page data shows only for the account, settings and city it was made for", () => {
+  const data = (owner?: string, version?: number, city = "Pune") =>
+    ({ venues: [], orders: [], owner, version, city }) as unknown as NonNullable<Parameters<typeof own>[0]>;
+  const account = { id: "a", version: 0, profile: { city: "Pune" } };
+  const mine = data("a", 0);
+  assert.equal(own(mine, account), mine);
+  // Someone else's data can have the same version and city.
+  assert.equal(own(data("b", 0), account), null);
+  assert.equal(own(data("a", 1), account), null);
+  assert.equal(own(data("a", 0, "Delhi"), account), null);
+  // A guest page before and after signing in, and a failed load.
+  const guest = data();
+  assert.equal(own(guest), guest);
+  assert.equal(own(guest, account), null);
+  assert.equal(own(mine, null), null);
+  assert.equal(own(null, account), null);
 });
 
 test("a chat resumes for ten minutes, is offered back that day and is gone the next", () => {

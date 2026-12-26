@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-Authentication, account isolation and privacy. **Pending.** Nothing here is implemented.
+Authentication, account isolation and privacy. **Complete.** See [section 24](#24-evidence-and-completion-record).
 
 ## 2. Objective
 
@@ -71,16 +71,16 @@ M1 "Every cart and order belongs to one user". Rubric: "Secure auth, per-user is
 
 ## 11. Checklist
 
-- [ ] **Verify** · Entry conditions in section 19
-- [ ] **Verify** · V01 sign-up, duplicate email, wrong password, login, logout, expired and replaced session
-- [ ] **Verify** · V02 profile save, reload, second login and simultaneous edits
-- [ ] **Verify** · V03 token issue, rotation and revocation
-- [ ] **Verify** · V04 two users: cart, preview, order, tracking, cancel, chat memory and Order Again
-- [ ] **Fix** · F08 page data bound to the account ID
-- [ ] **Fix** · F09 Recent orders uses the same check
-- [ ] **Fix** · F10 saved chats without address or confirmation ID
-- [ ] **Fix** · F11 memory and model context without the address
-- [ ] **Regress** · Address still shown in the preview, second preview, checkout and tracking
+- [x] **Verify** · Entry conditions in section 19
+- [x] **Verify** · V01 sign-up, duplicate email, wrong password, login, logout, expired and replaced session
+- [x] **Verify** · V02 profile save, reload, second login and simultaneous edits
+- [x] **Verify** · V03 token issue, rotation and revocation
+- [x] **Verify** · V04 two users: cart, preview, order, tracking, cancel, chat memory and Order Again
+- [x] **Fix** · F08 page data bound to the account ID
+- [x] **Fix** · F09 Recent orders uses the same check
+- [x] **Fix** · F10 saved chats without address or confirmation ID
+- [x] **Fix** · F11 memory and model context without the address
+- [x] **Regress** · Address still shown in the preview, second preview, checkout and tracking
 
 ## 12. Edge cases and failures
 
@@ -160,11 +160,49 @@ OAuth, email verification, password reset (PRD §5), encryption of stored addres
 
 ## 24. Evidence and completion record
 
-- Entry: _pending_
-- V01–V04 results: _pending_
-- Tests added and results: _pending_
-- Checks not run, and why: _pending_
-- Completion (date, revision, reviewer): _pending_
+**Entry, 2026-12-26, a1b4444, Node 24.24.0, Windows 11.** The 8.1 checklist and record are complete. Lint (F28 warning only), types, build and the Delhi replay passed. `VERIFY_ATLAS=1 npm test`: 243 passed, 0 failed, 0 skipped.
+
+**Changes**
+- F08, F09: `discovery()` returns the owner. `own()` in the new `app/own.ts` returns page data only when owner, version and city all match. Menus, orders, Recent orders and the sign-up city all use it.
+- F10: saved chats drop the confirmation ID and the address. A saved preview keeps a plain `preview` mark, so its card still offers **Preview again**. Older saved chats are cleaned when read.
+- F11: `summary()` no longer contains the address. The cart answer sends it in a separate `address` field, which is shown and never saved. Preview cards already used structured data.
+- Memory also drops order IDs, because an order ID starts as the first confirmation ID.
+- `follow()` in `app/history.ts`: when another tab saves the same chat, this tab keeps the approval it is showing. Without this, F10 would have disabled a live preview card.
+- `server/identity.ts` is unchanged. No test showed a fault.
+
+**V01 to V04**
+
+| ID | Result |
+|---|---|
+| V01 | Passed. Duplicate email in other letter case (409), wrong password, logout, expired session, and a session replaced by a new login fail as expected |
+| V02 | Passed. Saved profile returns after a new login. Of two edits from one version, one wins and one gets 409 |
+| V03 | Passed. Rotation and revocation disable the old token at once |
+| V04 | Passed. Another user's preview, approval, tracking, cancel, chat ID and Order Again are refused, and the owner's records stay identical |
+
+**Tests.** 5 new: two in `tests/client.test.ts`, one in `tests/memory.test.ts`, two cases in `tests/multiturn.test.ts`. The storage test was rewritten and the identity test extended. Every request the multi-turn suite sends to a model is now checked for the account's address. The identity test's version numbers moved from 3 to 5 because it now makes two more profile saves. No other expectation changed.
+
+**Exit, 2026-12-26, uncommitted changes on a1b4444, Node 24.24.0**
+
+| Check | Result |
+|---|---|
+| Lint | 0 errors, the F28 warning remains for 8.5 |
+| Types, build | Passed |
+| All test files with `VERIFY_ATLAS=1` | 248 passed, 0 failed, 0 skipped |
+| `npm run test:conversation` | Passed, zero orders |
+| Edge on the production build, new 8.2 journeys | Passed: delayed account switch, storage, second tab, second preview, checkout, tracking, session ending during checkout, old chat cleaned, logout |
+| Edge, 7.9 and 7.10 journeys | Passed at 1280, 390 and 320 px |
+
+The test files ran as three processes at once to save time: the two MCP protocol versions separately, and everything else together. Application code did not change after that run.
+
+**Known limits**
+- `genieTurns` rows written before this change can still hold an address, and can reach the model, until they expire within seven days. The plan accepted this. "Forget this chat" or a new login removes them sooner.
+- An address the user types into the chat is kept as their own message.
+- After an order is placed, the saved chat holds its order ID for **View order**. For most orders this equals the used confirmation ID, which can't approve anything.
+- The address under an older cart answer is gone after a reload. The cart and checkout still show it.
+
+**Not run:** live model replies, `npm run eval`, Firefox, Safari, real phones. No model spending. `scripts/eval.ts` reads the address from the preview itself, so the change does not affect it.
+
+**Completion:** 2026-12-26. Awaiting user review and commit.
 
 ## 25. Next
 
