@@ -7,7 +7,7 @@ import { own } from "../app/own";
 import { poll } from "../app/poll";
 import type { Update } from "../app/stream";
 import { greeting, keeping } from "../app/greeting";
-import { behind, later, withSteps } from "../app/sync";
+import { aside, behind, later, withSteps } from "../app/sync";
 import type { Activity } from "../server/genie-tools";
 
 test("polls never overlap, survive failures and rerun when asked during a run", async (t) => {
@@ -82,6 +82,15 @@ test("a turn shows its steps once, on its last line, with the failed ones", () =
   // No reply arrived, so there is no line to put them on.
   assert.equal(withSteps(lines.slice(0, 1), steps).length, 1);
   assert.deepEqual(withSteps([], steps), []);
+});
+
+test("declining at checkout says so, a question opens the chat, and an order or preview adds no note", () => {
+  assert.deepEqual(aside({ text: "Okay. No order placed. Your cart is unchanged.", declined: true }), { note: "Okay. No order placed. Your cart is unchanged." });
+  assert.deepEqual(aside({ text: "Added.\nMore" }), { note: "Added." });
+  assert.deepEqual(aside({ text: "What new limit should I use?" }), { chat: true });
+  assert.equal(aside({ text: "Order placed", placed: { orderId: "a" } }), undefined);
+  assert.equal(aside({ text: "Preview", review: {} as Update["review"] }), undefined);
+  assert.equal(aside({ error: "Try again" }), undefined);
 });
 
 test("a saved chat belongs to one account and flags an interrupted reply", () => {

@@ -105,7 +105,7 @@ function CheckoutReview({ account, ended, initial }: {
         {preview.items.map(item => <p key={item.id}>{item.quantity} × {item.name} ({item.id}) at ₹{item.price} each</p>)}
         <p>₹{preview.total} · {preview.etaMinutes} min · {preview.address.line}, {preview.address.city}</p>
         <small>Expires {new Date(preview.expires).toLocaleTimeString()}</small>
-        {preview.warnings.map(w => <label key={w}><input style={{width:"auto"}} type="checkbox" name="budget" required /> {w} I accept.</label>)}
+        {preview.warnings.map(w => <label key={w} className="check"><input type="checkbox" name="budget" required /> {w} I accept.</label>)}
         <div className="actions">
         <button value="yes" disabled={busy}>{preview.stage === "second" ? "Approve again" : "Approve checkout"}</button>
         <button formNoValidate disabled={busy} value="no" className="link">Decline</button>
@@ -315,11 +315,13 @@ export default function Home({ discovery }: { discovery: Discovery }) {
           <p>Connect a Streamable HTTP client to this server and send the header with every request.</p>
           <label>Server URL<input readOnly value={window.location.origin + "/mcp"} onFocus={e => e.target.select()} /></label>
           <label>Header<input readOnly value="Authorization: Bearer <your token>" onFocus={e => e.target.select()} /></label>
-          {token && <><label>Copy now. This token is shown only once.<input readOnly value={token} onFocus={e => e.target.select()} /></label>
-            <button onClick={() => navigator.clipboard.writeText(token).then(() => setNotice("Token copied."))
-              .catch(() => setNotice("Select the token and copy it manually."))}>Copy token</button></>}
-          <button onClick={() => { if (!account.hasToken || window.confirm("Disable the old token and generate a new one?")) void send("issue"); }}>{account.hasToken ? "Regenerate token" : "Generate token"}</button>
-          {account.hasToken && <button className="link" onClick={() => { if (window.confirm("Revoke your personal token?")) void send("revoke"); }}>Revoke token</button>}
+          {token && <label>Copy now. This token is shown only once.<input readOnly value={token} onFocus={e => e.target.select()} /></label>}
+          <div className="inline">
+            {token && <button onClick={() => navigator.clipboard.writeText(token).then(() => setNotice("Token copied."))
+              .catch(() => setNotice("Select the token and copy it manually."))}>Copy token</button>}
+            <button onClick={() => { if (!account.hasToken || window.confirm("Disable the old token and generate a new one?")) void send("issue"); }}>{account.hasToken ? "Regenerate token" : "Generate token"}</button>
+            {account.hasToken && <button className="link" onClick={() => { if (window.confirm("Revoke your personal token?")) void send("revoke"); }}>Revoke token</button>}
+          </div>
         </details>
         <button className="link" onClick={() => send("logout")}>Log out</button>
       </>}

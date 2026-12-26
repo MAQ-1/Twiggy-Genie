@@ -2230,6 +2230,9 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .liveOrder-row { flex-wrap: wrap; gap: 8px; }
   .liveOrder .nextCard-text,.liveOrder .nextCard-go { flex: 1 0 100%; }
   .bar .back { gap: 4px; margin: 0; padding-inline: 0; }
+  /* Long dish names keep their words whole. */
+  .paying .item { flex-wrap: wrap; row-gap: 6px; }
+  .paying .item > div:first-child { flex: 1 0 100%; }
 }
 /* The logo stands alone here, so the city keeps its name. */
 @media (max-width: 499px) {

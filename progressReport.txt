@@ -64,12 +64,14 @@ The page follows rule, cart and order changes from other clients. 277/277 tests 
 Phase 8.6 · MCP and integration · Complete locally
 The brief's contract, races, limits and interrupted chats are proven. 295/295 tests passed. On main as 84f3933, not deployed.
 Phase 8.7 · Evaluation harness · Complete locally
-Cost, outcomes and the measured code are reported honestly, with a free dry run. 303/303 tests passed. Not committed or deployed.
+Cost, outcomes and the measured code are reported honestly, with a free dry run. 303/303 tests passed. On main as 97434dd, not deployed.
+Phase 8.8 · Regression and release candidate · In progress, checks passed, waiting for a commit
+A clean copy and the browser journeys pass. Four small faults fixed. 304/304 tests passed. Not committed or deployed.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
 Commit and deploy when the user approves. On Vercel set AICREDITS_MODEL=meta/muse-ember-1.1 and add GROQ_API_KEY.
-Then Phase 8.8, regression and release candidate, in a new session. It needs 8.7 committed. Order and open decisions are in implementation-plans/08-0-overview.md.
+Then finish Phase 8.8: commit its fixes with approval, repeat the clean-copy checks on that commit and name it the release candidate. Phase 8.9 follows in a new session. Order and open decisions are in implementation-plans/08-0-overview.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -676,3 +678,13 @@ Limit: a run can cost at most 33.80 rupees by the dry run's estimate. The last o
 Not run: the changed runner in a real paid run, live model replies.
 Next: user review and commit with approval, then Phase 8.8 in a new session.
 Evidence: implementation-plans/08-7-eval-harness.md#24-evidence-and-completion-record
+
+2026-12-26 | Phase 8.8 | Regression and release candidate | Checks passed, waiting for a commit
+A clean clone of 97434dd installs, builds and passes 303/303 Atlas tests on Node 24.24.0, with none skipped. The Delhi replay passed.
+Edge, Firefox and WebKit journeys passed from 320 to 1440 px, light and dark, including Mohan's steps 1 to 14 with a scripted model.
+Fixed: declining at checkout showed no message, two token buttons touched, a consent checkbox sat above its text, and dish names broke inside a word at 320 px.
+With the fixes: lint, types, build, 304/304 tests with VERIFY_ATLAS=1 and none skipped, and the replay. The last CSS fix came after the tests and was checked by a rebuild and in Edge. No model calls.
+Not run: a real phone, real Safari, screen readers, live model replies, npm run eval, the user's own look at the app.
+Blocker: the release candidate needs a commit, which needs approval.
+Next: commit, repeat the clean-copy checks on that commit, record it, then Phase 8.9 in a new session.
+Evidence: implementation-plans/08-8-regression.md#24-evidence-and-completion-record

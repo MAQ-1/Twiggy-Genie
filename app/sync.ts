@@ -23,3 +23,9 @@ export function withSteps(lines: Update[], steps: Activity[]): Update[] {
   if (!done.length || !last || last.mine) return lines;
   return [...lines.slice(0, -1), { ...last, completedActivities: done }];
 }
+
+/** How the page shows Genie's answer to a button outside the chat. A question needs an answer, so it opens the chat. */
+export function aside(reply: Update): { chat: true } | { chat?: false; note: string } | undefined {
+  if (!reply.text || reply.review || reply.placed) return;
+  return reply.text.includes("?") ? { chat: true } : { note: reply.text.split("\n")[0] };
+}

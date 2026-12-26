@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-End-to-end testing and regression verification. **Pending.** Nothing here is implemented.
+End-to-end testing and regression verification. **In progress** since 2026-12-26.
 
 ## 2. Objective
 
@@ -59,18 +59,18 @@ Keep browser runs and the Atlas suite apart. They slowed each other enough to fa
 
 ## 11. Checklist
 
-- [ ] **Verify** · Entry conditions in section 19
+- [x] **Verify** · Entry conditions in section 19
 - [ ] **External** · Your approval to commit the Phase 8 work
-- [ ] **Verify** · V18 fresh clone: `npm ci`, lint, types, tests and build on Node 24
-- [ ] **Regress** · Full Atlas suite with none skipped, and the Delhi replay
-- [ ] **Regress** · Guest journey: city, search, filters, menu, closed kitchen, sign-up
-- [ ] **Regress** · Mohan steps 1–14 with rules or scripted model answers
-- [ ] **Regress** · Order Again, chat resume, new chat, previous chat, logout
-- [ ] **Regress** · Two tabs, two accounts, and a second MCP client
-- [ ] **Regress** · Offline, slow network, server error, expired preview, expired session
-- [ ] **Verify** · V17 light, dark and system themes at 320, 375, 390, 768 and 1440 px
-- [ ] **Verify** · V17 keyboard only: search, dialogs, chat, checkout and focus return
-- [ ] **Verify** · Error page and approval dialog in dark mode
+- [x] **Verify** · V18 fresh clone: `npm ci`, lint, types, tests and build on Node 24
+- [x] **Regress** · Full Atlas suite with none skipped, and the Delhi replay
+- [x] **Regress** · Guest journey: city, search, filters, menu, closed kitchen, sign-up
+- [x] **Regress** · Mohan steps 1–14 with rules or scripted model answers
+- [x] **Regress** · Order Again, chat resume, new chat, previous chat, logout
+- [x] **Regress** · Two tabs, two accounts, and a second MCP client
+- [x] **Regress** · Offline, slow network, server error, expired preview, expired session
+- [x] **Verify** · V17 light, dark and system themes at 320, 375, 390, 768 and 1440 px
+- [x] **Verify** · V17 keyboard only: search, dialogs, chat, checkout and focus return
+- [x] **Verify** · Error page and approval dialog in dark mode
 - [ ] **External** · One real phone, if you can lend one to the check
 - [ ] **Docs** · Record the release candidate commit
 - [ ] **Optional** · A CI workflow for lint, types, offline tests and build. None exists today
@@ -151,12 +151,60 @@ Redesign, new features, performance tuning without a measured problem, full acce
 
 ## 24. Evidence and completion record
 
-- Entry: _pending_
-- Clean copy results (Node, commit, counts): _pending_
-- Browser matrix results: _pending_
-- Defects found and where fixed: _pending_
-- Checks not run, and why: _pending_
-- **Release candidate commit:** _pending_
+**Entry, 2026-12-26, 97434dd, Node 24.24.0, Windows 11.** The 8.7 checklist and record are complete. Lint, types, build and the Delhi replay passed. `VERIFY_ATLAS=1`: 303 passed, 0 failed, 0 skipped.
+
+**Clean copy.** Cloned to `D:\New folder\twiggy-rc`, because C: had 217 MB free.
+
+| Check on Node 24.24.0 | 97434dd | 97434dd with the fixes below |
+|---|---|---|
+| `npm ci`, empty cache | 376 packages, 0 vulnerabilities | Same install |
+| Lint, types, build | Passed | Passed |
+| Offline tests | 114 passed, 13 skipped as expected | Not run separately |
+| Seed dry run | 120 restaurants, 3,000 dishes | Not repeated |
+| `VERIFY_ATLAS=1` | 303 passed, 0 skipped | 304 passed, 0 skipped |
+| Delhi replay | Passed, zero orders | Passed, zero orders |
+
+The first install ran on Node 20 by mistake and was thrown away. The last CSS fix came after the 304 tests. The copy was then rebuilt and checked in Edge.
+
+**Browsers.** Production build of the clean copy, test database, no model provider.
+
+| Journey | Edge | Firefox | WebKit |
+|---|---|---|---|
+| Guest: city, search, filters, closed kitchen | Light and dark | Light | Light |
+| Order by page: edit, decline, triple click, track, cancel, order again | Light and dark | Not run | Not run |
+| Order by chat, reload, tracking | Light and dark | Dark | Dark |
+| Phone: allergy block, two confirmations, offline, logout | Light and dark | Light | Light, one known exception |
+| Second MCP client, lost connection, ended session | Light | Not run | Not run |
+| Mohan steps 1 to 14, scripted model | 1440 light, 390 dark | Not run | Not run |
+| Keyboard only | Light | Not run | Not run |
+| Expired preview, server error, slow network, Back | Light | Not run | Not run |
+| Approval dialog and error page, text contrast | Dark | Not run | Not run |
+
+- Layout was measured at 1440, 768, 390, 375 and 320 px, and at 200% zoom. No sideways scroll or cut-off text.
+- The browser scripts of 7.9, 7.10, 8.2 to 8.6 and the theme work passed too. Three requests in them were refused at first by the app's own limit on sign-ups per minute. They passed in a later minute.
+- WebKit's exception is the profile width in its phone emulation on Windows, with the same numbers as in [7.8](07-8-stitch-frontend.md).
+- One confirmation always gave exactly one order. Test accounts were removed.
+
+**Defects found and fixed here**
+
+| Defect | Cause | Fix |
+|---|---|---|
+| Declining on the checkout page said nothing | 90ed014, about when 7.9 was built. Marking the preview as cancelled skipped the message | `aside` in `app/sync.ts`, with a unit test |
+| Token buttons in the profile touched | No layout around them | `app/home.tsx` |
+| Consent checkbox sat above its text in the approval dialog | Missing `check` class | `app/home.tsx` |
+| Dish names broke inside a word at checkout on 320 px | Name and buttons shared one row | `app/globals.css`, below 380 px |
+
+The Decline fault was fixed here, not by reopening its phase, because it is one branch.
+
+**Known limits**
+- Genie opened over the checkout page covers its Confirm button. Genie shows the same preview with its own Confirm, and Escape closes it.
+- After Add, checkout and confirming, keyboard focus is on the page, not on a control. Every action could still be reached.
+- A device clock more than ten minutes fast shows each preview as expired.
+- The Atlas tests leave chat memory rows in the test database. They expire within seven days.
+
+**Not run:** a real phone, real Safari, screen readers, live model replies, `npm run eval`, your own look at the app.
+
+- **Release candidate commit:** _pending your approval to commit_
 - Completion (date, reviewer): _pending_
 
 ## 25. Next

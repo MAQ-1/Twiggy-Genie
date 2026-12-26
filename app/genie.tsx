@@ -21,7 +21,7 @@ import { Empty, Panel, Skeleton } from "./ui";
 import type { Outcome } from "./preview";
 import { useActiveOrder } from "./use-active-order";
 import { useCart } from "./use-cart";
-import { behind, withSteps } from "./sync";
+import { aside, behind, withSteps } from "./sync";
 import { useChats } from "./use-chats";
 import { useSearch } from "./use-search";
 import { useView, type Filters, type View } from "./use-view";
@@ -284,11 +284,11 @@ export default function Genie({
               name: quote?.restaurantName ?? "The kitchen",
               total: quote?.total ?? 0,
             });
-          } else if (answering && update.declined) settle(answering, "cancelled");
-          else if (quiet && update.text && !update.review) {
-            // A question needs an answer, so show the chat instead of a passing note.
-            if (update.text.includes("?")) openChat();
-            else setToast(update.text.split("\n")[0]);
+          } else {
+            if (answering && update.declined) settle(answering, "cancelled");
+            const next = quiet ? aside(update) : undefined;
+            if (next?.chat) openChat();
+            else if (next) setToast(next.note);
           }
         }
       });
