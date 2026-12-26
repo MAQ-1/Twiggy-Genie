@@ -755,3 +755,11 @@ Three benchmark patterns changed, because tracking replies are now sentences ins
 Not run: real-model calls, the stream on Vercel, Firefox, Safari, real phones.
 Next: user review and commit with approval, repeat 8.8 on that commit, then finish 8.9 and check the stream on the live site.
 Evidence: implementation-plans/08-9-deployment.md#24-evidence-and-completion-record
+
+2026-12-27 | Documentation | README rewritten | Complete locally, not committed
+README.md is now a project page with the screenshots in assest/, a high-level design, three more Mermaid diagrams, guardrail and feature tables, and setup steps. No app code changed. This is not a phase, and 8.10 stays pending.
+Eval figures now come from docs/eval-results.json, which fixes the README half of F26. The run is older than the current code, and the README says so.
+Checks on a clean clone of 920b7ff, Node 24, test database, no model keys: npm ci, lint, types, build, seed, db:check, eval dry run, offline tests, and 344/344 tests with VERIFY_ATLAS=1 and none skipped.
+The token curl, a full MCP order, MCP Inspector 2.21.0 in the terminal and mcp-remote worked locally. All links, anchors and diagrams were checked. Temporary accounts removed.
+Not run: the token curl on the live site, which would write to production, a paid eval, Cursor and Claude Desktop themselves, GitHub's own rendering.
+Next: commit README.md with assest/, add a video link and a license, then finish 8.9 and 8.10.
