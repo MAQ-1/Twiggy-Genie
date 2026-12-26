@@ -62,12 +62,14 @@ Time limits, no-match offers, swaps and long chats fixed. 272/272 tests passed. 
 Phase 8.5 · Frontend sync · Complete locally
 The page follows rule, cart and order changes from other clients. 277/277 tests passed. On main as 4161c7a, not deployed.
 Phase 8.6 · MCP and integration · Complete locally
-The brief's contract, races, limits and interrupted chats are proven. 295/295 tests passed. Not committed or deployed.
+The brief's contract, races, limits and interrupted chats are proven. 295/295 tests passed. On main as 84f3933, not deployed.
+Phase 8.7 · Evaluation harness · Complete locally
+Cost, outcomes and the measured code are reported honestly, with a free dry run. 303/303 tests passed. Not committed or deployed.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
 Commit and deploy when the user approves. On Vercel set AICREDITS_MODEL=meta/muse-ember-1.1 and add GROQ_API_KEY.
-Then Phase 8.7, evaluation harness, in a new session. Order and open decisions are in implementation-plans/08-0-overview.md.
+Then Phase 8.8, regression and release candidate, in a new session. It needs 8.7 committed. Order and open decisions are in implementation-plans/08-0-overview.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -662,3 +664,15 @@ Limit: a chat whose server is stopped mid-message says "Please wait" for up to a
 Not run: live model replies, npm run eval, the Inspector web page, the deployed service.
 Next: user review and commit with approval, then Phase 8.7 in a new session.
 Evidence: implementation-plans/08-6-mcp-integration.md#24-evidence-and-completion-record
+
+2026-12-26 | Phase 8.7 | Evaluation harness | Complete locally, not committed or deployed
+Fixed F22 to F25. A case now costs the sum of all its model calls, and one unknown call makes its cost unknown.
+Missing food is worked out from the dataset and matches the PRD's six intents. A safe alternative is labelled apart from a fulfilled request. Pass and fail are decided as before.
+Reports name both commits, any uncommitted changes and a hash of all server and script files. Evaluation and replay now remove chat memory. The replay had left 23 rows.
+A paid run needs --deployed <commit> and a clean tree. --trial allows changes but never replaces the published report. --dry-run is free and changes nothing.
+Entry on 84f3933, Node 20.19.3 by mistake: lint, types, build, 295/295 tests with VERIFY_ATLAS=1 and the Delhi replay.
+Exit on Node 24.24.0: lint, types, build, 303/303 tests with VERIFY_ATLAS=1 and none skipped, and the Delhi replay. Both saved reports unchanged. No model calls.
+Limit: a run can cost at most 33.80 rupees by the dry run's estimate. The last one used 0.77.
+Not run: the changed runner in a real paid run, live model replies.
+Next: user review and commit with approval, then Phase 8.8 in a new session.
+Evidence: implementation-plans/08-7-eval-harness.md#24-evidence-and-completion-record

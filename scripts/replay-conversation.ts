@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import assert from "node:assert/strict";
 import { database, service } from "../server/account-http";
 import { POST } from "../app/api/genie/route";
+import { removeAccount } from "./report";
 loadEnvConfig(process.cwd());
 // Use the test database. Fill it once with npm run seed -- --test.
 [process.env.MONGODB_DB, process.env.MONGODB_TEST_DB] = [process.env.MONGODB_TEST_DB, process.env.MONGODB_DB];
@@ -113,13 +114,12 @@ async function main() {
     assert.equal(await db.collection("orders").countDocuments({ owner }), 0);
     console.log("Delhi conversation passed. Verified cart, interrupted preview, stale replies and zero orders.");
   } finally {
-    for (const n of ["orders", "previews"]) await db.collection(n).deleteMany({ owner });
-    for (const n of ["accounts", "carts", "genie"]) await db.collection(n).deleteOne({ _id: owner });
+    assert.equal(await removeAccount(db, owner), 0, "records left behind");
   }
 }
 main()
   .catch((e) => {
-    console.error("Replay failed", e.name);
+    console.error("Replay failed", e.name, e.code === "ERR_ASSERTION" ? e.message : "");
     process.exitCode = 1;
   })
   .finally(() => db.client.close());

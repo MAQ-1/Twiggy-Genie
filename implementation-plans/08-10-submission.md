@@ -51,7 +51,7 @@ M6 "Results in the README". "Explain in the README how to get a test token." Rub
 ## 9. Implementation strategy
 
 1. **Before the run.** Keep the current report under a dated name, as was done with `docs/phase7-results.json`. Do the dry run and show its maximum cost. Ask for a spending limit.
-2. **One run.** `npm run eval` against the deployment, from the release commit and a clean tree. No selective reruns. If it stops early, publish nothing from it, find out why, and ask before paying again.
+2. **One run.** `npm run eval -- --deployed <commit>` against the deployment, from the release commit and a clean tree. No selective reruns. If it stops early, publish nothing from it, find out why, and ask before paying again.
 3. **Read the result.** Compare each case with the last run. A new safety violation blocks release and reopens the phase that owns it. Quality misses are published with their cause. The four known misses (5, 15, 29, 34) ask for food their cities don't have or can't offer within the limits, so 40/40 isn't expected.
 4. **README.** Update the results from the report. Add a test that compares README figures with the JSON.
 5. **ARCHITECTURE.md.** Add: collections with their main fields, indexes and expiry. Ownership and credentials. Preview, approval, second confirmation, placement and retry. Why the guardrails hold for any client. The limit of eval consent. Status clock. Provider outage. Deployment and limits.
@@ -109,7 +109,7 @@ Follow every README step in a clean copy. Open every link. Compare three results
 $env:Path = "$PWD\.local\runtime\node_modules\node\bin;$env:Path"
 git status --short; git rev-parse HEAD
 npm run eval -- --dry-run     # added in 8.7
-npm run eval                  # PAID. Only after approval
+npm run eval -- --deployed <commit>   # PAID. Only after approval. The commit 8.9 deployed
 npm run metrics
 node --import tsx --conditions=react-server --test tests/eval.test.ts
 npm run check

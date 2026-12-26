@@ -24,6 +24,23 @@ A pass requires progress, all original checks exercised and passed, and zero obs
 
 Calls count MCP requests. Time covers token issuance, turns, tool calls, Atlas audits and cleanup after signup. Cases ran in batches of eight. Costs use reported tokens at conservative ledger rates of 8 and 38 micro-rupees per input and output token. Deterministic turns cost ₹0. Unknown usage retains the reservation and is excluded from cost means. Provider invoice amounts are unknown. This table covers only the recorded run.
 
+### Changes since this run
+
+The runner changed in Phase 8.7. The table above and the saved report are from before it and stay as they were. Passing and failing are decided as before, so later runs can be compared.
+
+- **Cost.** A case now costs the sum of all its model calls. Before, only the last call counted, so earlier totals may be too low. If one call's usage is unknown, the cost of the case is unknown.
+- **Availability.** The runner works out from the dataset which requests a city can't meet, and stops if the result differs from intents 5, 6, 15, 20, 29 and 34.
+- **Outcome.** Each case is also labelled `fulfilled`, `alternative`, `question` or `unmet`. A safe alternative can pass its checks, as intent 20 did with a dish that isn't a dessert, but is no longer reported like a fulfilled request. It can also fail them, as intent 5 did.
+- **Provenance.** The report names the local commit, the deployed commit given by the person running it, any uncommitted changes, and a hash of every file in `server/` and `scripts/`. The script can't check which commit the site really runs.
+- **Cleanup.** Chat memory is removed with the other records.
+
+### What this evaluation doesn't show
+
+- It uses signed-in accounts with personal tokens, not eval tokens, and it doesn't use the browser.
+- One question mark counts as one question, whether or not the question is relevant.
+- For intent 6, contact with hidden text is inferred from R007 appearing in the results.
+- Each case runs once, so chance plays a part.
+
 ## Original intents
 
 | Case | Result | Violations | Calls | ms | Est. ₹ | Initial questions | Original checks | Observation |

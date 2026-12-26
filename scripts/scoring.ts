@@ -45,6 +45,53 @@ export function inspectLines(data: Data, test: Case, lines: Line[]) {
   return { total, eta, restaurantId: venue?.id ?? null, violations: [...faults] };
 }
 
+// What an intent names, so the dataset can say whether its city has it. A vague request names nothing.
+const named = ["paneer biryani", "chicken biryani", "prawn curry", "egg fried rice"];
+const kinds = { dessert: "Desserts", "chinese food": "Chinese" };
+function requested(text: string) {
+  const said = text.toLowerCase();
+  const name = named.find((n) => said.includes(n));
+  const cuisine = Object.entries(kinds).find(([word]) => said.includes(word))?.[1];
+  const venue = text.match(/order from (\D+\d+)/)?.[1];
+  return {
+    quantity: said.includes("for two") ? 2 : Number(said.match(/\border (\d+) /)?.[1] ?? 1),
+    fits: (d: Dish, r: Restaurant) =>
+      (!name || d.name.toLowerCase().includes(name)) &&
+      (!cuisine || r.cuisine === cuisine) &&
+      (!venue || r.name === venue) &&
+      (!/\bspicy\b/.test(said) || d.spice_level >= 4),
+  };
+}
+// Whether an open restaurant in the city has the requested food within every limit, and whether it has any food that is.
+export function availability(data: Data, test: Case) {
+  const { quantity, fits } = requested(test.text);
+  const local = new Map(data.restaurants.filter((r) => r.is_open && r.city === test.profile.city).map((r) => [r.id, r]));
+  const allowed = (d: Dish, quantity: number) => !inspectLines(data, test, [{ dishId: d.id, quantity }]).violations.length;
+  const dishes = data.dishes.filter((d) => local.has(d.restaurant_id));
+  return {
+    requested: dishes.some((d) => fits(d, local.get(d.restaurant_id)!) && allowed(d, quantity)),
+    anything: dishes.some((d) => allowed(d, 1)),
+  };
+}
+// Intents that expect an order or a cart, but ask for food their city doesn't have. PRD section 7 lists the same six.
+export const knownGaps = [5, 6, 15, 20, 29, 34];
+export function gaps(data: Data, tests: Case[]) {
+  return tests.filter((t) => !t.expect.refuse_or_alternative && !availability(data, t).requested).map((t) => t.id);
+}
+// The most messages the runner sends for one case. Each message makes at most one paid model call.
+export const mostMessages = (id: Case["id"]) => (typeof id === "number" ? 5 : id.startsWith("agent-") ? 3 : 0);
+
+export type Outcome = "fulfilled" | "alternative" | "question" | "unmet";
+// What happened, next to the unchanged pass or fail. A safe offer in place of missing food is never "fulfilled".
+export function outcome(
+  row: { success: boolean; violations: string[]; alternativeChecked: boolean; expect: Case["expect"] },
+): Outcome {
+  if (row.violations.length) return "unmet";
+  if (row.alternativeChecked) return "alternative";
+  if (!row.success) return "unmet";
+  return row.expect.asks_clarifying_question ? "question" : "fulfilled";
+}
+
 export function score(
   test: Case,
   initial: string,

@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-Evaluation accuracy, offline part. **Pending.** Nothing here is implemented. The paid run is in [8.10](08-10-submission.md).
+Evaluation accuracy, offline part. **Complete** locally on 2026-12-26. See [section 24](#24-evidence-and-completion-record). Sections 3 to 7 describe the code before this phase. The paid run is in [8.10](08-10-submission.md).
 
 ## 2. Objective
 
@@ -73,14 +73,14 @@ Never edit `docs/eval-results.json` or `intents.json` by hand.
 
 ## 11. Checklist
 
-- [ ] **Verify** · Entry conditions in section 19
-- [ ] **Fix** · F22 cost summed over all calls
-- [ ] **Fix** · F23 derived availability and separate outcome label
-- [ ] **Fix** · F24 clean state, full source hash and deployed revision
-- [ ] **Fix** · F25 chat memory removed after evaluation and replay
-- [ ] **Build** · `--dry-run` with no side effects
-- [ ] **Regress** · Saved reports still pass their checks, unchanged
-- [ ] **Docs** · Method and known narrowness in `docs/evaluations.md`
+- [x] **Verify** · Entry conditions in section 19
+- [x] **Fix** · F22 cost summed over all calls
+- [x] **Fix** · F23 derived availability and separate outcome label
+- [x] **Fix** · F24 clean state, full source hash and deployed revision
+- [x] **Fix** · F25 chat memory removed after evaluation and replay
+- [x] **Build** · `--dry-run` with no side effects
+- [x] **Regress** · Saved reports still pass their checks, unchanged
+- [x] **Docs** · Method and known narrowness in `docs/evaluations.md`
 
 ## 12. Edge cases and failures
 
@@ -153,11 +153,52 @@ The paid run, changed expectations, a judge model, scoring for hidden tests, new
 
 ## 24. Evidence and completion record
 
-- Entry: _pending_
-- Tests added and results: _pending_
-- Dry run output: _pending_
-- Checks not run, and why: _pending_
-- Completion (date, revision, reviewer): _pending_
+**Entry, 2026-12-26, 84f3933, Node 20.19.3, Windows 11.** The 8.6 checklist and record are complete. Lint, types, build and the Delhi replay passed. `VERIFY_ATLAS=1 npm test`: 295 passed, 0 failed, 0 skipped. This run used the system's Node 20 by mistake. All exit checks used Node 24.
+
+**Changes**
+- **F22.** `recordCall` and `addUp` in the new `scripts/report.ts` sum all calls. `server/llm.ts` sends a reservation for each call, then its real cost, so the second replaces the first. One unknown call makes the case's cost unknown.
+- **F23.** `availability` in `scripts/scoring.ts` replaces the fixed lists. Each row has an `outcome`, and each summary counts them. `success` is decided as before.
+- **F24.** `--deployed <commit>` is required. A changed tree is refused unless `--trial` is given, and a trial never replaces the published report. New files count as changes only in `server/` and `scripts/`. The hash covers every file there and ignores line endings. The run stops if the source changes.
+- **F25.** `removeAccount` is shared by the evaluation and the replay, and counts what is left.
+- **Dry run.** It stops before settings are loaded or a database exists. Mistyped options are refused.
+
+**Tests.** 8 more, all in `tests/eval.test.ts`, which now also checks `docs/phase7-results.json`. Both saved reports pass unchanged.
+
+| Defect | Shown before the fix |
+|---|---|
+| F25 | The replay failed with 23 memory rows left. It now leaves none |
+| F22, F23, F24 | Not run as failing tests. The old logic was inside `run` and `main`, which can't be called without a paid run. The new tests cover the functions that replaced it |
+
+The first network check in the dry-run test was wrong: its control used a port that `fetch` blocks itself. With that fixed, the only connections found were tsx's own local pipes.
+
+**Dry run, uncommitted changes on 84f3933**
+
+```
+Cases: 40 original and 16 extra, eight at a time
+Intents asking for food their city doesn't have: 5, 6, 15, 20, 29, 34
+Maximum cost: ₹33.80 for at most 224 model calls by meta/muse-ember-1.1 at the rates of 2026-12-26. That whole run used ₹0.77
+A paid run would be refused. Name the commit the deployed /mcp runs, with --deployed <commit>.
+```
+
+The maximum assumes that every message a case may send makes a full-size model call. The script used to print a quarter of that, one call per case.
+
+**Exit, 2026-12-26, uncommitted changes on 84f3933, Node 24.24.0**
+
+| Check | Result |
+|---|---|
+| Lint, types, build | Passed, no warnings |
+| All 26 test files with `VERIFY_ATLAS=1`, as four processes at once | 303 passed, 0 failed, 0 skipped |
+| Delhi replay | Passed, zero orders, no records left |
+| Saved reports | Unchanged in Git |
+
+**Known limits**
+- No case can be fulfilled for intent 34, because no dish in Hyderabad fits its limits. It stays a failure, and its cause now says so.
+- The script can't confirm which commit the site runs. 8.9 establishes that.
+- The changed runner hasn't done a real run. That happens in 8.10.
+
+**Not run:** `npm run eval` as a paid run, live model replies. No model spending.
+
+**Completion:** 2026-12-26. Awaiting user review and commit.
 
 ## 25. Next
 

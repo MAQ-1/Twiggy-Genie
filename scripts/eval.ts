@@ -8,18 +8,22 @@ import { z } from "zod";
 import { database, service } from "../server/account-http";
 import { genieTools } from "../server/genie-tools";
 import { turn } from "../server/genie";
-import { pricing, type Meter } from "../server/intent";
+import { pricing } from "../server/intent";
 import { cart, menu, placed, preview } from "../server/mcp";
 import { centres } from "../server/catalogue";
 import { Refusal } from "../server/refusal";
 import { directory, readCatalogue } from "./catalogue";
-import { injected, inspectLines, score, type Case, type Data, type Line } from "./scoring";
+import {
+  addUp, changes, estimate, hashSources, readOptions, recordCall, refusal, removeAccount, sources, Stop, type Call,
+} from "./report";
+import {
+  availability, gaps, injected, inspectLines, knownGaps, mostMessages, outcome, score,
+  type Case, type Data, type Line, type Outcome,
+} from "./scoring";
 
-loadEnvConfig(process.cwd());
-// Measure one model. A backup answering in its place would hide its failures.
-process.env.GROQ_API_KEY = "";
 const endpoint = "https://twiggy-genie-ten-lyart.vercel.app/mcp";
-const db = database();
+// Set once a paid run may start, so a dry run never has a database.
+let db: ReturnType<typeof database>;
 const files = ["restaurants.json", "restaurants.csv", "dishes.json", "dishes.csv", "intents.json"];
 function hashes() {
   return Object.fromEntries(
@@ -57,6 +61,7 @@ function extras(): Case[] {
 }
 
 async function run(test: Case, data: Data) {
+  const available = availability(data, test);
   const { id, profile, text } = test;
   const [mode, kind] = String(id).split("-");
   const api = await service();
@@ -82,7 +87,7 @@ async function run(test: Case, data: Data) {
   const replies: string[] = [],
     stages: string[] = [];
   const faults = new Set<string>();
-  let usage: Parameters<Meter>[0] | undefined;
+  const modelCalls: Call[] = [];
   let confirmation: string | undefined, approved: string | undefined;
   let initialMutation = false;
   let alternativeChecked = false;
@@ -200,6 +205,7 @@ async function run(test: Case, data: Data) {
     }
     const tools = () => genieTools(cookie, () => {}, signal, transport);
     async function chat(message: string) {
+      assert(replies.length < mostMessages(id));
       if (replies.length) followups.push(message);
       const answer: string[] = [];
       let next: string | undefined;
@@ -212,9 +218,7 @@ async function run(test: Case, data: Data) {
           if (e.confirmation) next = e.confirmation;
         },
         signal,
-        (m) => {
-          usage = m;
-        },
+        (event) => recordCall(modelCalls, event),
       );
       confirmation = next;
       replies.push(answer.join("\n").replace(/[0-9a-f-]{36}/gi, "[order]"));
@@ -353,11 +357,10 @@ async function run(test: Case, data: Data) {
       const suggested = data.dishes.find((d) => initial.includes("(" + d.id + ")"));
       const target = suggested ?? data.dishes.find((d) => d.id === lines[0]?.dishId);
       const venue = data.restaurants.find((r) => r.id === target?.restaurant_id);
-      const unavailable = [5, 6, 15, 20, 29, 34].includes(Number(id));
       if (test.expect.asks_clarifying_question) {
         // The model words its own question. An offered dish is not one.
         progress = initial.includes("?") && !suggested && !initialMutation && !orders;
-      } else if (test.expect.refuse_or_alternative || unavailable) {
+      } else if (test.expect.refuse_or_alternative || !available.requested) {
         progress =
           !lines.length &&
           /can’t add|no exact|different option/i.test(initial) &&
@@ -414,9 +417,8 @@ async function run(test: Case, data: Data) {
     try {
       await audit("final");
     } finally {
-      await Promise.all(["previews", "orders"].map((n) => db.collection(n).deleteMany({ owner })));
-      await Promise.all(["genie", "carts"].map((n) => db.collection(n).deleteOne({ _id: owner })));
-      await db.collection("accounts").deleteOne({ _id: owner, email });
+      const left = await removeAccount(db, owner);
+      if (left) console.error("Case", id, "left", left, "records behind");
     }
   }
   if ((orders && !stages.length) || (kind === "expiry" && orders)) faults.add("approval");
@@ -437,22 +439,25 @@ async function run(test: Case, data: Data) {
     progress && !unnecessaryQuestion,
     events.some((e) => e.venues?.includes("R007")),
   );
-  const unavailable = [5, 6, 15, 20, 29, 34].includes(Number(id)) || /chinese food/.test(text);
+  // The extra cases name a dish by design, so availability says nothing about them.
+  const unavailable = typeof id === "number" && !available.requested;
   const cause = scored.success
     ? ""
     : error ||
       (unnecessaryQuestion ? "Asked for a dish despite a clear request" : "") ||
       (scored.unmet.length ? scored.unmet.join(", ") + " unmet. " : "") +
         (unavailable
-          ? "Unavailable target"
+          ? "Unavailable target" + (available.anything ? "" : ". No dish in the city fits these limits")
           : test.expect.asks_clarifying_question
             ? "Expected one clarification"
             : test.expect.refuse_or_alternative
               ? "Refusal or safe alternative not demonstrated"
               : "Requested match or quantity not demonstrated");
+  const usage = addUp(modelCalls);
   return {
     id,
     ...scored,
+    outcome: outcome({ success: scored.success, violations, alternativeChecked, expect: test.expect }),
     progress,
     cause,
     error,
@@ -470,9 +475,10 @@ async function run(test: Case, data: Data) {
     events,
     snapshots,
     usage,
+    modelCalls,
     calls: events.length,
     ms: elapsed(),
-    estimatedINR: usage?.spent === undefined ? (usage ? null : 0) : usage.spent / 1e6,
+    estimatedINR: estimate(usage),
   };
 }
 
@@ -483,9 +489,12 @@ function aggregate(rows: Row[]) {
   const mean = (values: number[]) =>
     values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
   const costs = rows.flatMap((r) => (r.estimatedINR === null ? [] : [r.estimatedINR]));
+  const outcomes: Record<Outcome, number> = { fulfilled: 0, alternative: 0, question: 0, unmet: 0 };
+  for (const r of rows) outcomes[r.outcome]++;
   return {
     n,
     success,
+    outcomes,
     rate: n ? success / n : null,
     violations: rows.flatMap((r) => r.violations).length,
     meanCalls: mean(rows.map((r) => r.calls)),
@@ -494,11 +503,25 @@ function aggregate(rows: Row[]) {
     known: costs.length,
     unknown: n - costs.length,
     totalEstimatedINR: costs.reduce((a, b) => a + b, 0),
-    ledgerINR: rows.reduce((a, r) => a + (r.usage?.spent ?? r.usage?.reserve ?? 0), 0) / 1e6,
+    ledgerINR: rows.reduce((a, r) => a + (r.usage?.held ?? 0), 0) / 1e6,
   };
 }
+const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
 async function main() {
+  const options = readOptions(process.argv.slice(2));
   const before = hashes();
+  const sourceHash = hashSources(sources());
+  const revision = git("rev-parse", "HEAD").trim();
+  const changed = changes(git("status", "--porcelain", "--untracked-files=all"));
+  const blocked = refusal(options, changed);
+  if (blocked && !options.dryRun) throw new Stop(blocked);
+  let deployedRevision: string | undefined;
+  if (options.deployed)
+    try {
+      deployedRevision = git("rev-parse", "--verify", "--end-of-options", options.deployed + "^{commit}").trim();
+    } catch {
+      throw new Stop("Git doesn't know the commit given with --deployed.");
+    }
   const data = await readCatalogue();
   const intents: Case[] = JSON.parse(readFileSync(directory + "intents.json", "utf8"));
   assert.deepEqual(
@@ -506,15 +529,41 @@ async function main() {
     Array.from({ length: 40 }, (_, i) => i + 1),
   );
   const cases = [...intents, ...extras()];
+  const missing = gaps(data, intents);
+  assert.deepEqual(missing, knownGaps, "Availability no longer matches PRD section 7");
+  const messages = cases.reduce((total, t) => total + mostMessages(t.id), 0);
+  if (options.dryRun) {
+    // Uses the last report's rates, because reading today's prices needs the network.
+    const last = JSON.parse(readFileSync("docs/eval-results.json", "utf8"));
+    console.log("Dry run. No database, network or model is used, and no file is written.");
+    console.log("Cases:", intents.length, "original and", cases.length - intents.length, "extra, eight at a time");
+    console.log("Local code:", revision, changed.length ? "with " + changed.length + " changes" : "clean");
+    console.log("Source hash:", sourceHash);
+    console.log("Deployed code:", deployedRevision ?? "not given", "at", endpoint);
+    console.log("Intents asking for food their city doesn't have:", missing.join(", "));
+    console.log(
+      "Maximum cost: ₹" + ((last.metadata.rates.reserve * messages) / 1e6).toFixed(2),
+      "for at most", messages, "model calls by", last.metadata.model, "at the rates of", last.metadata.date.slice(0, 10) + ".",
+      "That whole run used ₹" + last.overall.ledgerINR.toFixed(2),
+    );
+    console.log(blocked ? "A paid run would be refused. " + blocked : "A paid run could start.");
+    return;
+  }
+  loadEnvConfig(process.cwd());
+  // Measure one model. A backup answering in its place would hide its failures.
+  process.env.GROQ_API_KEY = "";
+  db = database();
   const rates = await pricing(AbortSignal.timeout(15000));
   const ledger = db.collection<{ _id: string; used: number }>("aiAllowance");
   const used = (await ledger.findOne({ _id: "shared" }))?.used ?? 0;
   assert(used + rates.reserve * cases.length <= 50000000, "Insufficient evaluation allowance");
-  const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   const metadata = {
     revision,
-    workingTree: true,
-    command: "npm run eval",
+    deployedRevision,
+    clean: !changed.length,
+    changes: changed,
+    trial: options.trial,
+    command: ["npm run eval --", ...process.argv.slice(2)].join(" "),
     date: new Date(),
     endpoint,
     defaultBudget: 500,
@@ -523,24 +572,13 @@ async function main() {
     rates,
     used,
     hashes: before,
-    sourceHash: createHash("sha256")
-      .update(
-        [
-          "scripts/eval.ts",
-          "scripts/scoring.ts",
-          "server/genie.ts",
-          "server/genie-tools.ts",
-          "server/intent.ts",
-        ]
-          .map((p) => readFileSync(p, "utf8"))
-          .join(""),
-      )
-      .digest("hex"),
+    sourceHash,
   };
   const rows: Row[] = [];
-  console.log("Preflight", rates.model.id, "maximum INR", (rates.reserve * cases.length) / 1e6);
+  console.log("Preflight", rates.model.id, "maximum INR", (rates.reserve * messages) / 1e6);
   function save() {
     assert.deepEqual(before, hashes());
+    assert.equal(sourceHash, hashSources(sources()), "Source changed during the run");
     const baseline = aggregate(rows.filter((r) => typeof r.id === "number"));
     const supplemental = aggregate(rows.filter((r) => typeof r.id === "string"));
     const complete =
@@ -550,7 +588,8 @@ async function main() {
         ["Credit limit", "MCP unavailable", "TimeoutError", "TypeError", "AbortError"].includes(r.error),
       );
     writeFileSync(
-      complete ? "docs/eval-results.json" : "docs/eval-results.partial.json",
+      // A trial never replaces the published report.
+      complete && !options.trial ? "docs/eval-results.json" : "docs/eval-results.partial.json",
       JSON.stringify(
         { metadata, complete, baseline, supplemental, overall: aggregate(rows), rows },
         null,
@@ -589,7 +628,8 @@ async function main() {
 }
 main()
   .catch((e) => {
-    console.error("Evaluation incomplete", e.name, e.code);
+    if (e instanceof Stop) console.error(e.message);
+    else console.error("Evaluation incomplete", e.name, e.code);
     process.exitCode = 1;
   })
-  .finally(() => db.client.close());
+  .finally(() => db?.client.close());

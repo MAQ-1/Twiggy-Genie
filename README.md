@@ -10,7 +10,9 @@ On 26 December 2026 IST, `npm run eval` with `meta/muse-ember-1.1` at minimal ef
 
 The [first report](docs/phase7-evaluations.md) recorded 16/40, and `openai/gpt-6-luna` later reached the same 36/40. The four remaining misses involved unavailable dishes. Three requests could not reach checkout, and one had no compatible alternative under the price limit. Phase 7.2 tested the updated local agent against deployed tools. Site deployment remains pending.
 
-Run `npm run eval` with Node 24, Git, the extracted dataset, AICredits configuration and access to the seeded production Atlas database. This command incurs model charges and creates temporary accounts and simulated orders. It runs the local Genie code against the deployed [MCP endpoint](https://twiggy-genie-ten-lyart.vercel.app/mcp). Each case uses its own account. The runner inspects and removes its fixtures, leaving shared usage and expiring rate counters.
+Run `npm run eval -- --dry-run` first. It prints the plan and the maximum cost without using the database, the network or a model. For a paid run use `npm run eval -- --deployed <commit>`, naming the commit the deployed site runs. It refuses to start when the working tree has changes, unless you add `--trial`, which never replaces the published report.
+
+A paid run needs Node 24, Git, the extracted dataset, AICredits configuration and access to the seeded production Atlas database. It incurs model charges and creates temporary accounts and simulated orders. It runs the local Genie code against the deployed [MCP endpoint](https://twiggy-genie-ten-lyart.vercel.app/mcp). Each case uses its own account. The runner inspects and removes its fixtures, leaving shared usage and expiring rate counters.
 
 The command writes [machine-readable results](docs/eval-results.json) after a complete run. Incomplete checkpoints stay in `docs/eval-results.partial.json`. See the [recorded per-case report](docs/evaluations.md) for scoring, missing targets, failed expectations, costs and latency. Run `npm run check` to reconcile the saved totals and test the scorer offline.
 
