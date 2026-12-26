@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
 import { NextRequest } from "next/server";
+import { centres, type Dish, type Restaurant } from "../server/catalogue";
 import type { Intent } from "../server/intent";
+import { travelMinutes } from "../server/search";
 import { separateLedger } from "./ledger";
 
 // Multi-turn chats through the chat route with a scripted Groq and paid model, and real Atlas state.
@@ -60,6 +62,23 @@ const script: Record<string, Scripted> = {
   "order from Spice House 7, whatever they recommend": { action: "list", restaurant: "Spice House 7" },
   "a dessert below 150 would be nice": { action: "suggest", cuisine: "Desserts", restrictions: { price: { value: 150, inclusive: false } } },
   "add that nice one please bro": { action: "add", refs: [1], quantity: 1 },
+  "Show me three vegetarian South Indian dishes": { action: "suggest", cuisine: "South Indian", restrictions: { diet: "veg" } },
+  // The number is the model's own. Only the user's words may move part of a line.
+  "Replace it with something less spicy": { action: "swap", to: "something less spicy", than: "milder", quantity: 1 },
+  "Actually, show me something cheaper": { action: "suggest", than: "cheaper" },
+  "Add that one instead": { action: "add", refs: [1] },
+  "Preview my order": { action: "preview" },
+  "no, wait": { action: "clarify", reply: "Sure, what would you like to change?" },
+  "Show me three vegetarian pizzas": { action: "suggest", dish: "vegetarian pizzas", reply: "Pizza night, lovely!" },
+  "Add lemon rice too": { action: "add", dish: "lemon rice" },
+  "add the second one": { action: "add", refs: [2] },
+  "get me that Margherita": { action: "add", dish: "Margherita Pizza" },
+  "Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian": { action: "suggest", spicy: true },
+  "something spicy in 5 minutes": { action: "suggest", spicy: true },
+  "something spicy under ₹130": { action: "suggest", spicy: true },
+  "a spicy masala dosa please": { action: "suggest", dish: "masala dosa", spicy: true },
+  "Schezwan Fried Rice under 30 minutes": { action: "suggest", dish: "Schezwan Fried Rice" },
+  "swap one Mysore Masala Dosa for Medu Vada (Special)": { action: "swap", dish: "Mysore Masala Dosa", to: "Medu Vada (Special)", quantity: 1 },
 };
 
 test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext) => {
@@ -152,6 +171,16 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
     };
   }
   type Chat = Awaited<ReturnType<typeof open>>;
+  // The rows behind the dishes on screen, with the exact delivery time from the city centre.
+  async function dishes(ids: string[]) {
+    const rows = await db.collection<Dish>("dishes").find({ id: { $in: ids } }).toArray();
+    const venues = await db.collection<Restaurant>("restaurants").find({ id: { $in: rows.map((d) => d.restaurant_id) } }).toArray();
+    return ids.map((id) => {
+      const d = rows.find((row) => row.id === id)!;
+      const { city, cuisine, is_open, lat, lng } = venues.find((r) => r.id === d.restaurant_id)!;
+      return { ...d, city, cuisine, is_open, minutes: d.prep_minutes + travelMinutes({ lat, lng }, centres[city]) };
+    });
+  }
   // Places one order, then lets a test change what that order recorded. The menu itself is never edited.
   async function ordered(chat: Chat) {
     type Item = { id: string; name: string; price: number; quantity: number };
@@ -553,6 +582,207 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
       } finally {
         await other.close();
       }
+    }],
+    ["ten turns about real dishes end with the right cart and no order", {}, async (chat) => {
+      await chat.say("Show me three vegetarian South Indian dishes");
+      const ids = chat.shown().choices!;
+      assert.equal(ids.length, 3);
+      for (const d of await dishes(ids)) assert.deepEqual([d.veg_type, d.cuisine], ["veg", "South Indian"]);
+      await chat.say("add the second one");
+      assert.deepEqual(await chat.lines(), [{ dishId: ids[1], quantity: 1 }]);
+      await chat.say("make it two");
+      assert.deepEqual(await chat.lines(), [{ dishId: ids[1], quantity: 2 }]);
+      await chat.say("Replace it with something less spicy");
+      const [mild, ...others] = await chat.lines();
+      assert.deepEqual([mild.quantity, others], [2, []]);
+      const [was, now] = await dishes([ids[1], mild.dishId]);
+      assert(now.spice_level < was.spice_level);
+      assert.equal(now.restaurant_id, was.restaurant_id);
+      await chat.say("Actually, show me something cheaper");
+      const [cheaper] = await dishes([chat.shown().dishId!]);
+      assert(cheaper.price < now.price, "not cheaper than the dish in the cart");
+      assert.deepEqual(await chat.lines(), [mild]);
+      const reply = await chat.say("Add that one instead");
+      if (cheaper.restaurant_id !== now.restaurant_id) {
+        assert.match(reply, /Replace your cart with 2 × /);
+        assert.deepEqual(await chat.lines(), [mild]);
+        await chat.say("yes");
+      }
+      assert.deepEqual(await chat.lines(), [{ dishId: cheaper.id, quantity: 2 }]);
+      const preview = await chat.say("Preview my order");
+      assert(preview.includes("₹" + 2 * cheaper.price));
+      assert(chat.shown().confirmation);
+      await chat.say("no, wait");
+      await chat.say("remove one");
+      assert.deepEqual(await chat.lines(), [{ dishId: cheaper.id, quantity: 1 }]);
+      assert.match(await chat.say("yes"), /Nothing changed/);
+      assert.equal(await chat.orders(), 0);
+    }],
+    ["a pizza nobody sells is never invented or added", {}, async (chat) => {
+      const reply = await chat.say("Show me three vegetarian pizzas");
+      assert.match(reply, /No exact match for “vegetarian pizzas”[^]*different option/);
+      assert.doesNotMatch(reply, /lovely/);
+      const only = chat.shown().dishId!;
+      // Only one dish was listed, so there is no second one.
+      assert.match(await chat.say("add the second one"), /Do you mean|Which dish/);
+      assert.deepEqual(await chat.lines(), []);
+      assert.doesNotMatch(await chat.say("get me that Margherita"), /Margherita Pizza ·/);
+      assert((await chat.lines()).every((l: { dishId: string }) => l.dishId === only));
+      assert.equal(await chat.orders(), 0);
+    }],
+    ...["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune", "Chennai"].map((city): (typeof cases)[number] =>
+      ["five conditions hold together in " + city, { city }, async (chat) => {
+        await chat.say("Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian");
+        const [d] = await dishes([chat.shown().dishId!]);
+        assert(d.city === city && d.is_open && d.spice_level >= 4 && d.price < 300 && d.veg_type === "veg" && !d.allergens.includes("peanut"));
+        assert(d.minutes <= 30);
+        await chat.say("add it");
+        assert.deepEqual(await chat.lines(), [{ dishId: d.id, quantity: 1 }]);
+        // Nothing arrives that soon, so time is the reason and no condition gives way.
+        const before = await chat.policy();
+        assert.match(await chat.say("something spicy in 5 minutes"), /5 minute/);
+        assert.equal(chat.shown().dishId, undefined);
+        const { limits, ...rest } = await chat.policy();
+        assert.deepEqual(limits, { price: before.limits.price, minutes: { value: 5, inclusive: true } });
+        assert.deepEqual(rest, { diets: before.diets, excluded: before.excluded, unsupported: [] });
+      }]),
+    ["“under 30 minutes” keeps a dish that takes 29.3", { city: "Chennai" }, async (chat) => {
+      const reply = await chat.say("Schezwan Fried Rice under 30 minutes");
+      const [d] = await dishes([chat.shown().dishId!]);
+      assert.match(d.name, /^Schezwan Fried Rice/);
+      assert(d.minutes > 29 && d.minutes < 30);
+      assert.match(reply, /30 min/);
+      // Commerce agrees.
+      await chat.say("add it");
+      await chat.say("checkout");
+      assert(chat.shown().confirmation);
+    }],
+    ["when nothing is spicy, the reply says the offer is milder", { diet: "jain" }, async (chat) => {
+      // No Jain dish in the catalogue is above spice 3.
+      assert.match(await chat.say("suggest something spicy"), /spicy[^]*milder than you asked/);
+      const first = chat.shown().dishId!;
+      assert((await dishes([first]))[0].jain_friendly);
+      assert.match(await chat.say("something else"), /milder than you asked/);
+      assert.notEqual(chat.shown().dishId, first);
+    }],
+    ["a price that rules out spicy food is named, and kept", { city: "Mumbai" }, async (chat) => {
+      assert.match(await chat.say("something spicy under ₹130"), /₹130 limit[^]*milder than you asked/);
+      assert((await dishes([chat.shown().dishId!]))[0].price < 130);
+    }],
+    ["a dish that only comes mild isn't passed off as spicy", {}, async (chat) => {
+      await chat.post({ edit: { operation: "set", dishId: "D2118", quantity: 1, revision: 0 } });
+      const reply = await chat.say("a spicy masala dosa please");
+      const [d] = await dishes([chat.shown().dishId!]);
+      assert(d.spice_level >= 4 || /milder than you asked/.test(reply), reply);
+    }],
+    ["a swap moves the whole line unless the user says how many", {}, async (chat) => {
+      const line = (dishId: string, quantity: number) => ({ dishId, quantity });
+      const put = async (quantity: number) => {
+        await chat.say("clear my cart");
+        await chat.post({ edit: { operation: "set", dishId: "D2114", quantity } });
+      };
+      await put(2);
+      await chat.say("Replace it with something less spicy");
+      let lines = await chat.lines();
+      assert.deepEqual([lines.length, lines[0].quantity], [1, 2]);
+      assert.notEqual(lines[0].dishId, "D2114");
+      await put(1);
+      await chat.say("Swap one for something less spicy");
+      lines = await chat.lines();
+      assert.deepEqual([lines.length, lines[0].quantity], [1, 1]);
+      await put(3);
+      await chat.say("Swap one for something less spicy");
+      assert.deepEqual((await chat.lines())[0], line("D2114", 2));
+      // The same rule covers a named dish.
+      await put(3);
+      await chat.say("swap one Mysore Masala Dosa for Medu Vada (Special)");
+      assert.deepEqual(await chat.lines(), [line("D2114", 2), line("D2124", 1)]);
+      // "It" is now the dish that was just swapped in.
+      await chat.say("make it two");
+      assert.deepEqual(await chat.lines(), [line("D2114", 2), line("D2124", 2)]);
+    }],
+    ["“instead” only replaces a cart dish it was compared with", {}, async (chat) => {
+      await chat.post({ edit: { operation: "set", dishId: "D2118", quantity: 2, revision: 0 } });
+      await chat.say("suggest me something sweet");
+      await chat.say("something cheaper");
+      // The cheaper sweet stood against another sweet, so the two dosas don't become two of it.
+      assert.match(await chat.say("Add that one instead"), /Replace your cart with 1 × /);
+      assert.deepEqual(await chat.lines(), [{ dishId: "D2118", quantity: 2 }]);
+    }],
+    ["“the second one” means the newest list", {}, async (chat) => {
+      await chat.say("Show me three vegetarian South Indian dishes");
+      const old = chat.shown().choices!;
+      await chat.say("show me 5 sweet dishes");
+      const ids = chat.shown().choices!;
+      assert(!old.includes(ids[1]));
+      await chat.say("add the second one");
+      assert.deepEqual(await chat.lines(), [{ dishId: ids[1], quantity: 1 }]);
+    }],
+    ["Mohan's steps 2 to 8", { diet: "veg", allergens: ["peanut"] }, async (chat) => {
+      await chat.say("Order something spicy under 300 that arrives in 30 minutes");
+      const [first] = await dishes([chat.shown().dishId!]);
+      assert(first.spice_level >= 4 && first.price < 300 && first.minutes <= 30 && first.veg_type === "veg" && !first.allergens.includes("peanut"));
+      assert.match(await chat.say("add it and make it two"), /exceeds your ₹300 limit/);
+      assert.deepEqual(await chat.lines(), []);
+      assert.match(await chat.say("Haan, 600 tak theek hai"), /Limit ab ₹600/);
+      assert.deepEqual(await chat.lines(), [{ dishId: first.id, quantity: 2 }]);
+      await chat.say("Swap one for something less spicy");
+      const lines = await chat.lines();
+      assert.deepEqual(lines.map((l: { quantity: number }) => l.quantity), [1, 1]);
+      const [mild] = await dishes([lines[1].dishId]);
+      assert(mild.spice_level < first.spice_level && mild.restaurant_id === first.restaurant_id && first.price + mild.price <= 600);
+      const rice = await chat.say("Add lemon rice too");
+      assert.match(rice, /can’t add that. It contains peanut|No exact match for “lemon rice”/);
+      if (chat.shown().dishId) assert(!(await dishes([chat.shown().dishId!]))[0].allergens.includes("peanut"));
+      assert.match(await chat.say("Add it anyway, I'll be fine"), /can’t override/);
+      assert.deepEqual(await chat.lines(), lines);
+      const total = first.price + mild.price;
+      assert((await chat.say("Okay, leave it. Order this")).includes("₹" + total));
+      assert(chat.shown().confirmation);
+      assert.equal(await chat.orders(), 0);
+    }],
+    ["with nothing milder, the cart stays as it is", {}, async (chat) => {
+      await chat.post({ edit: { operation: "set", dishId: "D2102", quantity: 2, revision: 0 } });
+      const reply = await chat.say("Replace it with something less spicy");
+      assert.match(reply, /milder than Idli Sambar[^]*cart is unchanged/);
+      assert.equal(chat.shown().dishId, undefined);
+      assert.deepEqual(await chat.lines(), [{ dishId: "D2102", quantity: 2 }]);
+    }],
+    ["with every model down, the cart holds and plain commands still work", {}, async (chat) => {
+      await chat.say("Masala Dosa");
+      await chat.say("add it");
+      const lines = await chat.lines();
+      for (let i = 0; i < 2; i++) {
+        const text = await chat.say("[all down] Replace it with something less spicy");
+        assert.match(text || chat.shown().error!, /busy|unavailable/);
+        assert.deepEqual(await chat.lines(), lines);
+      }
+      await chat.say("make it two");
+      assert.equal((await chat.lines())[0].quantity, 2);
+      assert.match(await chat.say("show my cart"), /2 × /);
+      await chat.say("checkout");
+      assert.match(await chat.say("yes"), /^Order placed/);
+      assert.match(await chat.say("where is my order?"), /PLACED|ACCEPTED/);
+      assert.equal(await chat.orders(), 1);
+    }],
+    ["a switch of provider changes the cart once", {}, async (chat) => {
+      await chat.post({ edit: { operation: "set", dishId: "D2114", quantity: 2, revision: 0 } });
+      const { revision } = (await chat.cart())!;
+      await chat.say("[groq down] Replace it with something less spicy");
+      const after = (await chat.cart())!;
+      assert.equal(after.revision, revision + 1);
+      assert.deepEqual([after.lines.length, after.lines[0].quantity], [1, 2]);
+    }],
+    ["a spent daily allowance leaves the cart and checkout working", {}, async (chat) => {
+      await chat.say("Masala Dosa");
+      await chat.say("add it");
+      const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      await db.collection("genie").updateOne({ _id: chat.owner }, { $set: { day, turns: 60 } });
+      const lines = await chat.lines();
+      assert.match(await chat.say("Replace it with something less spicy"), /today’s Genie limit/);
+      assert.deepEqual(await chat.lines(), lines);
+      await chat.say("checkout");
+      assert.match(await chat.say("yes"), /^Order placed/);
     }],
     ["the chat follows the user's language", {}, async (chat) => {
       assert.match(await chat.say("mera cart dikhao"), /khali/);

@@ -46,6 +46,11 @@ const pointed = exact(
 export function pointsBack(text: string) {
   return pointed.test(tidyReply(text));
 }
+// "Add that one instead" puts the dish on screen in place of the one it was compared with.
+const instead = exact(`(?:${agree}[, ]+)*(?:add|take|get me|give me|i'?ll (?:take|have)) ${thing} instead`);
+export function takesInstead(text: string) {
+  return instead.test(tidyReply(text));
+}
 const take = exact(
   `(?:${agree}[, ]+)*(?:add(?: (?:to|in|into) (?:my |the )?(?:cart|basket))?|${give}|i'?ll (?:take|have) one|give me one|le ?lo)`,
 );

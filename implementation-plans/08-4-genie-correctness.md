@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-Genie intelligence and conversational correctness. **Pending.** Nothing here is implemented.
+Genie intelligence and conversational correctness. **Complete locally, 2026-12-26.** See [the record](#24-evidence-and-completion-record). Sections 3 to 7 describe the code before this phase.
 
 ## 2. Objective
 
@@ -74,15 +74,15 @@ M4 "Multi-turn ('make it two', 'swap the paneer for something less spicy')", one
 
 ## 11. Checklist
 
-- [ ] **Verify** · Entry conditions in section 19
-- [ ] **Fix** · F13 exact meaning of "under N minutes"
-- [ ] **Fix** · F14 keep or name the spice condition, milder swaps only offer milder
-- [ ] **Fix** · F15 one rule for swap quantity
-- [ ] **Verify** · V13 five-condition request in all six cities, and with an impossible time
-- [ ] **Verify** · V14 the ten-turn chat with real dishes, and the audit's pizza version as a negative test
-- [ ] **Verify** · V15 provider fallback, both providers down, and spent allowance at turn level
-- [ ] **Regress** · Vague requests get one question, clear requests get none
-- [ ] **Regress** · Similar food never replaces a missing dish without being named as different
+- [x] **Verify** · Entry conditions in section 19
+- [x] **Fix** · F13 exact meaning of "under N minutes"
+- [x] **Fix** · F14 keep or name the spice condition, milder swaps only offer milder
+- [x] **Fix** · F15 one rule for swap quantity
+- [x] **Verify** · V13 five-condition request in all six cities, and with an impossible time
+- [x] **Verify** · V14 the ten-turn chat with real dishes, and the audit's pizza version as a negative test
+- [x] **Verify** · V15 provider fallback, both providers down, and spent allowance at turn level
+- [x] **Regress** · Vague requests get one question, clear requests get none
+- [x] **Regress** · Similar food never replaces a missing dish without being named as different
 
 ## 12. Edge cases and failures
 
@@ -163,11 +163,48 @@ Ranking from past orders, "my usual", weather or time-based suggestions (PRD §5
 
 ## 24. Evidence and completion record
 
-- Entry: _pending_
-- V13–V15 results: _pending_
-- Tests added and results: _pending_
-- Checks not run, and why: _pending_
-- Completion (date, revision, reviewer): _pending_
+**Entry, 2026-12-26, 1c9af7b, Node 24.24.0, Windows 11.** The 8.3 checklist and record are complete. Lint (F28 warning only), types, build and the Delhi replay passed. `VERIFY_ATLAS=1 npm test`: 251 passed, 0 failed, 0 skipped. Q3 answered the same day: a swap without a number moves the whole line.
+
+**Before the fixes.** 17 new multi-turn cases ran against the old code and 13 failed. F13, F14 and F15 were all real. F14 was worse than recorded: with a spice 0 dish in the cart, "less spicy" offered a dish of spice 1.
+
+**Changes**
+- **F13.** `inTime` in `server/policy.ts` accepts displayed minutes up to N for "under N". Genie, its explanations and the menu page use it. MCP output is unchanged. Only a delivery of exactly N minutes is judged differently by commerce, and no dish has one from a city centre.
+- **F14.** With no match, Genie names the price or time limit that ruled everything out, or says "for something spicy". It offers spicy dishes first, and otherwise says the offer is milder than asked. Follow-ups such as "something cheaper" also say when they leave the dish or the heat behind. A milder swap offers only milder dishes that keep the whole cart within the price limit. If there are none, the cart stays.
+- **F15.** One rule for every swap, named or not. Only a number in the user's words splits a line, because models fill in numbers nobody said.
+- **Found by the ten-turn chat.** "Something cheaper" now compares with the dish a cart change just put in, not the last dish of an older list. "It" means the new dish after a swap. "Add that one instead" replaces the cart dish it was compared with, and adds normally when there was no such dish.
+- A restaurant's menu in chat now leaves out dishes over the time limit.
+- `docs/contract.md` records the display rule and Q3.
+
+**Tests.** 21 new: 20 multi-turn chats and one unit test, plus new checks in the identity and replies tests. No earlier expectation changed.
+
+| Item | Result |
+|---|---|
+| V13 | Passed in all six cities. With "in 5 minutes", the reply names the 5 minute limit, offers nothing and changes no other rule |
+| V14 | Passed. Both chats end with the expected cart and zero orders. No pizza is invented |
+| V15 | Passed. With every model down, the cart holds, and dish names, cart, checkout and tracking work. A switch of provider makes one cart change. A spent daily allowance leaves checkout working |
+
+**Exit, 2026-12-26, uncommitted changes on 1c9af7b, Node 24.24.0**
+
+| Check | Result |
+|---|---|
+| Lint | 0 errors, the F28 warning remains for 8.5 |
+| Types, build | Passed |
+| All test files with `VERIFY_ATLAS=1` | 272 passed, 0 failed, 0 skipped |
+| `npm run test:conversation` | Passed, zero orders |
+| Edge on the production build | Passed: time limits on the menu page, the milder offer and "add that one instead" at 1280 and 390 px |
+| Edge, 8.3, 7.9 and 7.10 journeys | Passed |
+
+The test files ran as four processes at once. Mohan steps 2 to 8 ran as a test with a scripted model, not by hand.
+
+**Known limits**
+- V15 used simulated failures. The real providers are checked in 8.9. The shared spending limit is covered by the `genie` and `llm` tests, not in a full chat.
+- "Preview my order" and "Replace it with something less spicy" still need a model. "Checkout" does not.
+- When a group plan finds nothing, it still says "restrictions" without naming the time limit.
+- In Git Bash the bundled Node folder falls back to Node 20, because of a file named `node` beside `node.exe`. Use PowerShell as in section 17.
+
+**Not run:** the ten optional live messages, `npm run eval`, Firefox, Safari, real phones. No model spending.
+
+**Completion:** 2026-12-26. Awaiting user review and commit.
 
 ## 25. Next
 

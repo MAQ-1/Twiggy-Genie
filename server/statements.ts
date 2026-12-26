@@ -90,6 +90,13 @@ export function removeCount(text: string) {
   return found ? (counts[found] ?? Number(found)) : undefined;
 }
 
+// "Swap one" moves one. Without a number, a swap moves every portion.
+const swapped = new RegExp("\\b(?:swap|replace|change)\\s+(?:just |only )?" + number + "\\b", "i");
+export function swapCount(text: string) {
+  const found = swapped.exec(text)?.[1].toLowerCase();
+  return found ? (counts[found] ?? Number(found)) : undefined;
+}
+
 // Dish names such as Veg Hakka Noodles are not statements about the user's diet.
 function dietary(text: string) {
   return withoutDishNames(text).replace(

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  agrees, amountChange, bareLimit, cartQuestion, compares, craving, describesOnly, ordersSuggestion, picks, pointsBack, priceRange, smallTalk, takes, wantsCheckout, wantsSeveral, wantsSweet,
+  agrees, amountChange, bareLimit, cartQuestion, compares, craving, describesOnly, ordersSuggestion, picks, pointsBack, priceRange, smallTalk, takes, takesInstead, wantsCheckout, wantsSeveral, wantsSweet,
 } from "../server/replies";
 import { approves } from "../server/statements";
 
@@ -70,6 +70,8 @@ test("limits on their own, ranges, comparisons and choices", () => {
   assert.equal(priceRange("between 20 and 30 minutes"), undefined);
   assert.equal(compares("show me something cheaper"), "cheaper");
   assert.equal(compares("something less spicy"), "milder");
+  for (const text of ["Add that one instead", "okay, I'll take this instead"]) assert(takesInstead(text), text);
+  for (const text of ["add that one", "add that one instead?", "add a dosa instead", "don't add that one instead"]) assert(!takesInstead(text), text);
   assert.equal(compares("something spicier"), "spicier");
   assert.equal(compares("not this one"), "other");
   for (const text of ["cheapest dosa", "something spicy", "swap one for something less spicy"]) assert.equal(compares(text), undefined, text);

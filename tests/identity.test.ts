@@ -5,7 +5,7 @@ import { NextRequest } from "next/server";
 import { withDatabases } from "../scripts/database";
 import { handleAccount } from "../server/account-http";
 import { identity, passwordHash, Refusal } from "../server/identity";
-import { diet, effective, evalRequest, normalize, refusal, tighten, within, type Rules } from "../server/policy";
+import { diet, effective, evalRequest, inTime, normalize, refusal, tighten, within, type Rules } from "../server/policy";
 import { dish } from "../server/catalogue";
 import { explain } from "../server/refusal";
 
@@ -86,6 +86,12 @@ test("diets and allergens accumulate, a newly stated limit replaces the old one"
   assert.equal(within(300, strict), false);
   assert.equal(within(30, inclusive), true);
   assert.equal(within(30.01, inclusive), false);
+  // Menus round minutes up, so these are 29.2, 30 and 30.1. At exactly 30 only checkout can tell.
+  for (const [exact, under] of [[29.2, true], [30, true], [30.1, false]] as const) {
+    assert.equal(inTime(Math.ceil(exact), { value: 30, inclusive: false }), under);
+    assert.equal(inTime(Math.ceil(exact), inclusive), within(exact, inclusive));
+  }
+  assert.equal(inTime(99), true);
   const policy = effective(profile, rules);
   assert.deepEqual(policy.excluded, ["dairy","peanut","tree_nut","soy"]);
   assert.equal(refusal(policy, { veg_type: "veg", jain_friendly: false, allergens: [] }), "diet");

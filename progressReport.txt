@@ -56,12 +56,14 @@ Allergies and limits are read without a model. 243/243 tests passed. On main as 
 Phase 8.2 · Account isolation and privacy · Complete locally
 Page data belongs to one account. Saved chats and memory hold no address. 248/248 tests passed. On main as 914a456, not deployed.
 Phase 8.3 · Cart transactions · Complete locally
-Several dishes change in one step or not at all. Order Again works the same everywhere. 251/251 tests passed. Not committed or deployed.
+Several dishes change in one step or not at all. Order Again works the same everywhere. 251/251 tests passed. On main as 1c9af7b, not deployed.
+Phase 8.4 · Genie correctness · Complete locally
+Time limits, no-match offers, swaps and long chats fixed. 272/272 tests passed. Not committed or deployed.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
 Commit and deploy when the user approves. On Vercel set AICREDITS_MODEL=meta/muse-ember-1.1 and add GROQ_API_KEY.
-Then Phase 8.4, Genie correctness, which needs an answer to Q3. Order and open decisions are in implementation-plans/08-0-overview.md.
+Then Phase 8.5, Frontend sync, in a new session. Order and open decisions are in implementation-plans/08-0-overview.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -620,3 +622,15 @@ Limit: the live /mcp does not know set_many yet, so run npm run eval only after 
 Not run: live model replies, npm run eval, Firefox, Safari, real phones.
 Next: user review and commit with approval, then Phase 8.4 in a new session. It needs a decision on Q3, how many a swap moves.
 Evidence: implementation-plans/08-3-cart-transactions.md#24-evidence-and-completion-record
+
+2026-12-26 | Phase 8.4 | Genie correctness | Complete locally, not committed or deployed
+Fixed F13 to F15. The user answered Q3: a swap moves every portion unless the user says a number, as in "swap one".
+"Under 30 minutes" no longer hides dishes that take 29.2, in Genie and on the menu page. MCP output is unchanged.
+With no match, Genie names the price or time limit that failed, and says when its offer is milder than asked. A "less spicy" swap could offer a spicier dish before. Now it offers only milder ones or leaves the cart.
+A ten-turn chat also showed that "something cheaper", "it" and "add that one instead" could point at the wrong dish after a cart change. Fixed.
+V13 to V15 passed: five conditions in all six cities, both long chats with zero orders, and simulated provider failures.
+Entry on 1c9af7b, Node 24.24.0: lint, types, build, 251/251 tests with VERIFY_ATLAS=1 and the Delhi replay.
+Exit: lint, types, build, 272/272 tests with VERIFY_ATLAS=1 and none skipped, the Delhi replay, and Edge journeys for 8.4, 8.3, 7.9 and 7.10. Test accounts removed. No model calls.
+Not run: live model replies, npm run eval, Firefox, Safari, real phones.
+Next: user review and commit with approval, then Phase 8.5 in a new session.
+Evidence: implementation-plans/08-4-genie-correctness.md#24-evidence-and-completion-record

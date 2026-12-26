@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { genieTools } from "../server/genie-tools";
 import { cart, maxDishes, menu } from "../server/mcp";
-import { refusal, within } from "../server/policy";
+import { inTime, refusal, within } from "../server/policy";
 import { Refusal } from "../server/refusal";
 import { database } from "../server/account-http";
 import { city } from "../server/catalogue";
@@ -56,7 +56,7 @@ async function discovery(location: string | undefined) {
                 ? "Review your allergens"
                 : policy && !within(d.price, policy.limits.price)
                   ? "Above your price limit"
-                  : policy && !within(d.etaMinutes, policy.limits.minutes)
+                  : policy && !inTime(d.etaMinutes, policy.limits.minutes)
                     ? "Outside your time limit"
                     : "";
         return { ...d, warning };

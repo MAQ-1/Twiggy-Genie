@@ -15,6 +15,7 @@ import {
   newLimit,
   onlyNamesDish,
   removeCount,
+  swapCount,
   statedAllergens,
   statedLimits,
   trimAllergen,
@@ -128,6 +129,13 @@ test("dish names never set a diet and several diets mean the strictest", () => {
   }
   assert.equal(withoutDishNames("masala dosas").trim(), "");
   assert(menuPhrase("masala dosas"));
+});
+
+test("a swap moves part of a line only when the user gives a number", () => {
+  for (const [text, count] of [
+    ["swap one for something milder", 1], ["Replace just 2 dosas with idli", 2], ["change two of them to idli", 2],
+    ["swap it for a milder one", undefined], ["replace the dosa with two idlis", undefined], ["Replace it with something less spicy", undefined],
+  ] as const) assert.equal(swapCount(text), count, text);
 });
 
 test("price and time limits read numbers with their units", () => {

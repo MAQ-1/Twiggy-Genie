@@ -29,6 +29,8 @@ export type Suggestion = {
   carried?: boolean;
   // The user asked to clear the cart for this dish, so accepting it replaces the cart.
   fresh?: boolean;
+  // The dish in the cart this was compared with, for "add that one instead".
+  over?: string;
 };
 
 export function currentSuggestion(

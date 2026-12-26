@@ -1,6 +1,6 @@
 import "server-only";
 import type { Shown } from "./memory";
-import { within, type effective } from "./policy";
+import { inTime, within, type effective } from "./policy";
 import { singular } from "./catalogue";
 
 // Sentences about dishes, built only from live catalogue values. A model never writes these.
@@ -60,7 +60,7 @@ export function explanation(d: Shown, policy: Policy, hindi: boolean) {
   const why = d.why ? (hindi ? " Maine yeh isliye chuna kyunki " + reasons[d.why][1] + "." : " I picked it because " + reasons[d.why][0] + ".") : "";
   const caps = [
     policy.limits.price && within(d.price, policy.limits.price) && "₹" + policy.limits.price.value,
-    policy.limits.minutes && within(d.minutes, policy.limits.minutes) && policy.limits.minutes.value + " min",
+    policy.limits.minutes && inTime(d.minutes, policy.limits.minutes) && policy.limits.minutes.value + " min",
   ].filter(Boolean);
   const limits = caps.length
     ? hindi

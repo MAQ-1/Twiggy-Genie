@@ -66,6 +66,11 @@ export function within(value: number, limit?: Bound) {
   return !limit || value < limit.value || (limit.inclusive && value === limit.value);
 }
 
+// Menus show whole minutes, rounded up. A dish shown as 30 may take 29.2, which is under 30.
+export function inTime(shownMinutes: number, limit?: Bound) {
+  return within(shownMinutes, limit && { ...limit, inclusive: true });
+}
+
 // Diets and allergens only accumulate. A newly stated price or time limit replaces the old one.
 export function tighten(current: Rules, input: z.infer<typeof restriction>): Rules {
   const change = restriction.parse(input);

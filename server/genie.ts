@@ -22,7 +22,7 @@ import { Busy, Unreadable, type Trace } from "./llm";
 import { comparison as contrast, explanation, groupPlan } from "./compose";
 import { forget, history, idle, loginOf, opening, recollect, remember, tokens, words, type Recollection, type Shown } from "./memory";
 import { record } from "./metrics";
-import { normalize, refusal, within } from "./policy";
+import { inTime, normalize, refusal, within } from "./policy";
 import type { Tools } from "./genie-tools";
 import { Refusal } from "./refusal";
 import {
@@ -40,6 +40,7 @@ import {
   saysNoFood,
   smallTalk,
   takes,
+  takesInstead,
   tidyReply,
   wantsCheckout,
   wantsSeveral,
@@ -66,6 +67,7 @@ import {
   removeCount,
   statedLimits,
   statesVegan,
+  swapCount,
   trimAllergen,
   unsureAllergy,
   wantsVegDish,
@@ -111,7 +113,8 @@ type State = {
 };
 type Option = { id: string; name: string; price: number; restaurantId: string; venue?: string };
 // `missing` when no menu had it. A limit still applies to it, but "something else" moves on.
-type Search = { missing?: boolean; dish?: string; cuisine?: string; restaurant?: string; spicy?: boolean; shown: string[]; expires: number };
+// `latest` is the dish a cart change put in after it, which "something cheaper" then compares with.
+type Search = { missing?: boolean; dish?: string; cuisine?: string; restaurant?: string; spicy?: boolean; latest?: string; shown: string[]; expires: number };
 const dailyCalls = 60;
 const examples = "Try “something spicy under 300”, “show my cart” or “checkout”.";
 type Emit = (event: {
@@ -433,7 +436,8 @@ export async function turn(
     const offered = !!state.suggestion && !!replyTo && !pending && !confirmation;
     const taken = offered && !applying && needs === undefined ? takes(text) : undefined;
     const orderOffer = offered && ordersSuggestion(text);
-    const pointing = wantsSuggestion(text) || pointsBack(text) || namesOffer(text, state.suggestion, replyTo);
+    const instead = takesInstead(text);
+    const pointing = instead || wantsSuggestion(text) || pointsBack(text) || namesOffer(text, state.suggestion, replyTo);
     const accepting = !applying && (pointing || (yes && offered) || !!taken || orderOffer);
     const planned = !!state.plan && !pending && (yes || agrees(text) || wantsSuggestion(text) || takesAll.test(text));
     if ((yes || agrees(text)) && !accepting && !applying && !planned && !answering)
@@ -504,6 +508,8 @@ export async function turn(
         const next = await call("add_to_cart", { edit }, cart);
         before ??= c;
         c = next;
+        const id = edit.operation === "swap" ? edit.replacement : edit.operation === "set" || edit.operation === "replace" ? edit.dishId : undefined;
+        if (id) await save({ focus: { id, revision: c.revision }, ...(state.search && { search: { ...state.search, latest: id } }) });
         return true;
       } catch (error) {
         const whole = restarts(edit) || edit.operation === "set_many";
@@ -660,8 +666,14 @@ export async function turn(
     }
     if (offerValid && accepting && state.suggestion) {
       if (state.suggestion.fresh) startFresh();
-      if (c.restaurantId && state.suggestion.restaurantId !== c.restaurantId)
-        return await askToReplace(state.suggestion, taken?.quantity ?? 1);
+      const { id, over, restaurantId } = state.suggestion;
+      const line = instead ? c.items.find((i) => i.id === over) : undefined;
+      if (c.restaurantId && restaurantId !== c.restaurantId)
+        return await askToReplace(state.suggestion, taken?.quantity ?? line?.quantity ?? 1);
+      if (line) {
+        if (await apply({ operation: "swap", revision: c.revision, dishId: line.id, replacement: id, quantity: line.quantity })) updated();
+        return;
+      }
     }
     if (!offerValid) {
       if (state.suggestion && (/^double /i.test(request) || amountChange(request)))
@@ -971,8 +983,10 @@ export async function turn(
     if (/^(?:something|anything|some|another|kuch)\b/i.test(input.to ?? "")) input = { ...input, to: undefined };
     // A replacement the user never named would be the model's own idea.
     if (input.to && !devanagari.test(text) && !words(input.to).some((w) => words(text).some((said) => near(said, w)))) input = { ...input, to: undefined };
+    // Models fill in a number nobody said, so only the user's words can split a line.
+    if (input.action === "swap") input = { ...input, quantity: swapCount(text) };
     const inCart = (name?: string) => !!name && c.items.some((i) => singular(i.name).includes(singular(name)));
-    if (["swap", "set"].includes(input.action) && !namedSwap && !input.quantity && !input.double && input.by === undefined && !input.clear) {
+    if (["swap", "set"].includes(input.action) && !namedSwap && (input.action === "swap" || !input.quantity) && !input.double && input.by === undefined && !input.clear) {
       const wanted = input.to ?? input.dish;
       if (wanted && !inCart(input.dish) && (input.dish || !c.items.length)) input = { ...input, action: "suggest", dish: wanted, to: undefined };
       else if (input.action === "swap" && input.to && words(input.to).some((w) => words(text).includes(w)))
@@ -1002,7 +1016,6 @@ export async function turn(
     if (!(await apply(edit))) return;
     // Clearing the cart to make room for the suggested dish keeps the suggestion.
     if (edit.operation === "remove" && !c.items.length && shownBefore) held = { ...shownBefore, revision: c.revision };
-    if (edit.operation === "set" || edit.operation === "replace") await save({ focus: { id: edit.dishId, revision: c.revision } });
     if (input.checkout || /office ke liye/i.test(text)) {
       if (hindi) say("Cart taiyaar hai.");
       return await review();
@@ -1069,7 +1082,7 @@ export async function turn(
         .map((r) => ({
           cuisine: r.cuisine,
           dishes: r.dishes
-            .filter((d) => !refusal(c.policy, d) && within(d.etaMinutes, limits.minutes) && (!wish.spicy || d.spice_level >= 4))
+            .filter((d) => !refusal(c.policy, d) && inTime(d.etaMinutes, limits.minutes) && (!wish.spicy || d.spice_level >= 4))
             .filter((d) => !wanted || wanted.every((word) => plain(d.name).includes(word)))
             .map((d) => shown(d, r)),
         }))
@@ -1150,7 +1163,7 @@ export async function turn(
       const { price, minutes } = c.policy.limits;
       if (!within(total, price))
         return say("That order is ₹" + total + " today, over your ₹" + price!.value + " limit. Your cart is unchanged.");
-      const slow = kept.find(({ now }) => !within(now.etaMinutes, minutes));
+      const slow = kept.find(({ now }) => !inTime(now.etaMinutes, minutes));
       if (slow)
         return say(slow.now.name + " takes about " + slow.now.etaMinutes + " min, over your " + minutes!.value + " minute limit. Your cart is unchanged.");
       showing.push(...kept.map(({ now }) => shown(now, restaurant)));
@@ -1280,6 +1293,7 @@ export async function turn(
       const suggest = async (d: Dish & { etaMinutes: number }, name: string, why: Shown["why"]) => {
         showing.push(shown(d, { id: d.restaurant_id, name }, why));
         const key = randomUUID();
+        const over = comparison && (items.find((i) => i.id === before?.id)?.id ?? state.suggestion?.over);
         const sameVenue = !c.restaurantId || c.restaurantId === d.restaurant_id;
         await save({
           suggestion: {
@@ -1293,6 +1307,7 @@ export async function turn(
             key,
             expires: Date.now() + 600000,
             ...(replacing && { fresh: true }),
+            ...(over && { over }),
           },
           seen: { id: d.id, expires: Date.now() + 600000 },
         });
@@ -1420,7 +1435,7 @@ export async function turn(
           return;
         }
         const dishes = kitchen.dishes
-          .filter((d) => !refusal(policy, d) && within(d.price, policy.limits.price))
+          .filter((d) => !refusal(policy, d) && within(d.price, policy.limits.price) && inTime(d.etaMinutes, policy.limits.minutes))
           .sort((a, b) => b.rating - a.rating)
           .slice(0, 5);
         emit({ choices: dishes.map((d) => d.id) });
@@ -1447,11 +1462,11 @@ export async function turn(
       const all = venues.flatMap((r) => r.dishes.map((d) => ({ d, r })));
       // "Veg biryani" describes this dish, so never offer meat for it. It does not change the diet.
       const vegOnly = !namedSwap && (wantsVegDish(text) || (remembered && wantsVegDish(dish!)));
-      const allowed = ({ d }: (typeof all)[number]) =>
-        !refusal(policy, d) &&
-        (!vegOnly || d.veg_type === "veg") &&
-        within(d.price, policy.limits.price) &&
-        within(d.etaMinutes, policy.limits.minutes);
+      type Entry = (typeof all)[number];
+      const edible = ({ d }: Entry) => !refusal(policy, d) && (!vegOnly || d.veg_type === "veg");
+      const affordable = ({ d }: Entry) => within(d.price, policy.limits.price);
+      const quick = ({ d }: Entry) => inTime(d.etaMinutes, policy.limits.minutes);
+      const allowed = (x: Entry) => edible(x) && affordable(x) && quick(x);
       const safe = all.filter(allowed);
       // A name the model thought of is only useful when the dish exists.
       if (guessed && !foreign && !safe.some(({ d }) => named(d.name))) dish = undefined;
@@ -1466,7 +1481,7 @@ export async function turn(
             operation: "swap",
             dishId: old.id,
             replacement: candidates[0].d.id,
-            quantity: old.quantity,
+            quantity: input.quantity ?? old.quantity,
           };
         say(
           candidates.length
@@ -1476,14 +1491,15 @@ export async function turn(
         if (candidates.length) emit({ choices: candidates.slice(0, 3).map(({ d }) => d.id) });
         return;
       }
-      const before = all.find(({ d }) => d.id === (state.suggestion?.id ?? search?.shown.at(-1) ?? subject?.id))?.d;
+      const before = all.find(({ d }) => d.id === (state.suggestion?.id ?? search?.latest ?? search?.shown.at(-1) ?? subject?.id))?.d;
       const restaurant = input.again
         ? input.restaurant
         : (literal(input.restaurant) ?? memo.dishes.find((d) => d.venue.toLowerCase() === input.restaurant?.toLowerCase())?.venue);
       const cuisine = input.cuisine?.replace(/s$/i, "");
       const cheapest = /\b(?:cheap|cheapest|sasta|sabse sasta|lowest price)\b/i.test(text) || input.aspect === "price";
       const rated = input.aspect === "rating";
-      const suits = (d: (typeof all)[number]["d"]) => {
+      const moving = input.quantity ?? old?.quantity ?? 1;
+      const suits = (d: Entry["d"]) => {
         if (range && d.price < range.low) return false;
         if (comparison === "other") return d.id !== before?.id && !search?.shown.includes(d.id);
         if (comparison === "milder") return d.spice_level < (before?.spice_level ?? 3);
@@ -1492,12 +1508,17 @@ export async function turn(
         if (comparison === "faster") return !before || d.etaMinutes < before.etaMinutes;
         return true;
       };
-      const match = ({ d, r }: (typeof all)[number]) =>
+      const hot = ({ d }: Entry) => d.spice_level >= 4;
+      // Everything asked for except the heat.
+      const fitsKind = ({ d, r }: Entry) =>
         (!dishId || d.id === dishId) &&
         suits(d) &&
         (!restaurant || r.name.toLowerCase() === restaurant.toLowerCase()) &&
         cuisineMatches(r.cuisine, cuisine) &&
-        (swap ? d.spice_level < old!.spice_level : named(d.name) && (!input.spicy || d.spice_level >= 4));
+        (swap
+          ? d.spice_level < old!.spice_level && within(c.total + (d.price - old!.price) * moving, policy.limits.price)
+          : named(d.name));
+      const match = (x: Entry) => fitsKind(x) && (swap || !input.spicy || hot(x));
       const matching = safe.filter(match);
       const leaning = input.lean ? matching.filter(({ r }) => cuisineMatches(r.cuisine, input.lean)) : [];
       const fits = leaning.length ? leaning : matching;
@@ -1506,13 +1527,28 @@ export async function turn(
       const stale = new Set(anything ? [...memo.dishes.map((d) => d.id), ...(search?.shown ?? [])] : []);
       // A comparison may leave the dish or cuisine behind when nothing of that kind qualifies.
       // "Something else" and desserts never do, because a curry is no answer to a sweet craving.
-      const relaxed = comparison && comparison !== "other" && foodFamily(cuisine ?? "") !== "dessert";
+      const relaxed = !swap && comparison && comparison !== "other" && foodFamily(cuisine ?? "") !== "dessert";
       const base = (name: string) => name.replace(/ \([^)]*\)$/, "");
       const shownNames = new Set(all.filter(({ d }) => search?.shown.includes(d.id)).map(({ d }) => base(d.name)));
       const repeats = (d: { name: string }) => comparison === "other" && shownNames.has(base(d.name));
       // Asked for Masala Dosa, show that before Mysore Masala Dosa.
       const exact = (d: { name: string }) => !!dish && singular(base(d.name)) === singular(base(dish));
-      const options = (fits.length || !relaxed ? fits : safe.filter(({ d }) => suits(d))).sort((a, b) =>
+      // Give up as little as possible, the heat last, and say what was given up.
+      const looser = safe.filter(({ d }) => suits(d));
+      const found = [
+        fits,
+        relaxed && input.spicy ? looser.filter(hot) : [],
+        comparison && !swap ? safe.filter(fitsKind) : [],
+        relaxed ? looser : [],
+      ].find((list) => list.length) ?? [];
+      const wanted = dish ?? cuisine ?? restaurant;
+      if (found.length && found !== fits) {
+        if (wanted && !found.every(fitsKind))
+          say("Nothing " + comparison + " fits “" + wanted + "”, so this is something else.", "“" + wanted + "” mein aisa kuch nahi mila, isliye yeh kuch aur hai.");
+        if (input.spicy && comparison !== "milder" && !found.some(hot))
+          say("Nothing else spicy fits, so this is milder than you asked.", "Aur kuch teekha nahi mila, isliye yeh kam teekha hai.");
+      }
+      const options = found.sort((a, b) =>
             Number(repeats(a.d)) - Number(repeats(b.d)) ||
             Number(exact(b.d)) - Number(exact(a.d)) ||
             Number(stale.has(a.d.id)) - Number(stale.has(b.d.id)) ||
@@ -1528,11 +1564,26 @@ export async function turn(
               b.d.rating - a.d.rating),
         );
       if (!options.length) {
+        if (swap) {
+          say(
+            (old!.spice_level
+              ? "Nothing at " + c.restaurantName + " that fits your restrictions is milder than " + old!.name + "."
+              : "Nothing is milder than " + old!.name + ", which is spice 0 out of 5.") + " Your cart is unchanged.",
+            old!.name + " se kam teekha yahan kuch nahi mila jo aapki restrictions mein ho. Cart mein koi change nahi hua.",
+          );
+          return;
+        }
         if (comparison) {
           say("I couldn’t find a " + (comparison === "other" ? "different" : comparison) + " dish within your restrictions.");
           return;
         }
-        const blocked = all.find(match);
+        // Dishes that only a price or time limit rules out.
+        const near = all.filter((x) => edible(x) && match(x));
+        const blocked = near[0] ?? all.find(match);
+        const { price, minutes } = policy.limits;
+        const caps = { price: price && "₹" + price.value, minutes: minutes && minutes.value + " minute" };
+        const failed = [near.some(quick) && caps.price, near.some(affordable) && caps.minutes].filter(Boolean);
+        const limited = (near.length && !failed.length ? [caps.price, caps.minutes] : failed).join(" and ");
         // Another kitchen may have it. That needs a new cart, so ask.
         if (local && input.action === "add" && dish && !blocked) {
           const other = (await call("search_restaurants", { limit: maxDishes }, z.object({ restaurants: z.array(menu) }))).restaurants
@@ -1544,25 +1595,32 @@ export async function turn(
         }
         const missingVenue =
           restaurant && !venues.some((r) => r.name.toLowerCase() === restaurant.toLowerCase());
-        const allergens = blocked?.d.allergens.filter((a) => policy.excluded.includes(a));
+        const allergens = near.length || !(dish || dishId) ? [] : blocked?.d.allergens.filter((a) => policy.excluded.includes(a));
         const where = local ? "at " + c.restaurantName : "in " + c.address.city;
         const target = dish?.replace(/choclates?/gi, "chocolate") ?? cuisine;
+        const label = target ?? (dishId && blocked?.d.name);
+        const spicy = input.spicy && !/spicy|teekha|tikha/i.test(label ?? "") ? "spicy " : "";
+        const sought = label ? " for “" + spicy + label + "”" : spicy && " for something spicy";
         say(
           (allergens?.length
             ? "I can’t add that. It contains " + allergens.join(", ") + "."
             : missingVenue
               ? "No exact match. That restaurant is unavailable here."
+              : limited
+                ? "No exact match" + sought + " within your " + limited + " limit."
               : target && !blocked
-                ? "No exact match for “" + target + "” on open menus " + where + "."
+                ? "No exact match" + sought + " on open menus " + where + "."
                 : dishId && !blocked
                   ? "That dish isn’t on an open menu right now."
-                  : "No exact match within your restrictions." ) + unchanged(false),
+                  : "No exact match" + (target ? "" : sought) + " within your restrictions." ) + unchanged(false),
         );
         const request = (dishId && blocked?.d.name) || dish || cuisine || text;
         // Only a dessert answers a sweet craving, unless no open menu here has one.
-        const dessert = ({ d }: (typeof all)[number]) => foodFamily(d.name) === "dessert";
-        const candidates = foodFamily(request) === "dessert" && all.some(dessert) ? safe.filter(dessert) : safe;
-        const kin = (x: (typeof all)[number]) =>
+        const dessert = ({ d }: Entry) => foodFamily(d.name) === "dessert";
+        const pool = foodFamily(request) === "dessert" && all.some(dessert) ? looser.filter(dessert) : looser;
+        const mild = !!input.spicy && !pool.some(hot);
+        const candidates = input.spicy && !mild ? pool.filter(hot) : pool;
+        const kin = (x: Entry) =>
           relatedness(request, x.d.name) + similarity(x.d.name, dish) + Number(!!cuisine && cuisineMatches(x.r.cuisine, cuisine));
         const alt = candidates.sort(
           (a, b) =>
@@ -1571,27 +1629,31 @@ export async function turn(
             Number(cuisineMatches(b.r.cuisine, cuisine)) - Number(cuisineMatches(a.r.cuisine, cuisine)) ||
             relatedness(request, b.d.name) - relatedness(request, a.d.name) ||
             similarity(b.d.name, dish) - similarity(a.d.name, dish) ||
+            (mild ? b.d.spice_level - a.d.spice_level : 0) ||
             (kin(a) ? 0 : b.d.rating - a.d.rating) ||
             a.d.price - b.d.price ||
             a.d.etaMinutes - b.d.etaMinutes,
         )[0];
-        if (!dishId && (dish || cuisine))
-          await save({ search: { ...(dish && { dish }), ...(cuisine && { cuisine }), missing: true, shown: alt ? [alt.d.id] : [], expires: Date.now() + idle } });
+        if (!dishId && (dish || cuisine || input.spicy))
+          await save({ search: { ...(dish && { dish }), ...(cuisine && { cuisine }), ...(input.spicy && { spicy: true }), missing: true, shown: alt ? [alt.d.id] : [], expires: Date.now() + idle } });
         if (alt) {
           const close = !!kin(alt);
           say(
-            (close || !target ? "Here’s" : "Nothing similar is open either. If you’re flexible, here’s") + " a different option that fits your restrictions.",
-            (close || !target ? "Yeh ek" : "Milta-julta bhi kuch nahi mila. Chahein toh yeh ek") + " different option hai jo aapki restrictions mein hai.",
+            (close || !target ? "Here’s" : "Nothing similar is open either. If you’re flexible, here’s") + " a different option that fits your restrictions" + (mild ? ", but it’s milder than you asked." : "."),
+            (close || !target ? "Yeh ek" : "Milta-julta bhi kuch nahi mila. Chahein toh yeh ek") + " different option hai jo aapki restrictions mein hai" + (mild ? ", par utna teekha nahi hai." : "."),
           );
           await suggest(alt.d, alt.r.name, "closest");
-        } else if (policy.limits.price)
+        } else if (price || minutes) {
+          const caught = limited || [caps.price, caps.minutes].filter(Boolean).join(" and ");
           say(
-            "I couldn’t find a suitable alternative within your price limit. You can set a different limit if you like.",
+            "I couldn’t find a suitable alternative within your " + caught + " limit. You can set a different limit if you like.",
+            caught.replace(" and ", " aur ") + " limit mein kuch aur bhi nahi mila. Chahein toh limit badal sakte hain.",
           );
+        }
         return;
       }
       const { d, r } = options[0];
-      if (swap) return { revision, operation: "swap", dishId: old!.id, replacement: d.id, quantity: input.quantity ?? 1 };
+      if (swap) return { revision, operation: "swap", dishId: old!.id, replacement: d.id, quantity: moving };
       if (input.action === "add") {
         // The dish on screen is the likeliest meaning when it is one of the matches.
         if (offer && options.some((x) => x.d.id === offer.id)) return put(offer);
