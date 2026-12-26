@@ -1,4 +1,5 @@
 import type { Activity } from "../server/genie-tools";
+import type { CartUpdate } from "../server/genie";
 import type { Review } from "./orders";
 import type { Cart } from "./discovery";
 export type Update = {
@@ -16,6 +17,8 @@ export type Update = {
   waiting?: string | null;
   step?: string;
   cart?: Cart;
+  /** Genie changed the cart in this reply. */
+  updated?: CartUpdate;
   confirmation?: string;
   suggestion?: string;
   settings?: boolean;

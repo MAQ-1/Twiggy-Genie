@@ -298,6 +298,11 @@ export default function Genie({
     void preview();
   }
 
+  function openCart() {
+    go("Checkout");
+    setChat(false);
+  }
+
   const featured = menus?.filter((r) => r.is_open).sort((a, b) => b.rating - a.rating)[0];
   const city = profile?.city ?? data?.city;
   const home = () => go("Home");
@@ -564,6 +569,7 @@ export default function Genie({
           pressed={pressed}
           time={time}
           previewActions={previewActions}
+          openCart={openCart}
         />
       </Chat>
 

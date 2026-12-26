@@ -3,7 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Meal, Restaurant, type Actions, type Venues } from "./discovery";
 import { Reply } from "./reply";
-import { ActivityLog, OrderPreviewCard, type PreviewActions } from "./genie-ui";
+import { ActivityLog, CartCard, OrderPreviewCard, type PreviewActions } from "./genie-ui";
 import { cardState, type Outcome } from "./preview";
 import type { Update } from "./stream";
 import type { Review } from "./orders";
@@ -25,7 +25,10 @@ type Props = {
   /** Ticks over when the live preview expires. */
   time: number;
   previewActions: PreviewActions;
+  openCart: () => void;
 };
+
+const ordered = (line: Update) => line.text?.startsWith("Order placed · ");
 
 function Answer({
   line,
@@ -40,8 +43,10 @@ function Answer({
   pressed,
   time,
   previewActions,
+  openCart,
   latest,
-}: Props & { line: Update; latest: boolean }) {
+  newestCart,
+}: Props & { line: Update; latest: boolean; newestCart: boolean }) {
   const choices = line.choices ?? (line.dishId ? [line.dishId] : []);
   const cards = choices.map((id) => {
     const r = menus?.find((v) => v.id === id || v.dishes.some((d) => d.id === id));
@@ -54,7 +59,7 @@ function Answer({
     );
   });
 
-  const placed = line.text?.startsWith("Order placed · ");
+  const placed = ordered(line);
   const tracking = line.text?.match(/^(?:Order placed · )?([a-f0-9-]{36})(?: · [A-Z_]+)?$/);
 
   // A message with a confirmation is an order preview, shown as a card with its own buttons.
@@ -76,7 +81,10 @@ function Answer({
         </>
       ) : (
         <>
-          {line.text && !quote && (
+          {line.updated && (
+            <CartCard update={line.updated} latest={newestCart} menus={menus} actions={actions} open={openCart} />
+          )}
+          {line.text && !quote && !line.updated && (
             <Reply text={line.text} offer={line.suggestion} review={line.confirmation} time={line.time} />
           )}
           {cards}
@@ -118,6 +126,8 @@ function Answer({
 
 export function Thread({ messages, ...props }: Props & { messages: Update[] }) {
   const last = messages.findLastIndex((line) => line.confirmation);
+  // Ordering empties the cart, so no card from before it is current.
+  const cart = messages.findLastIndex((line) => line.updated || ordered(line));
   return (
     <AnimatePresence initial={false}>
       {messages.map((line, i) =>
@@ -132,7 +142,7 @@ export function Thread({ messages, ...props }: Props & { messages: Update[] }) {
             {line.text}
           </motion.p>
         ) : (
-          <Answer key={i} line={line} latest={i === last} {...props} />
+          <Answer key={i} line={line} latest={i === last} newestCart={i === cart} {...props} />
         ),
       )}
     </AnimatePresence>

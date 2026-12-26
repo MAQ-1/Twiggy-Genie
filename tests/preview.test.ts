@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cardState } from "../app/preview";
+import { cardState, cartCard } from "../app/preview";
 
 const quote = { confirmationId: "a", revision: 3, expires: new Date(1000).toISOString() };
 const now = { confirmation: "a", latest: true, revision: 3, time: 0, items: 2 };
@@ -27,4 +27,19 @@ test("finished, replaced and empty previews never offer another try", () => {
   // After a reload the consent is gone, so only a fresh preview is offered.
   const restored = cardState(undefined, { ...now, confirmation: undefined });
   assert(!restored.live && restored.retry);
+});
+
+test("the newest cart card follows the live cart and earlier ones keep what they said", () => {
+  type Shown = Parameters<typeof cartCard>[0]["cart"];
+  const cart = (revision: number, items = 1) => ({ revision, items: Array(items).fill({ quantity: 1 }) }) as unknown as Shown;
+  const update = { change: "added", cart: cart(3) } as const;
+  assert.equal(cartCard(update, cart(3), true).title, "Added to Cart");
+  assert.equal(cartCard({ ...update, change: "removed" }, cart(3), true).title, "Removed from Cart");
+  // Edited somewhere else since, so it no longer claims to be the last change.
+  const live = cart(4, 2);
+  assert.deepEqual(cartCard(update, live, true), { title: "Your Cart", cart: live });
+  assert.deepEqual(cartCard(update, live, false), { title: "Added to Cart", cart: update.cart });
+  assert.equal(cartCard(update, cart(4, 0), true).title, "Your Cart is Empty");
+  // Before the first cart check, and for a check that started before this change.
+  for (const old of [undefined, cart(2)]) assert.equal(cartCard(update, old, true).cart, update.cart);
 });

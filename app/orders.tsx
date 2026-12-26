@@ -1,7 +1,7 @@
-import { Clock3, MapPin } from "lucide-react";
+import { Clock3, MapPin, Utensils } from "lucide-react";
 import type { z } from "zod";
 import type { preview } from "../server/mcp";
-import { Quantity, type Actions, type Cart, type Venues } from "./discovery";
+import { Photo, Quantity, type Actions, type Cart, type Venues } from "./discovery";
 
 export type Review = z.infer<typeof preview>;
 export const pieces = (n: number) => n + (n === 1 ? " item" : " items");
@@ -13,12 +13,16 @@ export function Budget({ total, budget }: { total: number; budget: number }) {
     <p className="green">₹{budget - total} left in your budget</p>
   );
 }
-export function Lines({ cart, menus, actions }: { cart: Cart; menus?: Venues; actions: Actions }) {
+// Compact lines add a photo and leave removing to the minus button, for narrow places like the chat.
+export function Lines({ cart, menus, actions, compact = false }: {
+  cart: Pick<Cart, "restaurantId" | "items">; menus?: Venues; actions: Actions; compact?: boolean;
+}) {
   const venue = menus?.find((r) => r.id === cart.restaurantId);
   return cart.items.map((i) => {
     const warning = venue?.dishes.find((d) => d.id === i.id)?.warning;
     return (
       <div className="item" key={i.id}>
+        {compact && <span className="thumb">{venue ? <Photo cuisine={venue.cuisine} sizes="48px" /> : <Utensils />}</span>}
         <div>
           <strong>{i.name}</strong>
           <small>
@@ -27,7 +31,11 @@ export function Lines({ cart, menus, actions }: { cart: Cart; menus?: Venues; ac
           </small>
           {warning && <small className="error">{warning}</small>}
         </div>
-        <Quantity item={i} actions={actions} blocked={!!warning} remove />
+        {actions.cart ? (
+          <Quantity item={i} actions={actions} blocked={!!warning} remove={!compact} />
+        ) : (
+          <span>× {i.quantity}</span>
+        )}
       </div>
     );
   });

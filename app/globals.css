@@ -1227,6 +1227,8 @@ main > .note { padding-top: 10px; }
   box-shadow: 0 1px 4px rgb(61 92 63 / 6%);
 }
 .reply:has(.meal, .venue, .tracking) { width: 90%; max-width: 90%; }
+/* The cart card is its own surface, so it drops the bubble and uses the full width. */
+.reply:has(.cartCard) { width: 100%; max-width: 100%; padding: 0; border: 0; background: none; box-shadow: none; }
 .reply p:not([class],[role]) { color: var(--ink); line-height: 1.55; }
 .reply > button:not(.venue) {
   align-self: start;
@@ -1317,6 +1319,88 @@ main > .note { padding-top: 10px; }
   display: grid;
   gap: 4px;
 }
+
+/* Cart update card */
+.cartCard {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.cartCard header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--mint-tint);
+}
+.cartCard h3 { font: 700 16px/20px var(--display); }
+.cartCard header small { margin-top: 2px; }
+.cartCard-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+}
+.cartCard-items { display: grid; gap: 14px; padding: 16px; }
+.cartCard .item > div:nth-child(2) { flex: 1; }
+.cartCard .item > span:last-child { flex: none; font-size: 13px; font-weight: 600; }
+.cartCard .item strong { display: block; font-size: 14px; line-height: 19px; font-weight: 600; }
+.cartCard .counter span { font-variant-numeric: tabular-nums; }
+.thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px; height: 48px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--mint-tint);
+  color: var(--primary);
+}
+.thumb img { height: 100%; }
+.cartCard dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.cartCard dl > div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+.cartCard dt { font-size: 12px; line-height: 16px; color: var(--secondary); }
+.cartCard dd {
+  margin-top: 2px;
+  font: 700 18px/24px var(--display);
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  animation: appear var(--enter);
+}
+.cartCard dd svg { width: 16px; height: 16px; vertical-align: -2px; }
+.cartCard-warning {
+  display: flex;
+  gap: 10px;
+  margin: 0 16px 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--butter);
+  animation: appear var(--enter);
+}
+.cartCard-warning svg { color: var(--egg); margin-top: 1px; }
+.cartCard-warning p { font-size: 13px; line-height: 20px; font-weight: 600; }
+.cartCard-warning p + p { margin-top: 4px; }
+.cartCard-open { display: flex; width: calc(100% - 32px); min-height: 46px; margin: 0 16px 16px; border-radius: var(--pill); }
+.cartCard-open svg { transition: transform 180ms ease-out; }
+.cartCard-open:hover svg { transform: translateX(4px); }
+/* An earlier update, kept as one line */
+.cartCard.over { align-self: start; box-shadow: none; }
+.cartCard.over header { gap: 10px; padding: 8px 14px 8px 10px; }
+.cartCard.over h3 { font-size: 13px; line-height: 18px; }
+.cartCard.over header small { margin: 0; font-size: 12px; line-height: 16px; }
+.cartCard.over .cartCard-check { width: 24px; height: 24px; background: var(--sage-mid); color: var(--on-mint); }
+.cartCard.over .cartCard-check svg { width: 14px; height: 14px; }
 
 /* Order preview card */
 .orderPreview {
@@ -1772,6 +1856,13 @@ body > .toast:not(:empty) { top: auto; bottom: 24px; left: 24px; translate: none
   .toolbar p { flex-basis: 100%; }
   .sort { flex: 1; justify-content: end; }
   .paying .item { flex-wrap: wrap; }
+  /* The dish name gets the whole row, with the price and counter under it. */
+  .cartCard .item { display: grid; grid-template: "photo name name" auto "photo cost count" auto / 48px 1fr auto; gap: 2px 12px; }
+  .cartCard .item > div:nth-child(2) { display: contents; }
+  .cartCard .item strong { grid-area: name; }
+  .cartCard .thumb { grid-area: photo; align-self: start; }
+  .cartCard .item small { grid-column: 2; }
+  .cartCard .item > :last-child { grid-area: count; }
   .geniePill,.genie { right: 16px; bottom: 16px; }
   .genie { height: min(660px, calc(100dvh - 32px)); }
   dialog:not(.drawer) {

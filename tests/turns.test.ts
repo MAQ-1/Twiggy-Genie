@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
 import { NextRequest } from "next/server";
+import type { CartUpdate } from "../server/genie";
 import type { Intent } from "../server/intent";
 import { separateLedger } from "./ledger";
 
@@ -17,6 +18,7 @@ type Reply = {
   dishId?: string;
   reason?: string;
   waiting?: string | null;
+  updated?: CartUpdate;
 };
 // Fields that live models have filled in without being asked. They must never reach the user's account.
 const zeros = { price: { value: 0, inclusive: true }, minutes: { value: 0, inclusive: true } };
@@ -394,6 +396,7 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
         await chat.put("D2114", 1);
         const reply = await chat.say("please add Masala Dosa (Large) now");
         assert.match(reply.text!, /^Cart updated/);
+        assert.doesNotMatch(reply.text!, /preview/i);
         assert.equal(reply.confirmation, undefined);
         assert.equal((await chat.lines()).length, 2);
         assert.deepEqual((await chat.policy()).limits, {});
@@ -427,6 +430,28 @@ test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
         assert.match((await chat.say("make it two")).text!, /exceeds your ₹300/);
         await chat.say("no limit");
         assert.deepEqual(await chat.lines(), [{ dishId: "D2114", quantity: 2 }]);
+      },
+    ],
+    [
+      "every chat edit sends the stored cart for its card, and other replies don't",
+      async (chat) => {
+        const card = async (text: string) => (await chat.events({ text })).find((e) => e.updated)?.updated;
+        assert.equal(await card("show my cart"), undefined);
+        await chat.put("D2114", 1);
+        const added = await card("make it two");
+        assert.equal(added?.change, "added");
+        assert.deepEqual(added?.cart.items.map((i) => [i.id, i.quantity]), [["D2114", 2]]);
+        assert.equal(added?.cart.total, added!.cart.items[0].price * 2);
+        assert(added!.cart.etaMinutes > 0 && added!.cart.restaurantName);
+        // The browser stores replies, so these stay out.
+        assert(!("address" in added!.cart) && !("policy" in added!.cart));
+        const over = await card("make it 8");
+        assert.deepEqual(over?.cart.warnings, ["This order exceeds your ₹500 budget."]);
+        assert.equal((await card("make it 1"))?.change, "removed");
+        assert.equal((await card("replace Mysore Masala Dosa (Regular) with Medu Vada (Special)"))?.change, "changed");
+        assert.equal(await card("preview"), undefined);
+        const cleared = await card("clear my cart");
+        assert.deepEqual([cleared?.change, cleared?.cart.items.length], ["removed", 0]);
       },
     ],
     [

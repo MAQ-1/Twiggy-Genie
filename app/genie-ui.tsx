@@ -7,12 +7,14 @@
 
 import { useEffect, useState } from "react";
 import {
-  CheckCircle2, ChevronDown, Clock3, MapPin, ShieldCheck, AlertTriangle, Sparkles,
+  ArrowRight, CheckCircle2, ChevronDown, Clock3, MapPin, ShieldCheck, AlertTriangle, Sparkles,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { Review } from "./orders";
-import type { CardState } from "./preview";
+import type { Actions, Venues } from "./discovery";
+import { Lines, pieces, type Review } from "./orders";
+import { cartCard, type CardState } from "./preview";
 import type { Activity } from "../server/genie-tools";
+import type { CartUpdate } from "../server/genie";
 
 /* ─── Thinking pill ──────────────────────────────────── */
 
@@ -109,6 +111,90 @@ export function ActivityLog({ activities }: { activities: Activity[] }) {
         ))}
       </div>
     </motion.details>
+  );
+}
+
+/* ─── Cart update card ───────────────────────────────── */
+
+export function CartCard({
+  update,
+  latest,
+  menus,
+  actions,
+  open,
+}: {
+  update: CartUpdate;
+  /** Only the newest card can be edited. Earlier ones shrink to one line. */
+  latest: boolean;
+  menus?: Venues;
+  actions: Actions;
+  open: () => void;
+}) {
+  const { title, cart } = cartCard(update, actions.cart, latest);
+  const count = cart.items.reduce((n, i) => n + i.quantity, 0);
+  return (
+    <motion.section
+      className={latest ? "cartCard" : "cartCard over"}
+      aria-label={title}
+      initial={{ opacity: 0, y: 14, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: "spring", stiffness: 300, damping: 26 }}
+    >
+      <header>
+        <motion.span
+          className="cartCard-check"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: "spring", stiffness: 420, damping: 16, delay: 0.12 }}
+        >
+          <CheckCircle2 />
+        </motion.span>
+        <div>
+          <h3>{title}</h3>
+          {count > 0 && (
+            <small>
+              {latest ? cart.restaurantName + " • " + pieces(count) : pieces(count) + " • ₹" + cart.total}
+            </small>
+          )}
+        </div>
+      </header>
+
+      {latest && count > 0 && (
+        <>
+          <div className="cartCard-items">
+            <Lines cart={cart} menus={menus} actions={actions} compact />
+          </div>
+
+          <dl>
+            <div>
+              <dt>Subtotal</dt>
+              <dd key={cart.total}>₹{cart.total}</dd>
+            </div>
+            <div>
+              <dt>Estimated delivery</dt>
+              <dd key={cart.etaMinutes}>
+                <Clock3 /> {cart.etaMinutes} min
+              </dd>
+            </div>
+          </dl>
+
+          {cart.warnings.length > 0 && (
+            <div className="cartCard-warning" role="note" aria-label="Before you order">
+              <AlertTriangle />
+              <div>
+                {cart.warnings.map((w) => (
+                  <p key={w}>{w}</p>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <button className="cartCard-open" onClick={open}>
+            Preview Cart <ArrowRight />
+          </button>
+        </>
+      )}
+    </motion.section>
   );
 }
 

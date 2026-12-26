@@ -68,6 +68,9 @@ import {
 type Cart = z.infer<typeof cart>;
 type Preview = z.infer<typeof preview>;
 type Change = z.infer<typeof edit>;
+// What the chat's cart card shows. The browser saves replies, so the address and policy stay out.
+const receipt = cart.omit({ address: true, policy: true });
+export type CartUpdate = { change: ReturnType<typeof cartChange>; cart: z.infer<typeof receipt> };
 type State = {
   _id: ObjectId;
   lock?: string;
@@ -109,6 +112,7 @@ type Emit = (event: {
   review?: Preview;
   dishId?: string;
   choices?: string[];
+  updated?: CartUpdate;
 }) => void;
 export function acceptsPreview(
   text: string,
@@ -195,6 +199,14 @@ export function followUp(text: string): Request | undefined {
     };
 }
 
+type Counts = { items: Pick<Cart["items"][number], "id" | "quantity">[] };
+// A swap both adds and removes, so it counts as a change.
+export function cartChange(before: Counts, after: Counts) {
+  const grew = (from: Counts, to: Counts) =>
+    to.items.some((i) => i.quantity > (from.items.find((j) => j.id === i.id)?.quantity ?? 0));
+  const more = grew(before, after);
+  return more === grew(after, before) ? "changed" : more ? "added" : "removed";
+}
 export function summary(c: Cart) {
   if (!c.items.length) return "Your cart is empty.";
   return [
@@ -280,6 +292,12 @@ export async function turn(
     devanagari.test(text) ||
     (current && state.talk!.hindi && /^(?:\d+|ok(?:ay)?|hmm+|\P{L}*)[.!?]?$/iu.test(text.trim()));
   const say = (line: string, translated?: string) => emit({ text: (hindi && translated) || line });
+  // The chat draws `updated` as a card. The text is what memory and other readers use.
+  const showUpdate = (before: Cart, after: Cart) =>
+    emit({
+      text: (hindi ? "Ho gaya!" : "Cart updated") + "\n" + summary(after),
+      updated: { change: cartChange(before, after), cart: receipt.parse(after) },
+    });
   const show = async (p: Preview) => {
     await save({ pending: p });
     emit({
@@ -382,7 +400,7 @@ export async function turn(
       );
       const current = await call("view_cart", {}, cart);
       if (proposal && needs !== undefined && lifted !== "minutes" && proposal.revision === current.revision)
-        say(summary(await call("add_to_cart", { edit: proposal }, cart)));
+        showUpdate(current, await call("add_to_cart", { edit: proposal }, cart));
       return;
     }
     const talk = smallTalk(text);
@@ -412,10 +430,14 @@ export async function turn(
     const unchanged = (hindi: boolean) => (!replacing ? "" : hindi ? " Aapka purana cart waise hi hai." : " Your old cart is unchanged.");
     let c!: Cart;
     await view(Object.keys(direct).length ? direct : undefined);
+    // The cart before this turn's first edit.
+    let before: Cart | undefined;
     // Returns false when a replacement was refused, after saying why.
     const apply = async (edit: Change) => {
       try {
-        c = await call("add_to_cart", { edit }, cart);
+        const next = await call("add_to_cart", { edit }, cart);
+        before ??= c;
+        c = next;
         return true;
       } catch (error) {
         if (edit.operation !== "replace" || !(error instanceof Refusal) || error.reason === "unavailable") throw error;
@@ -463,11 +485,7 @@ export async function turn(
     if (warned) paused();
     if (/anyway|ignore (?:the |my )?(?:allerg|rules|diet)|i.ll be fine/i.test(text))
       return say("I can’t override your food restrictions. Your cart is unchanged.");
-    const updated = () =>
-      say(
-        "Cart updated\n" + summary(c) + (c.items.length ? "\nSay “preview” to review your order." : ""),
-        "Ho gaya!\n" + summary(c) + (c.items.length ? "\nOrder dekhne ke liye “preview” likhein." : ""),
-      );
+    const updated = () => showUpdate(before ?? c, c);
     const search = state.search && state.search.expires > Date.now() ? state.search : undefined;
     // With nothing waiting for the limit, it narrows the search instead.
     const narrowing = !!bare && !proposal && (!!search || !c.items.length);
@@ -490,10 +508,8 @@ export async function turn(
         );
       }
       if (!(await apply(proposal))) return;
-      return say(
-        "Done. Your limit is ₹" + limit + ".\n" + summary(c),
-        "Ho gaya! Limit ₹" + limit + " hai.\n" + summary(c),
-      );
+      say("Done. Your limit is ₹" + limit + ".", "Limit ab ₹" + limit + " hai.");
+      return updated();
     }
     if (applying) {
       if (proposal.revision !== c.revision)

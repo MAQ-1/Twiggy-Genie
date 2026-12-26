@@ -1,3 +1,4 @@
+import type { CartUpdate } from "../server/genie";
 import type { Review } from "./orders";
 
 export type Outcome = "confirmed" | "again" | "cancelled";
@@ -21,4 +22,13 @@ export function cardState(
   if (Date.parse(quote.expires) <= now.time) return off("This preview expired.", true);
   if (now.confirmation !== quote.confirmationId) return off("This preview is no longer active.", true);
   return { live: true };
+}
+
+const changes = { added: "Added to Cart", changed: "Cart Updated", removed: "Removed from Cart" };
+type Live = CartUpdate["cart"];
+/** What a cart card shows. The newest card follows the live cart, and earlier ones keep what they said. */
+export function cartCard({ change, cart }: CartUpdate, live: Live | undefined, latest: boolean): { title: string; cart: Live } {
+  const shown = latest && live && live.revision >= cart.revision ? live : cart;
+  if (!shown.items.length) return { title: "Your Cart is Empty", cart: shown };
+  return { title: shown.revision === cart.revision ? changes[change] : "Your Cart", cart: shown };
 }
