@@ -1,0 +1,6 @@
+[
+ {"id":"change of mind","profile":{"city":"Hyderabad"},"say":["yaar kuch acha sa biryani dikhao","with chicken","hmm actually paneer instead","which one of the two was cheaper?"]},
+ {"id":"unavailable","profile":{"city":"Delhi","allergens":["nuts"]},"say":["I want biryani","with chicken"]},
+ {"id":"hindi","say":["मैं शाकाहारी हूँ, कुछ हल्का सा दिखाओ","आप कैसे हो?"]},
+ {"id":"unseen","say":["my boss yelled at me today, need comfort food","is there anything you'd personally avoid?"]}
+]

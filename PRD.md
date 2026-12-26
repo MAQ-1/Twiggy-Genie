@@ -106,10 +106,10 @@ Start only when R1 to R8 are done.
 
 - Real payments, refunds, coupons, taxes and delivery fees
 - Restaurant, rider or admin interfaces
-- Group orders, preference memory and weather or time-based suggestions
+- Orders shared by several people, preference memory across logins and weather or time-based suggestions. Approved 2026-12-26: Genie can plan one cart for a group and remembers the current login's chat
 - Order updates pushed into the chat; status is shown when asked
 - OAuth for MCP clients, social login, email verification and password reset
-- Native mobile apps and languages other than English and Hinglish
+- Native mobile apps and languages other than English and Hindi. Genie reads Hindi script and answers in Hinglish
 - Editing or extending the dataset
 
 ## 6. Technical constraints
@@ -117,7 +117,7 @@ Start only when R1 to R8 are done.
 - One Next.js app in TypeScript, in one repo, on one Vercel URL.
 - MongoDB Atlas for storage.
 - The official MCP TypeScript SDK over Streamable HTTP at `/mcp`, serving both `2026-07-28` and `2025-11-25` protocol clients.
-- LLM calls go through AICredits (`https://api.aicredits.in/v1`, OpenAI-compatible). The model is configuration, not code, and must support tool calling and streaming.
+- Approved 2026-12-26. Ordinary messages go to Groq. Complex requests and Groq failures go to the paid model on AICredits (`https://api.aicredits.in/v1`). Both are OpenAI-compatible, and the models are configuration, not code.
 - Total LLM spend stays within the builder's prepaid credits. Runaway agent loops must be impossible.
 - API keys stay on the server. Passwords are never recoverable from storage or logs.
 - No feature may depend on a process that stays alive between requests.

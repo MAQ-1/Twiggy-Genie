@@ -118,6 +118,9 @@ function stub(t: TestContext) {
 
 test("chat regressions", { skip: !live, concurrency: 5 }, async (t) => {
   loadEnvConfig(process.cwd());
+  // Use the test database, so mocked calls never reach the app's usage records.
+  [process.env.MONGODB_DB, process.env.MONGODB_TEST_DB] = [process.env.MONGODB_TEST_DB, process.env.MONGODB_DB];
+  process.env.GROQ_API_KEY = "";
   process.env.AICREDITS_API_KEY = "test";
   process.env.AICREDITS_MODEL = "test/model";
   stub(t);

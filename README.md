@@ -20,13 +20,17 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open http://localhost:
 
 ## Genie
 
-Set `AICREDITS_MODEL=openai/gpt-6-luna` and a server-only `AICREDITS_API_KEY` in .env.local and the deployment environment. Genie checks the public AICredits model catalogue and reserves funds in Atlas before each inference. The shared ₹50 allowance includes failed requests with unknown usage. The account and MCP routes work independently of AICredits.
+Copy the model settings from `.env.example` into .env.local and the deployment environment. Set `GROQ_API_KEY` and `AICREDITS_API_KEY`. The other settings are optional, and an invalid one is reported by name when the server starts. Groq answers ordinary messages. The paid model takes complex group requests and stands in when Groq fails. Clear messages use no model. See [how Genie works](ARCHITECTURE.md).
+
+The paid model reserves funds in Atlas before each call. The shared ₹50 allowance includes failed requests with unknown usage. Groq limits each key by requests a day and tokens a minute. When neither can answer, Genie says so, and simple messages, the cart, checkout and MCP keep working.
 
 Sign in and ask for a dish. When Genie offers a single dish and invites you to add it, “yes” or “add that to my cart” adds one. The offer applies to the next reply, expires after ten minutes and requires an unchanged cart. Say “preview” to review the cart before ordering. Genie displays each tool step, the cart total and delivery estimate. The cart refreshes on focus and every five seconds while visible. To approve a displayed preview, reply with a fresh “yes” or “haan”. Any warning is included in that approval. Totals over ₹2,000 require a separate second reply. A different message ends the pending approval.
 
-Run `npm run test:conversation` with the seeded Atlas database to replay the Delhi chat through the local API. The command disables model access, creates a temporary account, verifies cart and checkout state and removes the fixture.
+Run `npm run test:conversation` with the seeded test database to replay the Delhi chat through the local API. The command disables model access, creates a temporary account, verifies cart and checkout state and removes the fixture.
 
-Genie handles common replies directly and uses the model for open-ended requests. Only the server selects tool calls and renders validated results. The model writes replies to small talk only. The server drops any that mention a price, a dish, food safety or an action. A turn has a 30-second deadline, at most eight distinct calls, one inference and no provider retries. Each account has 60 chat turns before model access stops. The shared aiAllowance record uses integer micro-rupees. The app adds 10% to catalogue prices, rounds up per token and reconciles reported token counts. Interrupted calls keep their full reservation. The ledger measures conservative usage in this app and cannot see unrelated spending on the same key.
+Genie remembers the conversation for the current login, so "with chicken", "go back to the first one" and "pehle wala dikhao" work, even after a refresh. Say "forget this chat" to clear it. Your cart and food restrictions stay.
+
+Only the server selects tool calls and renders validated results. The model proposes an action and writes a short conversational reply. The server drops any reply that states a price, an unknown dish, food safety or an action. A turn has a 30-second deadline, at most eight distinct tool calls and two model calls, including any fallback. Each account has 60 model turns a day. The shared aiAllowance record uses integer micro-rupees. The app adds 10% to catalogue prices, rounds up per token and reconciles reported token counts. Interrupted calls keep their full reservation. The ledger measures conservative usage in this app and cannot see unrelated spending on the same key. Run `npm run metrics` for calls, tokens, latency and cost by provider.
 
 ## Accounts
 

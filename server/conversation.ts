@@ -1,5 +1,5 @@
 import "server-only";
-import { dishesIn, menuPhrase, restaurantIn } from "./catalogue";
+import { dishesIn, menuPhrase, restaurantIn, singular } from "./catalogue";
 
 // Restrict mutations to complete, unambiguous replies. A question, negation,
 // change of dish or extra condition must not silently accept an offer.
@@ -61,18 +61,25 @@ export function relatedness(request: string, candidate: string) {
 
 // Things only the server may state: prices, dishes, food safety and what happened to a cart or order.
 const claims = [
+  // These rules read Latin letters, so a reply in any other script can't be checked.
+  /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u,
+  /\b(?:all set|arriv\w*|deliver(?:y|ing)|dispatch\w*|costs?|rupees?|rupay[ae]|bucks|percent|minutes?)\b/i,
   /[₹\d*#<>[\]]|https?:|www\./i,
   /\b(?:ordered|placed|added|removed|cancell?ed|confirmed|delivered|dispatched|swapped|updated|booked|refund\w*|discount\w*|coupons?|cashback|free delivery|on (?:its|the|your) way)\b/i,
   /\b(?:i|we)(?:['’]ll| will)(?: (?:just|also|now|gladly|happily|go ahead and))? (?:add|order|place|remove|cancel|swap|put|deliver)\b/i,
   /\b(?:i|we)(?:['’](?:m|re)| am| are)(?: \w+)? (?:adding|ordering|placing|removing|cancell?ing|swapping|putting|delivering)\b/i,
+  /\b(?:adding|ordering|placing|removing|cancell?ing|swapping) (?:\w+ ){0,5}(?:to|from|in|for|your|it|that|this)\b/i,
   /\b(?:ho (?:ga(?:ya|yi)|chuk[ai])|(?:kar|daal|dal|hata|laga) ?(?:di(?:ya|yi|ye)|d(?:unga|ungi|eta|eti)))\b/i,
   /\b(?:safe|allerg\w*|contains?|without|jain|vegan|vegetarian|veg|halal|calories?|healthy|medicines?)\b|\w-free\b/i,
   /\b(?:no|free (?:of|from)) (?:peanuts?|nuts?|dairy|milk|eggs?|gluten|soya?|shellfish)\b|\b(?:nut|dairy|egg|gluten|soy) free\b/i,
 ];
-// The model may write small talk. Anything that sounds like a fact or an action is dropped.
-export function chatReply(reply: string | undefined) {
+// The model may write the conversational part. Anything that sounds like a fact or an action is dropped.
+// It may name a dish already on screen or in the cart, but nothing else on the menu.
+export function chatReply(reply: string | undefined, known: string[] = []) {
   const text = reply?.replace(/\s+/g, " ").trim();
-  if (!text || claims.some((rule) => rule.test(text)) || dishesIn(text).length || restaurantIn(text)) return;
+  if (!text || claims.some((rule) => rule.test(text)) || restaurantIn(text)) return;
+  const named = dishesIn(text).map((name) => singular(name));
+  if (named.some((name) => !known.some((other) => singular(other).startsWith(name)))) return;
   return text;
 }
 

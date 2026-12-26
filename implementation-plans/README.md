@@ -18,7 +18,8 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [7.3. Frontend polish](07-3-frontend.md) | Before release | R5–R6 | Complete | [Redesign](07-3-frontend.md#food-first-redesign) |
 | [7.4. Review fixes](07-4-review-fixes.md) | Before release | R4–R6 | Complete | [Sessions 1 to 3](07-4-review-fixes.md#session-3-record) |
 | [7.5. Genie understanding](07-5-understanding.md) | Before release | R5–R6 | Complete | [Sessions 1 to 3](07-5-understanding.md#session-2-and-3-record) |
-| [7.6. Conversational replies](07-6-conversational-replies.md) | Before release | R6 | In progress | [Local checks. Live model check pending](07-6-conversational-replies.md#record) |
+| [7.6. Conversational replies](07-6-conversational-replies.md) | Before release | R6 | Complete | [Local checks, live check in 7.7](07-6-conversational-replies.md#record) |
+| [7.7. Hybrid conversational agent](07-7-hybrid-agent.md) | Before release | R5–R7 | Complete | [Checks, benchmark and review](07-7-hybrid-agent.md#record) |
 | [8. Release and handoff](08-release.md) | Day 3 · 3h | R8 and final R1–R7 verification | Pending | — |
 | [9. Optional browser voice](09-voice.md) | After release only | §4 | Optional | — |
 

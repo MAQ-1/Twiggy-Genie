@@ -4,7 +4,10 @@ import assert from "node:assert/strict";
 import { database, service } from "../server/account-http";
 import { POST } from "../app/api/genie/route";
 loadEnvConfig(process.cwd());
+// Use the test database. Fill it once with npm run seed -- --test.
+[process.env.MONGODB_DB, process.env.MONGODB_TEST_DB] = [process.env.MONGODB_TEST_DB, process.env.MONGODB_DB];
 // This regression must run without an inference provider.
+process.env.GROQ_API_KEY = "";
 delete process.env.AICREDITS_API_KEY;
 const db = database();
 async function main() {

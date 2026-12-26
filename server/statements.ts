@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { withoutDishNames, withoutRestaurants } from "./catalogue";
 import type { restriction } from "./policy";
 import { amount, measure, plain } from "./request";
+import { latin } from "./script";
 
 // Deterministic readings of what a user typed. Consent and safety rules must not
 // depend on a model, so each helper matches narrowly or fails towards safety.
@@ -113,6 +114,7 @@ export function asksAbout(text: string) {
   );
 }
 export function mentionsDiet(text: string) {
+  text = latin(text);
   return /\b(?:jain|eggetarian|veg(?:etarian|an)?|shakahari)\b/i.test(dietary(text));
 }
 export function wantsVegDish(text: string) {
@@ -176,10 +178,21 @@ function allergyText(text: string) {
     );
 }
 export function claimsAllergy(text: string) {
-  return /allerg|intoleran/i.test(allergyText(text));
+  return /allerg|intoleran/i.test(allergyText(latin(text)));
+}
+
+// Whatever follows "allergic to", known or not, for when the model misses it or can't be reached.
+export function namedAllergy(text: string) {
+  text = latin(text);
+  const match =
+    /\ballerg(?:ic|y|ies)\s+to\s+(?:the |any |all )?([\p{L}][\p{L} -]{1,40}?)(?=\s*(?:[,.!?]|$|\b(?:and|but|so|please|or|what|show|add)\b))/iu.exec(allergyText(text)) ??
+    /\b([\p{L}]{3,30})\s+(?:se|ki)\s+allerg/iu.exec(allergyText(text));
+  const name = match?.[1].trim();
+  return name && !/^(?:some|a few|few|many|several|certain|it|this|that|these|those|them|food|things?|kuch|kis|kya)\b/i.test(name) ? name : undefined;
 }
 
 export function statedAllergens(text: string) {
+  text = latin(text);
   const source = allergyText(text);
   const found: string[] = [];
   const all = (words: string, from = source) =>
@@ -222,13 +235,13 @@ export function onlyNamesDish(allergen: string, text: string) {
 const cap = new RegExp("\\b(under|below|less than|within|in|up ?to|max(?:imum)?|at most)\\s*" + amount, "gi");
 export function explicitRules(text: string) {
   const rules: z.infer<typeof restriction> = {};
-  text = withoutRestaurants(text);
+  text = withoutRestaurants(latin(text));
   const asking = asksAbout(text);
   const vegan = statesVegan(text);
   const diets = asking ? "" : dietary(text);
   // Several diets together mean the strictest one.
   if (/\bjain\b/i.test(diets)) rules.diet = "jain";
-  else if (vegan || (!asking && noMeat.test(text)) || /\bveg(?:etarian)?\b/i.test(diets)) rules.diet = "veg";
+  else if (vegan || (!asking && noMeat.test(text)) || /\b(?:veg(?:etarian)?|shakahari)\b/i.test(diets)) rules.diet = "veg";
   else if (/\beggetarian\b/i.test(diets)) rules.diet = "eggetarian";
   const excluded = asking ? [] : statedAllergens(text);
   // The closest the catalogue can check. Genie says what it can't.

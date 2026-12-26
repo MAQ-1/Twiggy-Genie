@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { dependencies, handleMcp } from "./mcp";
 import { Refusal } from "./refusal";
@@ -125,6 +125,8 @@ export async function genieTools(
     }
   }
   const waiting = (revision: number) => deps.commerce.waiting(owner.userId, revision, owner.version);
-  return { owner, call, waiting, browser: (input: object) => api.browser(input, cookie, "genie") };
+  // Names this login without revealing its cookie, so a conversation ends with it.
+  const session = createHash("sha256").update("chat:" + cookie).digest("base64url").slice(0, 22);
+  return { owner, session, call, waiting, browser: (input: object) => api.browser(input, cookie, "genie") };
 }
 export type Tools = Awaited<ReturnType<typeof genieTools>>;

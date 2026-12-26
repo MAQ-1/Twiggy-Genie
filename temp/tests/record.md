@@ -72,3 +72,7 @@ The benchmark missed two faults because it only tried "suggestion, then add" wit
 The cases that need a model have not been rerun since these fixes.
 
 The `twiggy_test` ledger reads ₹45.53, but only about ₹14.6 was spent. The app books a call's top price before sending it. The two free checks blocked about 197 calls before they left the computer, and those bookings, about ₹30.9, stayed. Free runs now book under ₹0.005 a call. Use `--max 0` for a free benchmark run. The app's own ledger is not affected.
+
+## Phase 7.7
+
+`--provider` picks groq, paid or hybrid. `--list` takes a JSON file of case names. `--replay` feeds each case the answer a model gave in an earlier result file, which is free and tests only our code. `live.ts` runs whole chats from a JSON file. Scores are in the [phase record](../../implementation-plans/07-7-hybrid-agent.md#record).

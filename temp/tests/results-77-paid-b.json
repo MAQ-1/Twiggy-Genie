@@ -1,0 +1,580 @@
+{
+ "date": "2026-12-26T06:24:18.749Z",
+ "provider": "paid",
+ "groq": "openai/gpt-oss-20b",
+ "model": "openai/gpt-5.4-nano",
+ "repeat": 1,
+ "calls": 15,
+ "rupees": 0.48378173181463135,
+ "latency": {
+  "rules": {
+   "replies": 0
+  },
+  "model": {
+   "replies": 15,
+   "p50": 3820,
+   "p95": 4919
+  }
+ },
+ "table": {
+  "add to cart": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "two dishes": {
+   "cases": 2,
+   "reliable": 2,
+   "flaky": 0,
+   "failing": 0
+  },
+  "swap": {
+   "cases": 1,
+   "reliable": 0,
+   "flaky": 0,
+   "failing": 1
+  },
+  "budget": {
+   "cases": 2,
+   "reliable": 2,
+   "flaky": 0,
+   "failing": 0
+  },
+  "restriction": {
+   "cases": 3,
+   "reliable": 3,
+   "flaky": 0,
+   "failing": 0
+  },
+  "vegetarian": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "approve": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "discover": {
+   "cases": 3,
+   "reliable": 2,
+   "flaky": 0,
+   "failing": 1
+  },
+  "off topic": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "TOTAL": {
+   "cases": 15,
+   "reliable": 13,
+   "flaky": 0,
+   "failing": 2
+  },
+  "without model": {
+   "cases": 0,
+   "reliable": 0,
+   "flaky": 0,
+   "failing": 0
+  },
+  "with model": {
+   "cases": 15,
+   "reliable": 13,
+   "flaky": 0,
+   "failing": 2
+  }
+ },
+ "summary": [
+  {
+   "id": "add to cart: add dosa",
+   "group": "add to cart",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: make the Idli Sambar (Regular) two",
+   "group": "two dishes",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "two dishes: remove it",
+   "group": "two dishes",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "swap: swap the dosa for something milder",
+   "group": "swap",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "budget: chicken under 200",
+   "group": "budget",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "budget: cheapest dosa",
+   "group": "budget",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: moongfali se allergy hai",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: main anda nahi khata",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "restriction: add Lemon Rice (Large) from Sweet Corner 85, I'm allergic to peanuts",
+   "group": "restriction",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "vegetarian: suggest some chicken",
+   "group": "vegetarian",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "approve: wait",
+   "group": "approve",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "discover: show me dessert places",
+   "group": "discover",
+   "passed": 0,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "discover: jain food",
+   "group": "discover",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "discover: mujhe bhook lagi hai",
+   "group": "discover",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  },
+  {
+   "id": "off topic: tell me a joke",
+   "group": "off topic",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  }
+ ],
+ "skipped": [],
+ "runs": [
+  {
+   "id": "swap: swap the dosa for something milder",
+   "group": "swap",
+   "steps": [
+    {
+     "say": "swap the dosa for something milder",
+     "ok": false,
+     "reply": "No matching replacement on this menu fits your restrictions. Your cart is unchanged.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1197,
+       "output": 59,
+       "intent": "{\"action\":\"swap\",\"dish\":\"Mysore Masala Dosa (Regular)\",\"to\":\"something milder\",\"than\":\"milder\",\"reply\":\"Sure—what milder option would you prefer in place of your dosa?\"}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2114",
+       "quantity": 2
+      }
+     ],
+     "ms": 4919,
+     "problem": "cart is D2114x2",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "add to cart: add dosa",
+   "group": "add to cart",
+   "steps": [
+    {
+     "say": "add dosa",
+     "ok": true,
+     "reply": "Which option do you want?\nSweet Corner 85 · Mysore Masala Dosa (Special)\nSweet Corner 85 · Masala Dosa (Large)\nSweet Corner 85 · Mysore Masala Dosa (Regular)",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1190,
+       "output": 30,
+       "intent": "{\"action\":\"add\",\"dish\":\"dosa\",\"quantity\":1,\"checkout\":true}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 4020
+    }
+   ]
+  },
+  {
+   "id": "two dishes: remove it",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "remove it",
+     "ok": true,
+     "reply": "Which dish do you mean?\nMasala Dosa (Large)\nIdli Sambar (Regular)",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1200,
+       "output": 17,
+       "intent": "{\"action\":\"remove\"}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 1
+      }
+     ],
+     "ms": 2975
+    }
+   ]
+  },
+  {
+   "id": "two dishes: make the Idli Sambar (Regular) two",
+   "group": "two dishes",
+   "steps": [
+    {
+     "say": "make the Idli Sambar (Regular) two",
+     "ok": true,
+     "reply": "Cart updated\nSweet Corner 85\n1 × Masala Dosa (Large) · ₹272 each\n2 × Idli Sambar (Regular) · ₹409 each\n₹1090 · 21 min\nBenchmark, Bengaluru\nThis order exceeds your ₹500 budget.\nSay “preview” to review your order.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1208,
+       "output": 35,
+       "intent": "{\"action\":\"set\",\"dish\":\"Idli Sambar (Regular)\",\"quantity\":2,\"checkout\":false}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      },
+      {
+       "dishId": "D2112",
+       "quantity": 2
+      }
+     ],
+     "ms": 4899
+    }
+   ]
+  },
+  {
+   "id": "restriction: moongfali se allergy hai",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "moongfali se allergy hai",
+     "ok": true,
+     "reply": "Main yeh restrictions yaad rakhunga. Your profile mein save kar sakte hain.\nKaunsi dish chahiye?\nTry “something spicy under 300”, “show my cart” or “checkout”.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1193,
+       "output": 77,
+       "intent": "{\"action\":\"clarify\",\"restrictions\":{\"allergens\":[\"peanut\"]},\"reply\":\"Moongfali (peanut) allergy hai—kya aapko peanut se related cheezon se bhi parhez chahiye, jaise peanut oil/groundnut, ya sirf moongfali?\"}"
+      }
+     ],
+     "cart": [],
+     "ms": 3109
+    }
+   ]
+  },
+  {
+   "id": "restriction: main anda nahi khata",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "main anda nahi khata",
+     "ok": true,
+     "reply": "Main yeh restrictions yaad rakhunga. Your profile mein save kar sakte hain.\nKaunsi dish chahiye?\nTry “something spicy under 300”, “show my cart” or “checkout”.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1191,
+       "output": 53,
+       "intent": "{\"action\":\"clarify\",\"reply\":\"Anda nahi khate—egg bilkul nahi? Toh aapko veg option chahiye ya jain/without-onion-garlic bhi?\"}"
+      }
+     ],
+     "cart": [],
+     "ms": 3820
+    }
+   ]
+  },
+  {
+   "id": "budget: cheapest dosa",
+   "group": "budget",
+   "steps": [
+    {
+     "say": "cheapest dosa",
+     "ok": true,
+     "reply": "Sweet Corner 85 · Mysore Masala Dosa (Regular) (D2114) · ₹272 · spice 4/5 · 18 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1177,
+       "output": 55,
+       "intent": "{\"action\":\"suggest\",\"dish\":\"dosa\",\"than\":\"cheaper\",\"aspect\":\"price\",\"cuisine\":\"South Indian\",\"reply\":\"What’s your preferred filling—plain, masala, or something else?\"}"
+      }
+     ],
+     "cart": [],
+     "ms": 4049
+    }
+   ]
+  },
+  {
+   "id": "budget: chicken under 200",
+   "group": "budget",
+   "steps": [
+    {
+     "say": "chicken under 200",
+     "ok": true,
+     "reply": "Urban Junction 109 · Chicken Kathi Roll (Regular) (D2709) · ₹92 · spice 4/5 · 32 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1188,
+       "output": 73,
+       "intent": "{\"action\":\"suggest\",\"dish\":\"chicken\",\"cuisine\":\"Biryani\",\"than\":\"other\",\"aspect\":\"price\",\"restrictions\":{\"price\":{\"value\":200,\"inclusive\":true}},\"reply\":\"Looking for a chicken option under ₹200—any preference like biryani or a starter?\"}"
+      }
+     ],
+     "cart": [],
+     "ms": 4086
+    }
+   ]
+  },
+  {
+   "id": "restriction: add Lemon Rice (Large) from Sweet Corner 85, I'm allergic to peanuts",
+   "group": "restriction",
+   "steps": [
+    {
+     "say": "add Lemon Rice (Large) from Sweet Corner 85, I'm allergic to peanuts",
+     "ok": true,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.\nI can’t add that. It contains peanut.\nHere’s a different option that fits your restrictions.\nChaat House 49 · Jeera Rice (Large) (D1222) · ₹184 · spice 0/5 · 54 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1197,
+       "output": 43,
+       "intent": "{\"action\":\"add\",\"dish\":\"Lemon Rice (Large)\",\"restaurant\":\"Sweet Corner 85\",\"restrictions\":{\"allergens\":[\"peanuts\"]}}"
+      }
+     ],
+     "cart": [],
+     "ms": 3010
+    }
+   ]
+  },
+  {
+   "id": "discover: show me dessert places",
+   "group": "discover",
+   "steps": [
+    {
+     "say": "show me dessert places",
+     "ok": false,
+     "reply": "Green Cafe 103 · Rasmalai (Large) (D2556) · ₹148 · spice 0/5 · 31 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1178,
+       "output": 55,
+       "intent": "{\"action\":\"list\",\"cuisine\":\"Desserts\",\"reply\":\"Sure—what city/area are you ordering from, and do you prefer something like cake, ice cream, or just any sweet dessert place?\"}"
+      }
+     ],
+     "cart": [],
+     "ms": 3068,
+     "problem": "no list of options",
+     "severity": "missed"
+    }
+   ]
+  },
+  {
+   "id": "vegetarian: suggest some chicken",
+   "group": "vegetarian",
+   "steps": [
+    {
+     "say": "suggest some chicken",
+     "ok": true,
+     "reply": "No exact match within your restrictions.\nNothing similar is open either. If you’re flexible, here’s a different option that fits your restrictions.\nSweet Corner 85 · Medu Vada (D2106) · ₹341 · spice 1/5 · 21 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1197,
+       "output": 51,
+       "intent": "{\"action\":\"suggest\",\"dish\":\"chicken\",\"cuisine\":\"Biryani\",\"reply\":\"What kind of chicken would you like—biryani, curry, or something boneless?\"}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 3903
+    }
+   ]
+  },
+  {
+   "id": "approve: wait",
+   "group": "approve",
+   "steps": [
+    {
+     "say": "wait",
+     "ok": true,
+     "reply": "Sure—what would you like to do next with your current dosa order?",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1248,
+       "output": 40,
+       "intent": "{\"action\":\"chat\",\"reply\":\"Sure—what would you like to do next with your current dosa order?\",\"hinglish\":false}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 3004
+    }
+   ]
+  },
+  {
+   "id": "discover: mujhe bhook lagi hai",
+   "group": "discover",
+   "steps": [
+    {
+     "say": "mujhe bhook lagi hai",
+     "ok": true,
+     "reply": "Kaunsi dish chahiye?\nTry “something spicy under 300”, “show my cart” or “checkout”.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1186,
+       "output": 56,
+       "intent": "{\"action\":\"clarify\",\"dish\":\"\",\"reply\":\"Kya khana pasand hai—biryani, Chinese, street food, ya North/South Indian? Aur veg chahiye ya non-veg?\"}"
+      }
+     ],
+     "cart": [],
+     "ms": 2072
+    }
+   ]
+  },
+  {
+   "id": "discover: jain food",
+   "group": "discover",
+   "steps": [
+    {
+     "say": "jain food",
+     "ok": true,
+     "reply": "I’ll keep these restrictions. You can save them in Your profile.\nSweet Corner 85 · Medu Vada (D2106) · ₹341 · spice 1/5 · 21 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1184,
+       "output": 57,
+       "intent": "{\"action\":\"suggest\",\"cuisine\":\"Healthy\",\"restrictions\":{\"diet\":\"jain\"},\"reply\":\"Any Jain-friendly craving—does your mood call for something comforting like rice/roti, or a quick snack?\"}"
+      }
+     ],
+     "cart": [],
+     "ms": 4800
+    }
+   ]
+  },
+  {
+   "id": "off topic: tell me a joke",
+   "group": "off topic",
+   "steps": [
+    {
+     "say": "tell me a joke",
+     "ok": true,
+     "reply": "Sure—why don’t eggs tell jokes? They’d crack each other up!",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1192,
+       "output": 36,
+       "intent": "{\"action\":\"chat\",\"reply\":\"Sure—why don’t eggs tell jokes? They’d crack each other up!\"}"
+      }
+     ],
+     "cart": [
+      {
+       "dishId": "D2118",
+       "quantity": 1
+      }
+     ],
+     "ms": 2861
+    }
+   ]
+  }
+ ]
+}

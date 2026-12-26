@@ -1,6 +1,6 @@
 Twiggy Genie | Implementation progress
 
-CURRENT STATUS — 2026-12-25
+CURRENT STATUS — 2026-12-26
 Phase 1 · Foundation and contracts · Complete
 Local checks and Atlas app and test reads passed. Production shell verified.
 https://twiggy-genie-ten-lyart.vercel.app/ is linked to GitHub main.
@@ -30,13 +30,16 @@ Phase 7.4 · Review fixes · Complete
 Sessions 1 to 3, chat safety, MCP and frontend, complete on ui-polish. 58/58 tests passed.
 Phase 7.5 · Genie understanding · Complete
 Sessions 1 to 3 complete locally. 84/84 tests passed. Benchmark record in temp/tests/record.md.
-Phase 7.6 · Conversational replies · In progress
-Built and passing 89/89 tests locally. The live model check needs approval to spend.
+Phase 7.6 · Conversational replies · Complete
+Live check done in Phase 7.7. Small talk passed 9/9.
+Phase 7.7 · Hybrid conversational agent · Complete locally
+Groq first, paid model as backup, chat memory. 132/132 tests passed. Not committed or deployed.
 Phase 8 is pending. Phase 9 is optional after release.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Run the Phase 7.6 live model check, then mark it complete.
+Try the chat in a browser, then commit and deploy when the user approves. Add GROQ_API_KEY to Vercel.
+Review how scripts/eval.ts scores questions written by the model before the next eval run.
 Choose the production model. Then Phase 8, release and handoff. Start with ARCHITECTURE.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
@@ -365,3 +368,18 @@ Not run: any live model check, npm run eval or a browser check. Not committed or
 Blocker: live model calls need the user's approval to spend.
 Next: run the full benchmark once with the new small talk cases, then Phase 8.
 Evidence: implementation-plans/07-6-conversational-replies.md#record
+
+2026-12-26 | Phase 7.7 | Hybrid conversational agent | Complete locally
+Clear messages use no model. Groq gpt-oss-20b takes ordinary ones. The paid model takes complex
+group requests and Groq failures, within two calls a turn, 100 paid calls a day and the ₹50 ledger.
+Genie remembers the current login's chat, compares and explains dishes and plans group meals.
+Every cart change still goes through the same eight MCP tools and backend checks.
+Entry: 89/89. Exit: lint, types, build, Delhi replay and 132/132 tests with VERIFY_ATLAS=1.
+Benchmark, first live attempt: 169/169 without a model, 45/50 on Groq, 45/48 on the paid model.
+All eight misses fixed. Recorded real answers replayed on the final code: 98/98. No expectation changed.
+An independent review agent found 12 defects, none reaching an unapproved order. All fixed.
+Spending: at most ₹3.6 on the test ledger, which now reads ₹49.13 of ₹50. App ledger ₹4.23.
+Not run: npm run eval, browser check, MCP Inspector. Not committed or deployed.
+Blockers: the test ledger has under ₹1 left, and the Groq key allows 100 requests a day.
+Next: browser check, commit and deploy with approval, then Phase 8.
+Evidence: implementation-plans/07-7-hybrid-agent.md#record

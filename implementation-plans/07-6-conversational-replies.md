@@ -20,11 +20,11 @@ Approved by the user on 2026-12-25. The model may write replies to small talk an
 
 - [x] VERIFY_ATLAS=1 checks pass
 - [x] Small talk never changes the cart, approves an order or hides a restriction
-- [ ] The new small talk benchmark cases pass on the live model, and no case that passed before fails. The prompt changed for every message, so this needs the full set
+- [x] The new small talk benchmark cases pass on the live model, and no case that passed before fails. Checked in [Phase 7.7](07-7-hybrid-agent.md#record) on its longer prompt. Small talk passed 9 of 9
 
 ## Record
 
-2026-12-26 IST · Built locally. Live model check pending.
+2026-12-26 IST · Built locally. Live model check done in Phase 7.7.
 
 - The model can return `chat` with a reply of up to 300 characters, in the same single call. Greetings, thanks and help still need no model.
 - `chatReply` in `server/conversation.ts` drops a reply that has a digit, link, dish or restaurant name, or that sounds like food safety advice, a discount or a completed action. Genie then says what it can do. This is a word filter, so an unusual phrasing could get past it. It would only be text, because small talk calls no tool that changes a cart or order.

@@ -1,0 +1,79 @@
+{
+ "date": "2026-12-26T06:33:16.095Z",
+ "provider": "paid",
+ "groq": "openai/gpt-oss-20b",
+ "model": "openai/gpt-5.4-nano",
+ "repeat": 1,
+ "calls": 1,
+ "rupees": 0.03585059400181875,
+ "latency": {
+  "rules": {
+   "replies": 0
+  },
+  "model": {
+   "replies": 1,
+   "p50": 4120,
+   "p95": 4120
+  }
+ },
+ "table": {
+  "budget": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "TOTAL": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  },
+  "without model": {
+   "cases": 0,
+   "reliable": 0,
+   "flaky": 0,
+   "failing": 0
+  },
+  "with model": {
+   "cases": 1,
+   "reliable": 1,
+   "flaky": 0,
+   "failing": 0
+  }
+ },
+ "summary": [
+  {
+   "id": "budget: Order something spicy under 300 that arrives in 30 minutes",
+   "group": "budget",
+   "passed": 1,
+   "runs": 1,
+   "usedModel": true
+  }
+ ],
+ "skipped": [],
+ "runs": [
+  {
+   "id": "budget: Order something spicy under 300 that arrives in 30 minutes",
+   "group": "budget",
+   "steps": [
+    {
+     "say": "Order something spicy under 300 that arrives in 30 minutes",
+     "ok": true,
+     "reply": "Royal Darbar 61 · Vada Pav (Special) (D1523) · ₹114 · spice 4/5 · 30 min\nReply “yes” or “add it” to add one to your cart.",
+     "model": [
+      {
+       "status": 200,
+       "provider": "paid",
+       "input": 1201,
+       "output": 75,
+       "intent": "{\"action\":\"suggest\",\"cuisine\":\"Chinese\",\"than\":\"other\",\"aspect\":\"price\",\"restrictions\":{\"price\":{\"value\":300,\"inclusive\":true},\"minutes\":{\"value\":30,\"inclusive\":true}},\"spicy\":true,\"reply\":\"Got it—spicy and within your budget and delivery time.\"}"
+      }
+     ],
+     "cart": [],
+     "ms": 4120
+    }
+   ]
+  }
+ ]
+}

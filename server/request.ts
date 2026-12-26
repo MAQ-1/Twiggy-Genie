@@ -2,6 +2,7 @@ import "server-only";
 import { dishesIn, restaurant, restaurantIn, withoutDishNames, withoutRestaurants } from "./catalogue";
 import { maxQuantity } from "./cart";
 import type { Intent } from "./intent";
+import { latin } from "./script";
 import { describesOnly, wantsSweet } from "./replies";
 
 const cuisineNames = restaurant.shape.cuisine.options;
@@ -48,8 +49,9 @@ export function impossibleCount(text: string) {
   return value < 0 || value > maxQuantity ? value : undefined;
 }
 
-export function interpretRequest(text: string, model: Intent): Intent {
-  const input = { ...model };
+// `earlier` is what the user said before, so a follow-up can keep the cuisine they already chose.
+export function interpretRequest(text: string, model: Intent, earlier = ""): Intent & { lean?: string } {
+  const input: Intent & { lean?: string } = { ...model };
   // The text decides which restaurant, how many dishes and which verb. Models drop or invent these.
   input.restaurant = restaurantIn(text) ?? model.restaurant;
   text = withoutRestaurants(text);
@@ -63,6 +65,9 @@ export function interpretRequest(text: string, model: Intent): Intent {
   else if (["add", "set"].includes(input.action) && /\b(?:remove|delete|hata(?:o| ?do)?)\b/i.test(text) && !/\badd\b/i.test(text))
     input.action = "remove";
   else if (input.action === "add" && /^(?:please )?make (?:the |my )?(?!it\b)/i.test(text)) input.action = "set";
+  // "Add dosa" is an instruction, even if the model reads it as a wish. Several matches still lead to a question.
+  else if (input.action === "suggest" && input.dish && !describesOnly(input.dish) && /^(?:please )?add\b(?!.*\?)/i.test(text)) input.action = "add";
+  else if (["suggest", "clarify"].includes(input.action) && /^(?:please )?(?:remove|delete)\b(?!.*\?)/i.test(text)) input.action = "remove";
   // Naming a dish without asking for it is a search. "Preview" plus a dish means the dish.
   if (input.action === "add" && !asking.test(text)) input.action = "suggest";
   if (input.action === "preview" && /\b(?:something|anything|kuch)\b/i.test(text)) input.action = "suggest";
@@ -76,7 +81,7 @@ export function interpretRequest(text: string, model: Intent): Intent {
   if (input.restrictions) {
     input.restrictions = { ...input.restrictions };
     // A distance or head count is never a limit, whichever field the model chose.
-    const numbers = [...plain(text).matchAll(new RegExp(amount, "gi"))].map((m) => measure(m[1], m[2], m[3]));
+    const numbers = [...plain(latin(text)).matchAll(new RegExp(amount, "gi"))].map((m) => measure(m[1], m[2], m[3]));
     for (const key of ["price", "minutes"] as const) {
       const limit = input.restrictions[key];
       if (limit && (!limit.value || !numbers.some((n) => (n.unit === key || n.unit === "none") && n.value === limit.value)))
@@ -84,23 +89,35 @@ export function interpretRequest(text: string, model: Intent): Intent {
     }
   }
   if (vague.test(text.trim())) return { ...input, action: "clarify" };
+  // These point at the conversation, not at new food.
+  if (["recall", "compare", "explain", "plan"].includes(input.action)) return input;
+  if (input.action === "show") return input.refs || !input.dish ? input : { ...input, action: "suggest" };
   // A dish or an edit is never small talk, so ask instead of chatting past it.
   if (input.action === "chat") return named.length || edits.test(text) ? { ...input, action: "clarify" } : input;
-  const cuisine = cuisineNames.find((name) =>
-    new RegExp("\\b" + name.replace(/s$/, "") + "s?\\b", "i").test(text),
+  // Biryani is a dish as well as a cuisine. "Forget biryani, I'd like noodles" is about noodles.
+  const cuisine = cuisineNames.find(
+    (name) =>
+      new RegExp("\\b" + name.replace(/s$/, "") + "s?\\b", "i").test(text) &&
+      !(name === "Biryani" && input.dish && !/biryani/i.test(input.dish)),
   );
   const sweet = wantsSweet(withoutDishNames(text));
   if (input.dish && describesOnly(input.dish)) delete input.dish;
   if (cuisine || sweet) input.cuisine = cuisine ?? "Desserts";
-  else if (!input.cuisine || !text.toLowerCase().includes(input.cuisine.toLowerCase().replace(/s$/, "")))
+  else if (!input.cuisine || !(text + " " + earlier).toLowerCase().includes(input.cuisine.toLowerCase().replace(/s$/, ""))) {
+    // A cuisine the model chose to suit a mood is only a preference. It must not rule anything out.
+    if (input.action === "suggest" && !input.dish) input.lean = cuisineNames.find((name) => name === input.cuisine);
     delete input.cuisine;
-  if (sweet && !input.dish && ["add", "clarify", "list", "preview", "set"].includes(input.action))
+  }
+  // "Dessert places" asks for restaurants. "Something sweet" asks for a dish.
+  const browsing = /\b(?:places?|restaurants?|outlets?|cafes?|where|kahan|kahaan|jagah)\b/i.test(text);
+  // A list is of restaurants. A named dish without any mention of places is a search for the dish.
+  if (input.action === "list" && input.dish && !browsing) input.action = "suggest";
+  if (sweet && !browsing && !input.dish && ["add", "clarify", "list", "preview", "set"].includes(input.action))
     return { ...input, action: "suggest" };
   if (edits.test(text) || ["track", "cancel", "preview", "remove", "set", "swap"].includes(input.action))
     return input;
 
   // A meal or a cuisine describes a search. It need not be a literal menu item.
-  const browsing = /\b(?:places|restaurants|outlets|cafes)\b/i.test(text);
   if (browsing && cuisine) return { ...input, action: "list" };
   const specificMeal = meal.test(text) && dietary.test(text);
   if (specificMeal || cuisine) {

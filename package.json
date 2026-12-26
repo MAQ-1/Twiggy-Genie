@@ -7,6 +7,7 @@
   },
   "scripts": {
     "test:conversation": "tsx --conditions=react-server scripts/replay-conversation.ts",
+    "metrics": "tsx --conditions=react-server scripts/metrics.ts",
     "eval": "tsx --conditions=react-server scripts/eval.ts",
     "dev": "next dev",
     "start": "next start",

@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { loadEnvConfig } from "@next/env";
@@ -16,6 +16,7 @@ import type { Dish } from "../../server/catalogue";
 import type { menu } from "../../server/mcp";
 import type { effective } from "../../server/policy";
 import { cases, type Case, type Outcome } from "./cases";
+import { pace } from "./pace";
 
 const { values: args } = parseArgs({
   options: {
@@ -25,14 +26,26 @@ const { values: args } = parseArgs({
     max: { type: "string", default: "5" },
     out: { type: "string", default: "results" },
     parallel: { type: "string", default: "12" },
+    // groq never spends money. paid skips Groq. hybrid is what the app does.
+    provider: { type: "string", default: "hybrid" },
+    list: { type: "string", default: "" },
+    // Result names, separated by commas. Feeds each case the answer a model really gave then. Free.
+    replay: { type: "string", default: "" },
   },
 });
 const repeat = Number(args.repeat);
 const max = Math.min(Number(args.max), 10);
-const chosen = cases.filter((c) => new RegExp(args.only, "i").test(c.id));
+const answers = new Map<string, string[]>();
+for (const name of args.replay.split(",").filter(Boolean))
+  for (const run of JSON.parse(readFileSync(join(import.meta.dirname, name + ".json"), "utf8")).runs as Run[]) {
+    const said = run.steps.flatMap((s) => s.model.filter((m) => m.status === 200 && m.intent).slice(-1).map((m) => m.intent!.replace(/,\s*([}\]])/g, "$1")));
+    if (said.length) answers.set(run.id, said);
+  }
+const listed: string[] | undefined = args.replay ? [...answers.keys()] : args.list ? JSON.parse(readFileSync(args.list, "utf8")) : undefined;
+const chosen = cases.filter((c) => new RegExp(args.only, "i").test(c.id) && (!listed || listed.includes(c.id)));
 const callCost = 0.026; // rupees, for openai/gpt-5.4-nano. openai/gpt-6-luna measured 0.0115
 
-type Call = { status: number; intent?: string };
+type Call = { status: number; intent?: string; provider?: string; input?: number; output?: number };
 type Step = {
   say: string;
   ok: boolean;
@@ -56,7 +69,7 @@ type Reply = {
 // Count every model call against the cap before it is sent. Unknown usage keeps its reservation.
 let spent = 0,
   calls = 0;
-const scope = new AsyncLocalStorage<{ calls: Call[]; pending: Promise<void>[] }>();
+const scope = new AsyncLocalStorage<{ id: string; turn: number; calls: Call[]; pending: Promise<void>[] }>();
 function meter() {
   const real = globalThis.fetch;
   const rates = { input: 0, output: 0 };
@@ -78,8 +91,20 @@ function meter() {
       }
       return response;
     }
-    // The app refuses requests above 3,840 bytes, which is well under 1,500 tokens.
-    const held = 1500 * rates.input + 512 * rates.output;
+    if (target.includes("groq")) {
+      const call: Call = { status: 0, provider: "groq" };
+      scope.getStore()?.calls.push(call);
+      calls++;
+      const response = await real(url, init);
+      call.status = response.status;
+      const data = await response.clone().json().catch(() => ({}));
+      call.intent = data.choices?.[0]?.message?.content?.replace(/"\w+":null,?/g, "") ?? data.error?.message?.slice(0, 200);
+      call.input = data.usage?.prompt_tokens;
+      call.output = data.usage?.completion_tokens;
+      return response;
+    }
+    // The prompt, schema and context together measure under 2,000 tokens.
+    const held = 2200 * rates.input + 512 * rates.output;
     if (spent + held > max) {
       // The app turns this into an ordinary error reply, so mark the case as not measured.
       scope.getStore()?.calls.push({ status: 0 });
@@ -87,7 +112,7 @@ function meter() {
     }
     spent += held;
     calls++;
-    const call: Call = { status: 0 };
+    const call: Call = { status: 0, provider: "paid" };
     const current = scope.getStore();
     current?.calls.push(call);
     const response = await real(url, init);
@@ -101,6 +126,10 @@ function meter() {
           const event = JSON.parse(line.slice(6));
           for (const part of event.choices?.[0]?.delta?.tool_calls ?? [])
             intent += part.function?.arguments ?? "";
+          if (event.usage?.prompt_tokens) {
+            call.input = event.usage.prompt_tokens;
+            call.output = event.usage.completion_tokens;
+          }
           if (event.usage?.prompt_tokens)
             spent +=
               event.usage.prompt_tokens * rates.input + event.usage.completion_tokens * rates.output - held;
@@ -174,6 +203,18 @@ async function main() {
     return console.log("Nothing was sent. Add --run to call the model.");
   }
   loadEnvConfig(process.cwd());
+  if (args.provider === "paid") process.env.GROQ_API_KEY = "";
+  if (args.replay) {
+    process.env.GROQ_API_KEY = "gsk_replay_never_sent_anywhere";
+    const real = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      if (!String(url instanceof Request ? url.url : url).endsWith("/chat/completions")) return real(url, init);
+      const { id, turn } = scope.getStore() ?? { id: "", turn: 0 };
+      const content = answers.get(id)?.[turn] ?? answers.get(id)?.at(-1);
+      return content ? Response.json({ choices: [{ message: { content } }], usage: { prompt_tokens: 1, completion_tokens: 1 } }) : new Response("{}", { status: 500 });
+    };
+  }
+  if (args.provider === "groq") process.env.ENABLE_PAID_FALLBACK = "false";
   // Swap the databases so nothing here can touch the app's own data.
   const { MONGODB_DB, MONGODB_TEST_DB } = process.env;
   process.env.MONGODB_DB = MONGODB_TEST_DB;
@@ -184,6 +225,8 @@ async function main() {
   const { atlasCatalogue } = await import("../../server/search");
   const db = database();
   assert.equal(db.databaseName, MONGODB_TEST_DB);
+  // Groq allows about four of these calls a minute on this key, so they queue for room.
+  if (args.provider !== "paid" && !args.replay) pace();
   meter();
   const venues = (await atlasCatalogue(db).searchRestaurants({ city: "Bengaluru" })) as z.infer<typeof menu>[];
   assert(venues.length, "Run npm run seed -- --test first");
@@ -255,7 +298,7 @@ async function main() {
       for (const text of test.before ?? []) assert(!(await say(text)).error);
       let before = await state();
       for (const [text, ...outcomes] of test.turns) {
-        const seen = { calls: [] as Call[], pending: [] as Promise<void>[] };
+        const seen = { id: test.id, turn: test.turns.findIndex(([t]) => t === text), calls: [] as Call[], pending: [] as Promise<void>[] };
         const start = performance.now();
         const reply = await scope.run(seen, () => say(text));
         const ms = Math.round(performance.now() - start);
@@ -265,7 +308,7 @@ async function main() {
           say: text, ok: true, reply: reply.text || reply.error || "", model: seen.calls, cart: after.cart, ms,
         };
         run.steps.push(step);
-        if (seen.calls.some((c) => c.status !== 200)) {
+        if (seen.calls.length && seen.calls.at(-1)!.status !== 200) {
           run.infra = "No provider reply or budget reached, HTTP " + seen.calls.map((c) => c.status);
           return run;
         }
@@ -291,7 +334,7 @@ async function main() {
       }
       return run;
     } finally {
-      for (const n of ["orders", "previews"]) await db.collection(n).deleteMany({ owner });
+      for (const n of ["orders", "previews", "genieTurns"]) await db.collection(n).deleteMany({ owner });
       for (const n of ["accounts", "carts", "genie"]) await db.collection(n).deleteOne({ _id: owner });
     }
   }
@@ -370,7 +413,7 @@ async function main() {
   writeFileSync(
     join(import.meta.dirname, args.out + ".json"),
     JSON.stringify(
-      { date: new Date().toISOString(), model: process.env.AICREDITS_MODEL, repeat, calls, rupees: spent, latency, table, summary, skipped, runs },
+      { date: new Date().toISOString(), provider: args.provider, groq: process.env.GROQ_MODEL, model: process.env.AICREDITS_MODEL, repeat, calls, rupees: spent, latency, table, summary, skipped, runs },
       null,
       1,
     ) + "\n",
