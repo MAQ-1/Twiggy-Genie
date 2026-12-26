@@ -3,7 +3,7 @@ import { dishesIn, restaurant, restaurantIn, withoutDishNames, withoutRestaurant
 import { maxQuantity } from "./cart";
 import type { Intent } from "./intent";
 import { latin } from "./script";
-import { describesOnly, wantsSweet } from "./replies";
+import { avoidsHeat, describesOnly, namesDiet, wantsSweet } from "./replies";
 
 const cuisineNames = restaurant.shape.cuisine.options;
 const vague =
@@ -50,8 +50,8 @@ export function impossibleCount(text: string) {
 }
 
 // `earlier` is what the user said before, so a follow-up can keep the cuisine they already chose.
-export function interpretRequest(text: string, model: Intent, earlier = ""): Intent & { lean?: string } {
-  const input: Intent & { lean?: string } = { ...model };
+export function interpretRequest(text: string, model: Intent, earlier = ""): Intent & { lean?: string; mild?: boolean } {
+  const input: Intent & { lean?: string; mild?: boolean } = { ...model };
   // The text decides which restaurant, how many dishes and which verb. Models drop or invent these.
   input.restaurant = restaurantIn(text) ?? model.restaurant;
   text = withoutRestaurants(text);
@@ -72,9 +72,10 @@ export function interpretRequest(text: string, model: Intent, earlier = ""): Int
   if (input.action === "add" && !asking.test(text)) input.action = "suggest";
   if (input.action === "preview" && /\b(?:something|anything|kuch)\b/i.test(text)) input.action = "suggest";
   if (input.action === "preview" && input.dish && !/\b(?:preview|check ?out|order|bill)\b/i.test(text)) input.action = "add";
-  const mild = /\b(?:not|non|less|no|kam|nahin?)[ -](?:too |very |so |zyada )?(?:spicy|teekha|tikha)\b/i.test(text);
-  if (mild) delete input.spicy;
-  else if (/\b(?:spicy|teekha|tikha)\b/i.test(text)) input.spicy = true;
+  if (avoidsHeat(text, model.spicy)) {
+    delete input.spicy;
+    input.mild = true;
+  } else if (/\b(?:spicy|teekha|tikha)\b/i.test(text)) input.spicy = true;
   if (input.checkout && !/\b(?:check ?out|order|place|liye)\b/i.test(text)) delete input.checkout;
 
   // Match numeric tokens, so a price like 350 cannot authorize a zero-minute limit.
@@ -86,6 +87,14 @@ export function interpretRequest(text: string, model: Intent, earlier = ""): Int
       const limit = input.restrictions[key];
       if (limit && (!limit.value || !numbers.some((n) => (n.unit === key || n.unit === "none") && n.value === limit.value)))
         delete input.restrictions[key];
+    }
+  }
+  // The text rules keep the diet itself, so all that is left of "Jain food" is an open request.
+  if (["add", "suggest", "list", "clarify", "preview", "plan"].includes(input.action)) {
+    if (input.cuisine && namesDiet(input.cuisine)) delete input.cuisine;
+    if (input.dish && namesDiet(input.dish)) {
+      delete input.dish;
+      if (input.action === "add") input.action = "suggest";
     }
   }
   if (vague.test(text.trim())) return { ...input, action: "clarify" };

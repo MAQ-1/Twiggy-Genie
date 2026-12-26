@@ -73,29 +73,46 @@ export function explanation(d: Shown, policy: Policy, hindi: boolean) {
 export type Plan = { restaurantId: string; venue: string; items: { dish: Shown; quantity: number }[]; total: number };
 // One main per person from a single restaurant, because a cart can't mix restaurants.
 // `venues` must already hold only dishes the account may order.
+// `needs` are people who can only eat some of them. `every` is the full menu, for when the dish asked for doesn't suit them.
 export function groupPlan(
-  venues: { dishes: Shown[] }[],
+  venues: { dishes: Shown[]; every?: Shown[] }[],
   people: number,
   affordable: (total: number) => boolean,
+  needs: { count: number; suits: (d: Shown) => boolean }[] = [],
 ): { plan?: Plan; cheapest?: number } {
   const plans: (Plan & { rating: number })[] = [];
   let cheapest: number | undefined;
-  for (const { dishes } of venues) {
-    const base = (d: Shown) => singular(d.name).replace(/ \([^)]*\)$/, "");
+  const base = (d: Shown) => singular(d.name).replace(/ \([^)]*\)$/, "");
+  const distinct = (dishes: Shown[]) => {
     const best = [...dishes].sort((a, b) => b.rating - a.rating || a.price - b.price);
-    const distinct = best.filter((d, i) => best.findIndex((x) => base(x) === base(d)) === i);
-    if (!distinct.length) continue;
-    const variety = Math.min(distinct.length, people < 4 ? 2 : 3);
-    const byPrice = [...distinct].sort((a, b) => a.price - b.price);
+    return best.filter((d, i) => best.findIndex((x) => base(x) === base(d)) === i);
+  };
+  const rest = people - needs.reduce((sum, need) => sum + need.count, 0);
+  for (const { dishes, every = dishes } of venues) {
+    const parts = needs.map(({ count, suits }) => {
+      const wanted = dishes.filter(suits);
+      return { count, pool: distinct(wanted.length ? wanted : every.filter(suits)) };
+    });
+    if (rest > 0) parts.push({ count: rest, pool: distinct(dishes) });
+    if (parts.some(({ pool }) => !pool.length)) continue;
     // The favourites first, then cheaper mixes until one fits.
-    for (const choice of [distinct.slice(0, variety), byPrice.slice(0, variety), byPrice.slice(0, 1)]) {
-      const items = choice.map((dish, i) => ({ dish, quantity: Math.floor(people / choice.length) + Number(i < people % choice.length) }))
-        .filter((item) => item.quantity);
+    for (const mix of ["best", "cheap", "cheapest"]) {
+      const items: Plan["items"] = [];
+      for (const { count, pool } of parts) {
+        const ranked = mix === "best" ? pool : [...pool].sort((a, b) => a.price - b.price);
+        const choice = ranked.slice(0, mix === "cheapest" ? 1 : count < 4 ? 2 : 3);
+        choice.forEach((dish, i) => {
+          const quantity = Math.floor(count / choice.length) + Number(i < count % choice.length);
+          const same = items.find((item) => item.dish.id === dish.id);
+          if (same) same.quantity += quantity;
+          else if (quantity) items.push({ dish, quantity });
+        });
+      }
       const total = items.reduce((sum, { dish, quantity }) => sum + dish.price * quantity, 0);
       cheapest = Math.min(cheapest ?? total, total);
       if (!affordable(total)) continue;
       const rating = items.reduce((sum, { dish, quantity }) => sum + dish.rating * quantity, 0) / people;
-      plans.push({ restaurantId: choice[0].restaurantId, venue: choice[0].venue, items, total, rating });
+      plans.push({ restaurantId: items[0].dish.restaurantId, venue: items[0].dish.venue, items, total, rating });
       break;
     }
   }

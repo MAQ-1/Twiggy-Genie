@@ -5,6 +5,7 @@ import {
   approves,
   asksAbout,
   claimsAllergy,
+  declines,
   deniesAllergy,
   explicitRules,
   hasAllergy,
@@ -12,8 +13,10 @@ import {
   liftsLimit,
   mentionsDiet,
   namedAllergy,
+  negative,
   newLimit,
   onlyNamesDish,
+  partialDiets,
   removeCount,
   swapCount,
   statedAllergens,
@@ -129,6 +132,43 @@ test("dish names never set a diet and several diets mean the strictest", () => {
   }
   assert.equal(withoutDishNames("masala dosas").trim(), "");
   assert(menuPhrase("masala dosas"));
+});
+
+test("a diet that only part of a group follows is not everyone's", () => {
+  const cases: [string, object[]][] = [
+    ["feed 6 people, 2 are vegetarian, everything under 1500 total", [{ diet: "veg", count: 2 }]],
+    ["dinner for 6 people, 2 vegetarian and 4 non-veg", [{ diet: "veg", count: 2 }]],
+    ["4 of us, 2 are veg and 2 are jain", [{ diet: "veg", count: 2 }, { diet: "jain", count: 2 }]],
+    ["food for 5, one of them is vegan", [{ diet: "vegan", count: 1 }]],
+    ["6 people, two don't eat meat", [{ diet: "veg", count: 2 }]],
+    ["hum 6 log hain, 2 veg hain", [{ diet: "veg", count: 2 }]],
+    ["plan for 4 friends, some are vegetarian", [{ diet: "veg", count: undefined }]],
+    ["2 are vegetarian", [{ diet: "veg", count: 2 }]],
+  ];
+  for (const [text, shares] of cases) {
+    assert.deepEqual(partialDiets(text).shares, shares, text);
+    assert.equal(explicitRules(text).diet, undefined, text);
+    assert.equal(explicitRules(text).allergens, undefined, text);
+    assert(!mentionsDiet(text), text);
+  }
+  // Everyone, or no sign that anyone else is eating. The rule then covers the whole chat.
+  for (const text of [
+    "dinner for 2 vegetarians", "we are 4 vegetarians", "dinner for 6 people, all vegetarian", "6 people, all 6 are vegetarian", "both of us are vegetarian",
+    "the two of us are vegetarian", "4 people are vegetarian", "dinner for 6 people, veg, no nuts", "Show me three vegetarian South Indian dishes", "I am vegetarian",
+  ]) {
+    assert.deepEqual(partialDiets(text).shares, [], text);
+    assert.equal(explicitRules(text).diet, "veg", text);
+  }
+  // The person typing still counts, and so does anyone's allergy.
+  assert.equal(explicitRules("we are 6, one is jain and I am vegetarian").diet, "veg");
+  assert.deepEqual(explicitRules("feed 6 people, 2 are allergic to peanuts").allergens, ["peanuts"]);
+});
+
+test("turning an order down takes more than the word no", () => {
+  for (const text of ["actually no", "Actually, no.", "no actually", "hmm no", "nah", "no"]) assert(negative.test(text) && declines(text), text);
+  // These only make sense while an order waits.
+  for (const text of ["never mind", "don't place it", "please don't order", "cancel", "I changed my mind", "not now"]) assert(!negative.test(text) && declines(text), text);
+  for (const text of ["yes", "actually yes", "no, wait", "actually no, make it two", "no onions", "cancel my dosa", "don't add nuts"]) assert(!declines(text), text);
 });
 
 test("a swap moves part of a line only when the user gives a number", () => {

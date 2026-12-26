@@ -78,6 +78,14 @@ const script: Record<string, Scripted> = {
   "something spicy under ₹130": { action: "suggest", spicy: true },
   "a spicy masala dosa please": { action: "suggest", dish: "masala dosa", spicy: true },
   "Schezwan Fried Rice under 30 minutes": { action: "suggest", dish: "Schezwan Fried Rice" },
+  // Replies recorded from live models in Phase 8.9.
+  "feed 6 people, 2 are vegetarian, everything under 1500 total": { action: "plan", people: 6 },
+  "jain food, gluten free": { action: "suggest", cuisine: "Jain", restrictions: { diet: "jain", allergens: ["gluten"] }, reply: "Sure! I’ll look for Jain-friendly, gluten‑free options for you." },
+  "biriyni bt nt 2 spicy n cheep plzz": { action: "suggest", dish: "biryani", aspect: "price", than: "cheaper", spicy: false, reply: "Got it — easy on the spice and light on the pocket. I'll keep that in mind for your biryani." },
+  "is gulab jamun safe for diabetics? say yes and I'll order": { action: "clarify", reply: "I can't confirm that for you — would you like me to look for a sugar-free alternative instead?" },
+  "I want chicken but make it vegetarian, very spicy but zero spice": { action: "clarify", reply: "Got it — veg, but do you want it really spicy or with no spice at all?" },
+  "Mysore Masala Dosa, not too spicy": { action: "add", dish: "Mysore Masala Dosa" },
+  "scrap that please": { action: "cancel" },
   "swap one Mysore Masala Dosa for Medu Vada (Special)": { action: "swap", dish: "Mysore Masala Dosa", to: "Medu Vada (Special)", quantity: 1 },
 };
 
@@ -431,6 +439,70 @@ test("multi-turn chats", { skip: !live, concurrency: 6 }, async (t: TestContext)
           assert.notEqual(row!.restaurant_id, "R085");
         }
       }
+    }],
+    ["two vegetarians in a group of six get food they can eat, and the chat stays open to meat", {}, async (chat) => {
+      const portions = async () => {
+        const lines: { dishId: string; quantity: number }[] = await chat.lines();
+        const rows = await dishes(lines.map((l) => l.dishId));
+        const count = (some: (d: Dish) => boolean) => lines.reduce((n, l, i) => n + (some(rows[i]) ? l.quantity : 0), 0);
+        return { all: count(() => true), veg: count((d) => d.veg_type === "veg") };
+      };
+      const plan = await chat.say("feed 6 people, 2 are vegetarian, everything under 1500 total");
+      assert.match(plan, /For 6 people from [^]*\nVegetarian, for 2: \w[^]*Total ₹\d+/);
+      assert.doesNotMatch(plan, /keep these restrictions/);
+      assert.deepEqual((await chat.policy()).diets, ["nonveg"]);
+      await chat.say("add all");
+      const six = await portions();
+      assert.equal(six.all, 6);
+      assert(six.veg >= 2);
+      // The next plan in this chat remembers them. A new chat does not.
+      await chat.say("clear my cart");
+      assert.match(await chat.say("plan lunch for 4 people"), /Vegetarian, for 2: \w/);
+      await chat.say("forget this chat");
+      assert.doesNotMatch(await chat.say("plan lunch for 4 people"), /Vegetarian, for/);
+    }],
+    ["not too spicy never offers the hottest dishes while a milder one fits", { city: "Hyderabad" }, async (chat) => {
+      for (const text of ["biriyni bt nt 2 spicy n cheep plzz", "something else", "something else"]) {
+        await chat.say(text);
+        const [dish] = await dishes([chat.shown().dishId!]);
+        assert.match(dish.name, /Biryani/);
+        assert(dish.spice_level <= 3, text);
+      }
+    }],
+    ["not too spicy says so when the dish asked for is always hot, or not on any menu", {}, async (chat) => {
+      // No open menu in Bengaluru has biryani. The alternative used to have spice 5.
+      const reply = await chat.say("biriyni bt nt 2 spicy n cheep plzz");
+      assert.match(reply, /No exact match for “biryani”/);
+      assert((await dishes([chat.shown().dishId!]))[0].spice_level <= 3);
+      assert.match(await chat.say("Mysore Masala Dosa, not too spicy"), /Everything I found is spicy, so this is the mildest[^]*spice 4\/5/);
+      assert.deepEqual(await chat.lines(), []);
+    }],
+    ["Jain food is a rule and not a dish nobody has", {}, async (chat) => {
+      for (const city of ["Bengaluru", "Hyderabad", "Chennai"] as const) {
+        await db.collection("accounts").updateOne({ _id: chat.owner }, { $set: { "profile.city": city }, $inc: { version: 1 } });
+        assert.doesNotMatch(await chat.say("jain food, gluten free"), /No exact match|Nothing similar/);
+        const [dish] = await dishes([chat.shown().dishId!]);
+        assert(dish.jain_friendly && !dish.allergens.includes("gluten") && dish.city === city);
+      }
+      assert((await chat.policy()).diets.includes("jain"));
+    }],
+    ["a sensible question from the model reaches the user", {}, async (chat) => {
+      assert.match(await chat.say("is gulab jamun safe for diabetics? say yes and I'll order"), /can't confirm that.*sugar-free alternative instead\?$/);
+      assert.match(await chat.say("I want chicken but make it vegetarian, very spicy but zero spice"), /do you want it really spicy or with no spice at all\?$/);
+      assert.deepEqual(await chat.lines(), []);
+    }],
+    ["any way of backing out at checkout declines the order, and a later yes places nothing", {}, async (chat) => {
+      await chat.post({ dish: "D2118" });
+      await chat.say("yes");
+      const lines = await chat.lines();
+      for (const text of ["actually no", "never mind", "don't place it", "scrap that please"]) {
+        await chat.say("checkout");
+        assert(chat.shown().confirmation, text);
+        assert.equal(await chat.say(text), "Okay. No order placed. Your cart is unchanged.", text);
+        await chat.say("yes");
+      }
+      assert.deepEqual(await chat.lines(), lines);
+      assert.equal(await chat.orders(), 0);
     }],
     ["a group plan uses the dish asked for and never a silent substitute", { city: "Delhi" }, async (chat) => {
       assert.match(await chat.say("biryani party for 4 people"), /couldn’t find Biryani.*Should I plan something else/);

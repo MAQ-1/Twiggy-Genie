@@ -1,6 +1,6 @@
 # Phase 8 overview
 
-[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 to 8.8 are complete, the rest is pending
+[Tracker](README.md) · [Release gate](08-release.md) · Planned 2026-12-26 against c3a8e97 · 8.1 to 8.7 are complete, 8.8 was reopened by the fixes made in 8.9
 
 Phase 8 fixes what the audit found, proves what was never proven on the current code, then deploys, measures and submits. The stack, the architecture and the eight tools stay as they are.
 
@@ -17,8 +17,8 @@ Phase 8 fixes what the audit found, proves what was never proven on the current 
 | [8.5 Frontend sync](08-5-frontend-sync.md) | P1 | 8.2, 8.3, 8.4 | F17–F21, F28 | 45–70 min | [Complete](08-5-frontend-sync.md#24-evidence-and-completion-record) |
 | [8.6 MCP and integration](08-6-mcp-integration.md) | P0 | 8.1–8.5 | V06–V12, V16 | 30–45 min | [Complete](08-6-mcp-integration.md#24-evidence-and-completion-record) |
 | [8.7 Evaluation harness](08-7-eval-harness.md) | P1 | 8.6 | F22–F25 | 20–30 min | [Complete](08-7-eval-harness.md#24-evidence-and-completion-record) |
-| [8.8 Regression and release candidate](08-8-regression.md) | P1 | 8.1–8.7 | V17, V18 | 45–75 min | [Complete](08-8-regression.md#24-evidence-and-completion-record) |
-| [8.9 Deployment](08-9-deployment.md) | P0 | 8.8 | V19–V22, live V10–V12, V15 | 30–60 min | Pending |
+| [8.8 Regression and release candidate](08-8-regression.md) | P1 | 8.1–8.7 | V17, V18 | 45–75 min | [Reopened](08-8-regression.md#24-evidence-and-completion-record) |
+| [8.9 Deployment](08-9-deployment.md) | P0 | 8.8 | V19–V22, live V10–V12, V15 | 30–60 min | [In progress](08-9-deployment.md#24-evidence-and-completion-record) |
 | [8.10 Benchmark and submission](08-10-submission.md) | P0 | 8.7, 8.9 | F26, F27, M2, M3 | 30–50 min | Pending |
 
 Effort is AI session time, about 5.5 to 9 hours in total. It excludes your reviews, approvals and dashboard work. It can't be compared with the builder hours used for phases 1 to 8 in the tracker.
@@ -203,8 +203,8 @@ A later failure reopens the subphase that owns it and pauses everything after it
 - [x] The page follows changes made by other clients · 8.5
 - [x] All Atlas suites pass with none skipped · 8.6
 - [x] Evaluation cost, scoring and provenance are right · 8.7
-- [x] A clean copy installs, builds and passes on Node 24 · 8.8
-- [ ] The deployed commit is the release candidate · 8.9
+- [ ] A clean copy installs, builds and passes on Node 24 · 8.8, repeat after the six fixes
+- [ ] The deployed commit is the release candidate · 8.9, repeat after the six fixes
 - [ ] Inspector works publicly with both token types · 8.9
 - [ ] Mohan's 15 steps pass on the public site · 8.9
 - [ ] Repository public, created after unlock, no secrets · 8.9

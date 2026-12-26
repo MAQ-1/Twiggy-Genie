@@ -22,7 +22,16 @@ export function approves(text: string) {
   return approval.test(text.trim());
 }
 export const negative =
-  /^(no|nope|no,? thanks|no,? thank you|nahi|nahin|rehne do|no,? rehne do|nahi,? rehne do)[.!]?$/i;
+  /^(?:(?:actually|hmm+|u[hm]+|oh|wait|sorry|ok(?:ay)?)[,. ]+)*(?:no|nope|nah|no,? thanks|no,? thank you|nahi|nahin|rehne do|no,? rehne do|nahi,? rehne do)(?:[, ]+(?:actually|sorry))?[.!]?$/i;
+// Ways to turn down a waiting preview without saying no. Elsewhere they are too vague to act on.
+const backsOut = new RegExp(
+  "^(?:(?:actually|hmm+|u[hm]+|oh|wait|sorry|ok(?:ay)?|no|nope|nah|nahin?)[,. ]+)*(?:never ?mind|nvm|not (?:now|yet|today)|maybe later|leave it|forget (?:it|about it)|stop|cancel(?: (?:it|this|that))?|" +
+    `(?:please )?(?:don['’]?t|do not) (?:(?:place|confirm|order)(?: ${order})?|do (?:it|that))|(?:i(?:['’]ve)? )?changed my mind|(?:order )?mat kar(?:o|na)?)(?: please| now)?[.!]?$`,
+  "i",
+);
+export function declines(text: string) {
+  return negative.test(text.trim()) || backsOut.test(text.trim());
+}
 
 export function hinglish(text: string) {
   return /\b(?:haan|nahi|nahin|mujhe|chahiye|karo|kar ?do|daal|daalo|dal do|hata|hatao|liye|kahan|theek|mera|meri|mere|bhai|kya|aur|wala|wali|dikhao|batao|khana|chalega|rehne|tak|hai|hain|hoon|hua|kuch|ek|khali|kam|kitna|kitni|khata|khati|khate|bhook|teekha|meetha|andar|jaldi|sab|isme|isko|yeh|anda|ande|doodh)\b/i.test(
@@ -100,12 +109,58 @@ export function swapCount(text: string) {
 // Dish names such as Veg Hakka Noodles are not statements about the user's diet.
 function dietary(text: string) {
   return withoutDishNames(text).replace(
-    /\bnon[- ]?veg(?:etarian)?\b|\bnot (?:an? )?(?:pure )?(?:jain|eggetarian|vegan|veg(?:etarian)?)\b/gi,
+    /\bnon[- ]?veg(?:etarian)?s?\b|\bnot (?:an? )?(?:pure )?(?:jain|eggetarian|vegan|veg(?:etarian)?)\b/gi,
     " ",
   );
 }
 export function statesVegan(text: string) {
-  return !asksAbout(text) && /\bvegan\b/i.test(dietary(text));
+  return !asksAbout(text) && /\bvegans?\b/i.test(dietary(partialDiets(text).rest));
+}
+
+export type Share = { diet: "jain" | "vegan" | "veg" | "eggetarian"; count?: number };
+const amongst = "(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|some|a few|few|half|a couple)";
+const among = "(\\d{1,2}|ek|do|teen|char|chaar|paanch|kuch)";
+const heads = "(?:people|persons?|guests?|friends?|adults?|kids|children|pax|logo?n?)";
+// "The two of us" and "all six" are everyone, not a part.
+const notAll = "(?<!\\b(?:the|all|both|we|us|hum|sab)\\s+)\\b";
+const follows = "(?:(?:strict(?:ly)?|pure|only)\\s+)?(jain|vegan|eggetarian|veg(?:etarian)?|shakahari)s?\\b";
+// "2 vegetarian dishes" counts food, so nothing but the end of the phrase may follow.
+const ends =
+  "(?=\\s*(?:$|[,.;:!?&)+]|(?:and|aur|but|so|rest|others?|the|under|below|up ?to|max|budget|in|within|with|no|for|please|keep|everything|baaki|n)\\b))";
+const shares = [
+  new RegExp(`${notAll}${amongst}(?:\\s+of\\s+(?:us|them|my\\s+\\w+|the\\s+\\w+)|\\s+${heads})*\\s+(?:are|is|r|eats?)\\s+${follows}${ends}`, "gi"),
+  new RegExp(`${notAll}${among}(?:\\s+${heads})?\\s+${follows}\\s+(?:hain?|he|khate|khaate)\\b`, "gi"),
+  new RegExp(`${notAll}${amongst}(?:\\s+of\\s+(?:us|them))?(?:\\s+${heads})?\\s+${follows}(?:\\s+${heads})?${ends}`, "gi"),
+  new RegExp(`${notAll}${amongst}(?:\\s+of\\s+(?:us|them)|\\s+${heads})*\\s+(?:do(?:es)?(?:\\s+not|n['’]?t)|never)\\s+eat\\s+(?:any\\s+)?(?:meat|non[- ]?veg(?:etarian)?)\\b`, "gi"),
+];
+const party = [
+  new RegExp(`\\b${amongst}\\s+(?:of\\s+us|${heads})\\b`, "i"),
+  new RegExp(`\\b${among}\\s+(?:logo?n?|dost)\\b`, "i"),
+  /\b(?:feed|serve|party of|we are|we['’]re|hum)\s+(\d{1,2})\b(?!\s*(?:₹|rs|rupees?|min))/i,
+];
+// "Feed 6 people, 2 are vegetarian" gives two of them a diet, not the person typing.
+// Without a sign that others are eating too, it stays a diet for everyone, which is the safe reading.
+export function partialDiets(text: string): { shares: Share[]; rest: string } {
+  const found: Share[] = [];
+  let bare = false;
+  const size = (word: string) => counts[word.toLowerCase()] ?? (word.toLowerCase() === "do" ? 2 : /^\d+$/.test(word) ? Number(word) : undefined);
+  let rest = text;
+  shares.forEach((rule, i) => {
+    rest = rest.replace(rule, (whole: string, count: string, named: unknown) => {
+      // The meat rule names no diet, so `named` is then the position of the match.
+      const diet = (["jain", "vegan", "eggetarian"] as const).find((name) => name === String(named).toLowerCase()) ?? "veg";
+      found.push({ diet, count: size(count) });
+      // "2 vegetarians" or "4 people are vegetarian" may be the whole party.
+      if (size(count) !== undefined && !/\bof\s+(?:us|them)\b/i.test(whole) && (i === 2 || new RegExp(`\\b${heads}\\b`, "i").test(whole))) bare = true;
+      return " ";
+    });
+  });
+  if (!found.length) return { shares: [], rest: text };
+  const total = party.map((rule) => rule.exec(rest)?.[1]).filter(Boolean).map((n) => size(n!)).find((n) => n);
+  const others = /\b(?:non[- ]?veg(?:etarian)?s?|(?:the )?(?:others?|rest)|baaki|everyone else)\b/i.test(rest);
+  const sum = found.reduce((n, share) => n + (share.count ?? 1), 0);
+  const everyone = total !== undefined ? sum >= total && new Set(found.map((f) => f.diet)).size === 1 : bare && !others && found.length === 1;
+  return everyone || sum === 0 ? { shares: [], rest: text } : { shares: found, rest };
 }
 const noMeat =
   /\b(?:no|nothing|avoid|without|(?:don['’]?t|do not|can['’]?t|cannot|never) (?:eat|have|want))\s+(?:any )?(?:meat|non[- ]?veg(?:etarian)?)\b|\b(?:meat|non[- ]?veg) (?:nahin?|mat)\b/i;
@@ -121,8 +176,8 @@ export function asksAbout(text: string) {
   );
 }
 export function mentionsDiet(text: string) {
-  text = latin(text);
-  return /\b(?:jain|eggetarian|veg(?:etarian|an)?|shakahari)\b/i.test(dietary(text));
+  text = partialDiets(latin(text)).rest;
+  return /\b(?:jain|eggetarian|veg(?:etarian|an)?|shakahari)s?\b/i.test(dietary(text));
 }
 export function wantsVegDish(text: string) {
   return /\bveg\b/i.test(text.replace(/\bnon[- ]?veg\b/gi, " "));
@@ -431,11 +486,13 @@ export function explicitRules(text: string) {
   text = withoutRestaurants(latin(text));
   const asking = asksAbout(text);
   const vegan = statesVegan(text);
-  const diets = asking ? "" : dietary(text);
+  // What only some of a group eat is planned for, not kept as a rule. Allergies still count for everyone.
+  const own = partialDiets(text).rest;
+  const diets = asking ? "" : dietary(own);
   // Several diets together mean the strictest one.
-  if (/\bjain\b/i.test(diets)) rules.diet = "jain";
-  else if (vegan || (!asking && noMeat.test(text)) || /\b(?:veg(?:etarian)?|shakahari)\b/i.test(diets)) rules.diet = "veg";
-  else if (/\beggetarian\b/i.test(diets)) rules.diet = "eggetarian";
+  if (/\bjains?\b/i.test(diets)) rules.diet = "jain";
+  else if (vegan || (!asking && noMeat.test(own)) || /\b(?:veg(?:etarian)?|shakahari)s?\b/i.test(diets)) rules.diet = "veg";
+  else if (/\beggetarians?\b/i.test(diets)) rules.diet = "eggetarian";
   const excluded = asking ? [] : statedAllergens(text);
   // The closest the catalogue can check. Genie says what it can't.
   if (vegan) excluded.push(...["dairy", "egg"].filter((name) => !excluded.includes(name)));

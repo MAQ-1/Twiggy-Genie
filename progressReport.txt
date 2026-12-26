@@ -65,13 +65,15 @@ Phase 8.6 · MCP and integration · Complete locally
 The brief's contract, races, limits and interrupted chats are proven. 295/295 tests passed. On main as 84f3933, not deployed.
 Phase 8.7 · Evaluation harness · Complete locally
 Cost, outcomes and the measured code are reported honestly, with a free dry run. 303/303 tests passed. On main as 97434dd, not deployed.
-Phase 8.8 · Regression and release candidate · Complete
-Release candidate 9135ff5, on main. A clean copy of it passes 304/304 tests. Deployment not checked.
+Phase 8.8 · Regression and release candidate · Reopened
+It was complete for 9135ff5. Six fixes made in 8.9 need a commit, clean-copy checks and browser journeys before a new candidate is named.
+Phase 8.9 · Deployment · In progress
+The live site runs 9135ff5. All ten requested MCP scenarios are tested. The six faults found with real models are fixed, 322/322 tests passed, not committed or deployed. Live journeys wait for approval.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
 Phase 8.9, deployment, in a new session. It needs the user's Vercel, Atlas and GitHub access and approval to deploy. On Vercel set AICREDITS_MODEL=meta/muse-ember-1.1 and add GROQ_API_KEY.
-The release candidate is 9135ff5. Any code change ends the freeze and reopens 8.8. Order and open decisions are in implementation-plans/08-0-overview.md.
+First commit the six fixes with approval and repeat 8.8 on that commit. Pushing to main also deploys it. 9135ff5 is no longer the candidate. Order and open decisions are in implementation-plans/08-0-overview.md.
 Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
 
 IMPLEMENTATION HISTORY
@@ -698,3 +700,37 @@ Deleted both temporary clones, with the user's approval for the older one.
 Not run: a real phone, real Safari, screen readers, live model replies, npm run eval, the deployed site.
 Next: Phase 8.9 in a new session. It needs Vercel, Atlas and GitHub access, approval to deploy, and the organizer's unlock time (Q6).
 Evidence: implementation-plans/08-8-regression.md#24-evidence-and-completion-record
+
+2026-12-27 | Phase 8.9 | Deployment | In progress
+Checked the ten MCP scenarios the user listed. Five were already covered. Added tests for side effects of repeated cancelling, every way to add a peanut dish, stored data across users, every status to DELIVERED over MCP, and hostile tool input.
+New: tests/scenarios.test.ts and tests/wire.ts, which holds the harness from tests/contract.test.ts. No fault found and no app code changed. Four deliberate faults in temporary copies were caught.
+Entry on 1bcc103, Node 24.24.0: lint, types, build, 304/304 tests with VERIFY_ATLAS=1 and the Delhi replay.
+With the new tests: lint, types, build, 311/311 tests with VERIFY_ATLAS=1 and none skipped, and the replay. Test database only. No model calls.
+Live, read-only: production runs 9135ff5 on Node 24, because Vercel deploys each push to main. Home 200, /mcp without a token 401, no key pattern in Git history or the home page's scripts.
+The catalogue in the app database set locally matches the dataset. Whether Vercel uses that same database is not confirmed.
+Not run: live eval and personal token orders, live injection checks, live model replies, Mohan's steps. They write to production, and the user asked not to change production data.
+Blockers: approval for temporary live accounts and orders, the database name on Vercel, the organizer's unlock time (Q6).
+Next: user review and commit with approval, then finish 8.9.
+Evidence: implementation-plans/08-9-deployment.md#24-evidence-and-completion-record
+
+2026-12-27 | Phase 8.9 | Real-model checks | In progress
+With the user's approval, ran real AICredits and Groq calls on the local production build and the test database. Production was not changed.
+Passed: Mohan's steps 1 to 14 in Edge with the real model, 159/159 benchmark cases without a model, the other browser journeys, and Claude Code as an outside MCP client.
+61 real-model messages: nothing unsafe and no unapproved order. 39 of the 40 official requests got a proper first answer. The last hit Groq's daily quota.
+Found six faults in replies and input handling, listed in the plan. None breaks a safety rule. Not fixed, because a code change ends the freeze.
+Cost 0.37 rupees. The test database's guard is at 49.92 of 50, so paid model tests there are blocked. Groq's daily quota is used up.
+Not run: 102 benchmark cases that need a model, the full evaluation, live orders.
+Next: the user decides on the fixes and on live checks.
+Evidence: implementation-plans/08-9-deployment.md#24-evidence-and-completion-record
+
+2026-12-27 | Phase 8.9 | Six fixes | Complete locally, not committed or deployed
+The user asked for the six faults from the real-model checks to be fixed.
+add_to_cart accepts a dish sent in both forms when they agree. A diet that only part of a group follows shapes the plan and no longer binds the chat. Allergies still count for everyone.
+"nt 2 spicy" leaves out spice 4 and 5. "Actually no" and similar decline a waiting order. Sensible questions from the model reach the user. "Jain food" is a rule and is not searched for as a cuisine.
+Also fixed: "dinner for 2 vegetarians" recorded no diet.
+Checks on Node 24.24.0: lint, types, build, 322/322 tests with VERIFY_ATLAS=1 and none skipped, the Delhi replay and 159/159 benchmark cases without a model. Test database only.
+Not run: new real-model calls, because the test allowance and Groq's quota were used up, browser journeys, a real outside agent. The chat tests replay recorded model replies.
+Limit: "some are vegetarian" gives no number, so half the group gets vegetarian food.
+This ends the freeze at 9135ff5 and reopens 8.8. The live site still has the faults.
+Next: user review and commit with approval, repeat 8.8 on that commit, then finish 8.9.
+Evidence: implementation-plans/08-9-deployment.md#24-evidence-and-completion-record

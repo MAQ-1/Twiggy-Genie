@@ -52,6 +52,16 @@ test("the text decides the restaurant, the verb and impossible counts", () => {
   assert.equal(interpretRequest("Order something spicy", { action: "preview" }).action, "suggest");
   assert.equal(interpretRequest("kuch teekha khana hai", { action: "suggest" }).spicy, true);
   assert.equal(interpretRequest("something not spicy", { action: "suggest", spicy: true }).spicy, undefined);
+  // The recorded reply to this message. The model understood it and the app did not.
+  const typed = interpretRequest("biriyni bt nt 2 spicy n cheep plzz", { action: "suggest", dish: "biryani", aspect: "price", than: "cheaper", spicy: false });
+  assert.deepEqual([typed.spicy, typed.mild, typed.dish], [undefined, true, "biryani"]);
+  for (const text of ["biryani not too spicy", "biryani, spicy nahi chahiye", "I don't want it too spicy", "no spice please"])
+    assert.equal(interpretRequest(text, { action: "suggest", dish: "biryani", spicy: true }).mild, true, text);
+  // Some models send false for everything, so it can't cancel a plain request for heat.
+  for (const text of ["spicy biryani", "spicy biryani no onion", "it was not spicy enough", "why not spicy biryani"]) {
+    const { spicy, mild } = interpretRequest(text, { action: "suggest", dish: "biryani", spicy: false });
+    assert.deepEqual([spicy, mild], [true, undefined], text);
+  }
   assert.equal(impossibleCount("add 100 dosas"), 100);
   assert.equal(impossibleCount("add -2 dosas"), -2);
   for (const text of ["add 2 dosas", "I want 100 rupees off", "make it 50", "add dosa from Royal Co 119"])
@@ -71,6 +81,15 @@ test("preserve specific varieties and separate cuisine searches from restaurant 
   assert.equal(named.dish, "chicken biryani");
   assert.equal(named.action, "suggest");
   assert(similarity("Veg Dum Biryani", named.dish) > similarity("Idli", named.dish));
+});
+
+test("a diet is never searched for as a dish or a cuisine", () => {
+  for (const extra of [{ cuisine: "Jain" }, { dish: "Jain" }, { dish: "jain food" }, { dish: "Jain-friendly food", cuisine: "Jain" }])
+    for (const action of ["suggest", "add"] as const) {
+      const { dish, cuisine, action: next } = interpretRequest("jain food, gluten free", { action, ...extra });
+      assert.deepEqual([next, dish, cuisine], ["suggest", undefined, undefined], JSON.stringify(extra));
+    }
+  for (const dish of ["veg biryani", "jain pav bhaji", "non veg food"]) assert.equal(interpretRequest(dish + " please", { action: "suggest", dish }).dish, dish);
 });
 
 test("small talk never hides a dish, an edit or an invented limit", () => {

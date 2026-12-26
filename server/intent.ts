@@ -4,7 +4,7 @@ import { z } from "zod";
 import { think, type Meter, type Trace } from "./llm";
 import { restriction } from "./policy";
 import { dishesIn } from "./catalogue";
-import { explicitRules } from "./statements";
+import { explicitRules, partialDiets } from "./statements";
 export { pricing, type Meter } from "./llm";
 
 const intent = z.strictObject({
@@ -81,7 +81,7 @@ export function complexity(text: string): string | undefined {
     /\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|do|teen|char|chaar|paanch|chhe|aath|das) (?:people|persons?|friends|guests|pax|log|logon)\b|\bfor (?:the |my |our )?(?:family|team|group|party|friends)\b/i.test(text);
   const rules = explicitRules(text);
   const cap = !rules.price && /\b\d{3,5} (?:tak|ke andar|budget)\b|\bbudget\D{0,10}\d{3,5}\b/i.test(text);
-  const conditions = Object.keys(rules).length + Number(cap) + Math.min(dishesIn(text).length, 3);
+  const conditions = Object.keys(rules).length + partialDiets(text).shares.length + Number(cap) + Math.min(dishesIn(text).length, 3);
   if (group && conditions >= 2) return "group with several conditions";
   if (conditions >= 4 && text.length > 140) return "many conditions";
 }

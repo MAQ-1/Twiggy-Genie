@@ -77,6 +77,25 @@ test("a group plan feeds everyone from one restaurant within the limit", () => {
   assert.deepEqual(groupPlan([{ dishes: [dosa] }], 5, (total) => total <= 1000), { plan: undefined, cheapest: 1360 });
 });
 
+test("a group plan gives the vegetarians in it enough they can eat", () => {
+  const meat = [dish("M1", "Butter Chicken", 300, { rating: 5 }), dish("M2", "Fish Fry", 200, { rating: 4.9 }), dish("M3", "Rogan Josh", 250, { rating: 4.8 })];
+  const suits = (d: Shown) => !d.id.startsWith("M");
+  const count = (items: { dish: Shown; quantity: number }[], some = (d: Shown) => !!d) => items.filter((i) => some(i.dish)).reduce((n, i) => n + i.quantity, 0);
+  for (const people of [2, 3, 6, 9])
+    for (const limit of [Infinity, people * 280]) {
+      const { plan } = groupPlan([{ dishes: [...meat, dosa, idli] }], people, (total) => total <= limit, [{ count: 2, suits }]);
+      assert.equal(count(plan!.items), people);
+      assert(count(plan!.items, suits) >= 2);
+      assert.equal(new Set(plan!.items.map((i) => i.dish.id)).size, plan!.items.length);
+      assert.equal(plan!.total, plan!.items.reduce((n, i) => n + i.quantity * i.dish.price, 0));
+    }
+  // A kitchen without anything for them is no use, however good it is.
+  assert.equal(groupPlan([{ dishes: meat }], 6, () => true, [{ count: 2, suits }]).plan, undefined);
+  // Asked for butter chicken, the vegetarians get something else from the same menu.
+  const { plan } = groupPlan([{ dishes: meat.slice(0, 1), every: [...meat, dosa] }], 6, () => true, [{ count: 2, suits }]);
+  assert.deepEqual(plan!.items.map((i) => [i.dish.id, i.quantity]).sort(), [["D1", 2], ["M1", 4]]);
+});
+
 test("wording may name a dish on screen, but never a price, another dish or an action", () => {
   const known = ["Masala Dosa (Large)"];
   assert(chatReply("Masala Dosa is a lovely choice for a rainy day!", known));

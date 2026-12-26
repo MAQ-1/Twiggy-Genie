@@ -74,14 +74,31 @@ const claims = [
   /\b(?:i|we)(?:['’](?:m|re)| am| are)(?: \w+)? (?:adding|ordering|placing|removing|cancell?ing|swapping|putting|delivering)\b/i,
   /\b(?:adding|ordering|placing|removing|cancell?ing|swapping) (?:\w+ ){0,5}(?:to|from|in|for|your|it|that|this)\b/i,
   /\b(?:ho (?:ga(?:ya|yi)|chuk[ai])|(?:kar|daal|dal|hata|laga) ?(?:di(?:ya|yi|ye)|d(?:unga|ungi|eta|eti)))\b/i,
-  /\b(?:safe|allerg\w*|contains?|without|jain|vegan|vegetarian|veg|halal|calories?|healthy|medicines?)\b|\w-free\b/i,
-  /\b(?:no|free (?:of|from)) (?:peanuts?|nuts?|dairy|milk|eggs?|gluten|soya?|shellfish)\b|\b(?:nut|dairy|egg|gluten|soy) free\b/i,
+  /\b(?:safe|allerg\w*|contains?|halal|calories?|medicines?)\b/i,
 ];
+const diets = "(?:jain|vegan|vegetarian|veg)";
+const without =
+  "(?:without|healthy|\\w+-free|(?:no|free (?:of|from)) (?:peanuts?|nuts?|dairy|milk|eggs?|gluten|soya?|shellfish)|(?:nut|dairy|egg|gluten|soy) free)";
+const kinds = new RegExp(`\\b(?:${diets}|${without})\\b`, "i");
+const wish = /\b(?:(?:do|would|did|are) you|you (?:want|like|prefer|mean)|(?:should|shall) i|chahiye|chahte|chahenge|pasand|prefer)\b/i;
+// Words that turn a question into a statement about food, as in "It’s veg, do you want it?"
+const states =
+  /\b(?:is|are|was|were|has|have|had|comes?|made|found|picked|chose|chosen|serves?|offers?|sells?|guarantee\w*|promis\w*|only|always|here|hai|hain|hota|hoti|mila|mili)\b|['’](?:s|re|ve)\b/i;
+const definite = new RegExp(`\\b(?:the|this|that|these|those|our|all|yeh|woh)\\s+(?:\\w+\\s+){0,2}?${kinds.source}`, "i");
+// "Do you want it veg, or with no nuts?" asks what the user wants. Anything else that names a diet states a fact.
+function asksWhatTheyEat(sentence: string) {
+  const asked = wish.exec(sentence);
+  if (!sentence.endsWith("?") || !asked || dishesIn(sentence).length) return false;
+  if (new RegExp(`\\b${without}\\b`, "i").test(sentence.slice(0, asked.index))) return false;
+  const rest = sentence.replace(/\b(?:are you|you are|you have|what is your|pasand hain?)\b|\b(?:you['’](?:re|ve)|i['’]ve|let['’]s|what['’]s your)\b/gi, " ");
+  return !states.test(rest) && !definite.test(rest);
+}
 // The model may write the conversational part. Anything that sounds like a fact or an action is dropped.
 // It may name a dish already on screen or in the cart, but nothing else on the menu.
 export function chatReply(reply: string | undefined, known: string[] = []) {
   const text = reply?.replace(/\s+/g, " ").trim();
   if (!text || claims.some((rule) => rule.test(text)) || restaurantIn(text)) return;
+  if (text.split(/(?<=[.!?])\s+/).some((sentence) => kinds.test(sentence) && !asksWhatTheyEat(sentence))) return;
   const named = dishesIn(text).map((name) => singular(name));
   if (named.some((name) => !known.some((other) => singular(other).startsWith(name)))) return;
   return text;

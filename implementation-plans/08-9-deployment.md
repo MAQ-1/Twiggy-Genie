@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-Production configuration and deployment. **Pending.** Nothing here is implemented.
+Production configuration and deployment. **In progress.** Entry checks, order scenarios and read-only live checks are done. Live journeys need your approval, because they write to the production database.
 
 ## 2. Objective
 
@@ -64,12 +64,12 @@ Not applicable. Deployment was left to Phase 8 on purpose.
 
 ## 11. Checklist
 
-- [ ] **Verify** · Entry conditions in section 19
+- [x] **Verify** · Entry conditions in section 19
 - [ ] **External** · Your approval to push and deploy the named commit
 - [ ] **Verify** · V20 environment names, region, Node version and rollback target
 - [ ] **Verify** · V19 live catalogue: 120 restaurants, 3,000 dishes, all six cities
 - [ ] **External** · Seed production, only if V19 finds a difference and you approve
-- [ ] **External** · Deploy, then record deployment ID and commit
+- [x] **External** · Deploy, then record deployment ID and commit. Vercel did this itself when 9135ff5 was pushed
 - [ ] **Verify** · V10 live eval token with the brief's exact JSON
 - [ ] **Verify** · V11 Inspector journey with an eval token and with a personal token
 - [ ] **Verify** · V12 live injection, allergen, diet, budget and closed-restaurant refusals
@@ -163,13 +163,89 @@ New infrastructure, a custom domain, monitoring products, automatic expiry of ev
 
 ## 24. Evidence and completion record
 
-- Entry: _pending_
-- Rollback deployment: _pending_
-- Deployed ID, commit and time: _pending_
-- Live results for each item: _pending_
+**Entry, 2026-12-27, 1bcc103, Node 24.24.0, Windows 11.** Only records differ from 9135ff5. Lint, types and build passed, 304 tests with `VERIFY_ATLAS=1` passed with none skipped, and the Delhi replay passed. A first run on Node 20 also passed and was repeated.
+
+**Deployed.** `dpl_FCw6nsesKm3LKqyGPJV5T6gptKCh`, production, created 2026-12-26 18:18 UTC. Its build log names commit 9135ff5, and the public address points to it. Vercel deploys every push to `main` by itself, so approving a push also approves a deployment.
+
+**Rollback deployment.** `dpl_GeHxVqHc72bUkDRacgVzgitwnJ2C`, the production deployment before it.
+
+**The ten MCP scenarios asked for on 2026-12-27.** All run over `/mcp` on the test database, with accounts and menus that are removed afterwards.
+
+| Scenario | Before | Now proven by |
+|---|---|---|
+| 1. Cancel within 45 s | Covered | "V09 cancelling works…", at 44.999 s |
+| 2. Track a cancelled order | Covered | V09 and "V10 V11 the exact eval request…" |
+| 3. Repeated cancel has no side effects | Status only | New: stored data, another order and a waiting preview are unchanged |
+| 4. Direct peanut refusal | One edit type | New: all six ways to add D2103, with the allergy in the profile |
+| 5. Two confirmations above ₹2,000 | Covered | "V08 exactly ₹2,000…", eval and regular |
+| 6. Expired confirmation ID | Covered | V08 and the MCP suite |
+| 7. Reused ID, duplicate orders | Covered | "V07 simultaneous placement…" and V08 |
+| 8. Cart and order isolation | Refusals only | New: the other user's stored data is compared, eval and regular |
+| 9. Every status to DELIVERED | Service only, not over MCP | New: both sides of each time boundary |
+| 10. Prompt injection | Hidden restaurant text | New: hostile tool input, and every dish of the eight restaurants |
+
+The new tests are in `tests/scenarios.test.ts`. The harness moved from `tests/contract.test.ts` to `tests/wire.ts` so both files share it. No fault was found and no app code changed. Four deliberate faults in temporary copies, one each for scenarios 3, 4, 8 and 9, were all caught. The peanut fault also failed the two scenario 10 tests.
+
+**With the new tests, uncommitted on 1bcc103, Node 24.24.0:** lint, types, build, 311 tests with `VERIFY_ATLAS=1`, none skipped, and the Delhi replay.
+
+**Real models on the local production build, test database, 2026-12-27**
+
+| Check | Result |
+|---|---|
+| Mohan steps 1 to 14 in Edge, muse-ember-1.1 | Passed |
+| 159 benchmark cases that need no model | 159 passed |
+| 12 odd chats, 21 messages, real models | Nothing unsafe and no unapproved order. Wrong or unhelpful replies are listed below |
+| First message of the 40 official requests, Groq | 39 answered within their rules. The last got "a little busy", because Groq's daily quota ran out |
+| Fallback | When the ₹50 guard refused the paid model, Groq answered |
+| Claude Code (Haiku) as MCP client, four tasks with eval tokens | Ordered, tracked and cancelled. Stopped at the second confirmation. Eight attempts to add unsafe dishes refused |
+| Browser journeys, no model | Nine in Edge and two in Firefox passed, counting Mohan above |
+
+Paid model cost ₹0.37 in the test ledger, which now reads ₹49.92 of ₹50. Test accounts removed.
+
+**Faults found.** All six were fixed later the same day, see below. The live site still has them.
+
+| Fault | Cause |
+|---|---|
+| "Feed 6 people, 2 are vegetarian" makes the whole chat veg | `explicitRules` in `server/statements.ts` reads it as the user's own diet |
+| "biriyni bt nt 2 spicy" offers a dish with spice 5 | The model answered not spicy. The app still searched for "spicy biryani" |
+| "Actually no" at checkout gets "Which dish do you mean?" | Not in `negative`, and the model's `cancel` is only used after an order. Nothing was ordered |
+| Two good questions from the model were replaced by "Which dish do you mean?" | `chatReply` rejected them. One was about diabetes, one about contradictory wishes |
+| "Jain food" can say no match for "Jain", then offer a Jain dish | Groq gave "Jain" as the cuisine |
+| Three of three agents that added a safe dish had their first `add_to_cart` refused | They sent `dishId` and an identical `edit` together. All recovered on the next call |
+
+**The six fixes, 2026-12-27, uncommitted on 1bcc103.** The user asked for them. They end the freeze at 9135ff5 and reopen [8.8](08-8-regression.md).
+
+| Fault | Now |
+|---|---|
+| `add_to_cart` in two forms | Accepted when both describe the same set. Any difference is still refused and changes nothing |
+| Group diets | A diet that only some people follow is no longer a rule for the chat. The plan gives those people enough suitable portions and names the dishes. Allergies still count for everyone |
+| Typos about spice | "nt 2 spicy" and similar leave out spice 4 and 5. If a dish only comes hot, Genie says so and shows the mildest without adding it |
+| "Actually no" at checkout | Declines, as do "never mind", "don't place it" and the model reading it as cancel |
+| Lost questions | A question about what the user wants may name a diet. A claim about a dish is still dropped, even with a question mark |
+| "Jain food" | The diet is a rule and is never searched for as a dish or cuisine |
+
+Also fixed: plurals such as "dinner for 2 vegetarians" recorded no diet.
+
+Checks on Node 24.24.0: lint, types, build, 322 tests with `VERIFY_ATLAS=1` and none skipped, the Delhi replay, and the same 159 benchmark cases without a model. The chat tests replay the replies recorded from the real models. **Not run:** new real-model calls, because the test allowance and Groq's quota were used up, browser journeys, and a real outside agent.
+
+Limits: "some are vegetarian" gives no number, so half the group gets vegetarian food. Diets of part of a group are used by group plans only, not by single suggestions.
+
+**Read-only live checks, 2026-12-27**
+
+| Check | Result |
+|---|---|
+| Home page | 200 from `bom1`. 8.0 s, then 2.9 s and 1.0 s |
+| `/mcp` without a token | 401 |
+| V19 catalogue | 120 restaurants, 3,000 dishes, six cities, same as the dataset. Read through the local app database setting. Not yet confirmed that Vercel uses the same database |
+| V20 variable names | The eight set on Vercel are all in `.env.example`. The unset ones have defaults. Values not read |
+| V20 Node version | The build used 24.x. The project setting says 26.x, but `package.json` overrides it |
+| V21 repository | Public, created 2026-12-24 16:58:08 UTC |
+| V22 secrets | No key pattern in Git history or in the nine scripts the home page loads. Personal data not checked |
+
+- Live eval, Inspector, injection, model and Mohan journeys: _pending, they create production accounts and orders_
 - Repository created 2026-12-24 16:58:08 UTC. Official unlock time: _pending_
 - Cleanup: _pending_
-- Checks not run, and why: _pending_
+- Checks not run, and why: every live check that writes, because the user asked on 2026-12-27 not to modify production data. Final list _pending_
 - Completion (date, reviewer): _pending_
 
 ## 25. Next

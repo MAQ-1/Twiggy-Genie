@@ -200,9 +200,29 @@ export function craving(text: string): { sweet: boolean; spicy: boolean } | unde
   if (!rest.length || !rest.every((word) => heat.test(word) || sugar.test(word))) return;
   return { sweet: rest.some((word) => sugar.test(word)), spicy: rest.some((word) => heat.test(word)) };
 }
+const heatWord = "(?:spice?y|spice|teekh[aie]|tikh[aie])";
+const mildRules = [
+  `(?<!\\bwhy )\\b(?:not|nt|non|less|no|kam|nahin?|without|zero|low)[ -]+(?:(?:too|to|2|very|so|that|much|really|super|zyada|jyada|bahut) +)*${heatWord}\\b(?! enough)`,
+  `\\b${heatWord} +(?:nahin?|mat|na ho|kam)\\b`,
+  `\\b(?:don['’]?t|do not|dnt|can['’]?t|cannot) +(?:want|like|make|eat|have|handle|take)(?: +(?:it|them|this|that|anything|something|food|too|very|so|much|really))* +${heatWord}\\b`,
+].map((source) => new RegExp(source, "i"));
+const denied = new RegExp(
+  `(?:\\b(?:not|nt|no|zero|without|kam|dnt|never)|n['’]?t) +(?:(?:[a-z0-9]{1,3}|make|making|keep|much|that|super|overly|extra) +){0,3}${heatWord}\\b(?! enough)`, "i",
+);
+// "Not too spicy", also as "nt 2 spicy". Models fill in `spicy: false` unasked, so theirs only counts beside a "not".
+export function avoidsHeat(text: string, model?: boolean) {
+  return mildRules.some((rule) => rule.test(text)) ||
+    (model === false && denied.test(text) && !/\bwhy not\b/i.test(text));
+}
 // "Spicy food" describes dishes. No dish has that name.
 export function describesOnly(dish: string) {
   return tidyReply(dish).split(" ").every((word) => filler.test(word) || heat.test(word) || sugar.test(word));
+}
+// Nor is "Jain food" a dish. The diet is a rule, so searching for it by name finds nothing.
+export function namesDiet(name: string) {
+  if (/\bnon[- ]?veg/i.test(name)) return false;
+  const rest = name.replace(/\b(?:(?:pure|strict(?:ly)?) +)?(?:jain|vegan|eggetarian|veg(?:etarian)?|shakahari)s?\b(?:[- ]friendly\b)?/gi, " ").trim();
+  return rest !== name.trim() && (!rest || describesOnly(rest));
 }
 
 // "2-3 more sweet dishes", "3 options", "kuch aur desserts". Counts and plurals of dishes to show, never of

@@ -77,6 +77,19 @@ test("chat replies stay friendly and never state a fact or an action", () => {
     "Long day? I'll help you find some comfort food.",
   ])
     assert.equal(chatReply(text), text);
+  // The first two are questions a live model asked and the app threw away.
+  for (const text of [
+    "I can't confirm that for you — would you like me to look for a sugar-free alternative instead?",
+    "Got it — veg, but do you want it really spicy or with no spice at all?",
+    "Would you prefer veg or non-veg?", "Are you vegetarian?", "Aapko veg chahiye ya non-veg?",
+  ])
+    assert.equal(chatReply(text), text);
+  // A question mark does not make a claim about food acceptable.
+  for (const text of [
+    "It's veg, do you want it?", "That is vegetarian. Do you want it?", "Would you like the nut-free one?", "Nut-free and tasty, do you want it?",
+    "Would you like nut-free Masala Dosa?", "Is it safe, do you want it?", "I found a jain option, would you like it?", "Yeh veg hai, chahiye?", "Do you want it? It has no nuts.",
+  ])
+    assert.equal(chatReply(text), undefined, text);
   assert.equal(chatReply("  Hi!\n\nHungry? "), "Hi! Hungry?");
   for (const text of [
     undefined, "", "  ",

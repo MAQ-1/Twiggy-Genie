@@ -25,6 +25,7 @@ import { record } from "./metrics";
 import { inTime, normalize, refusal, within } from "./policy";
 import type { Tools } from "./genie-tools";
 import { Refusal } from "./refusal";
+import { latin } from "./script";
 import {
   agrees,
   amountChange,
@@ -54,6 +55,7 @@ import {
   approves,
   asksAbout,
   claimsAllergy,
+  declines,
   deniesAllergy,
   explicitRules,
   hasAllergy,
@@ -64,6 +66,7 @@ import {
   negative,
   newLimit,
   onlyNamesDish,
+  partialDiets,
   removeCount,
   statedLimits,
   statesVegan,
@@ -71,6 +74,7 @@ import {
   trimAllergen,
   unsureAllergy,
   wantsVegDish,
+  type Share,
 } from "./statements";
 
 type Cart = z.infer<typeof cart>;
@@ -102,6 +106,8 @@ type State = {
   seen?: { id: string; expires: number };
   // A meal for a group, waiting for a yes.
   plan?: { items: { id: string; quantity: number }[]; total: number; restaurantId: string; revision: number; fresh?: boolean };
+  // Diets that only some of the group follow, for the next plan too.
+  party?: { shares: Share[]; expires: number };
   // The last reply was a question the model wrote, so "yes" or "no" answers that.
   open?: boolean;
   // An allergy question in this chat. While `hold` is set the food is unknown, so nothing is added or checked out.
@@ -114,7 +120,7 @@ type State = {
 type Option = { id: string; name: string; price: number; restaurantId: string; venue?: string };
 // `missing` when no menu had it. A limit still applies to it, but "something else" moves on.
 // `latest` is the dish a cart change put in after it, which "something cheaper" then compares with.
-type Search = { missing?: boolean; dish?: string; cuisine?: string; restaurant?: string; spicy?: boolean; latest?: string; shown: string[]; expires: number };
+type Search = { missing?: boolean; dish?: string; cuisine?: string; restaurant?: string; spicy?: boolean; mild?: boolean; latest?: string; shown: string[]; expires: number };
 const dailyCalls = 60;
 const examples = "Try “something spicy under 300”, “show my cart” or “checkout”.";
 type Emit = (event: {
@@ -165,6 +171,8 @@ type Request = Intent & {
   clear?: boolean;
   // Continues the last search, whose words are not in this message.
   again?: boolean;
+  // "Not too spicy".
+  mild?: boolean;
   // A cuisine the model thinks suits the mood. Used only when something matches.
   lean?: string;
 };
@@ -284,10 +292,10 @@ export async function turn(
   // Signing in again or starting afresh begins a new conversation. Orders and the daily limit belong to the account.
   const talking = state.talk?.session === session;
   if (state.talk && !talking) {
-    for (const key of ["pending", "proposal", "needs", "suggestion", "options", "focus", "search", "seen", "plan", "open"] as const)
+    for (const key of ["pending", "proposal", "needs", "suggestion", "options", "focus", "search", "seen", "plan", "party", "open"] as const)
       delete state[key];
     // The lock above cleared the rest. Left stored, these would look current from the next message on.
-    await store.updateOne({ ...key, lock }, { $unset: { focus: "", search: "", seen: "" } });
+    await store.updateOne({ ...key, lock }, { $unset: { focus: "", search: "", seen: "", party: "" } });
   }
   const current = talking && state.talk!.at > Date.now() - idle;
   // The suggestion on screen lasts through questions and limits. It ends when the cart changes,
@@ -372,7 +380,7 @@ export async function turn(
     }
     if (forgetting.test(text)) {
       await forget(db, owner.userId);
-      await store.updateOne({ ...key, lock }, { $unset: { focus: "", search: "", seen: "" } });
+      await store.updateOne({ ...key, lock }, { $unset: { focus: "", search: "", seen: "", party: "" } });
       held = undefined;
       erased = true;
       return emit({
@@ -422,6 +430,7 @@ export async function turn(
     // The model asked something and nothing is waiting, so a short answer belongs to that question.
     const answering = !!state.open && current && !pending && !confirmation;
     if (negative.test(text)) held = undefined;
+    if (pending && declines(text)) return decline();
     if (negative.test(text) && answering)
       return say("No problem. What would you like instead?", "Koi baat nahi. Phir kya khana pasand karenge?");
     if (negative.test(text)) return decline();
@@ -487,6 +496,9 @@ export async function turn(
     const direct = { ...explicitRules(text), ...bare };
     if (answered) direct.allergens = [...new Set([...(direct.allergens ?? []), ...answered])];
     const stated = statedLimits(text);
+    const { shares } = partialDiets(latin(text));
+    const party = shares.length ? { shares, expires: Date.now() + idle } : state.party;
+    if (shares.length) await save({ party });
     if (range) direct.price = { value: range.high, inclusive: true };
     if (limit !== undefined && !bare?.price) direct.price = { value: limit, inclusive: true };
     // While replacing, the rest of the turn sees an empty cart. The stored one stays until the new dish is accepted.
@@ -772,7 +784,7 @@ export async function turn(
     if (chosen && listed!.fresh) startFresh();
     const venue = /\bmenu\b/i.test(text) ? (restaurantIn(text) ?? (c.restaurantName || undefined)) : undefined;
     const moving = search?.missing && !narrowing;
-    const again = search && { dish: moving ? undefined : search.dish, cuisine: moving ? undefined : search.cuisine, restaurant: search.restaurant, spicy: search.spicy, again: true };
+    const again = search && { dish: moving ? undefined : search.dish, cuisine: moving ? undefined : search.cuisine, restaurant: search.restaurant, spicy: search.spicy, mild: search.mild, again: true };
     const change = amountChange(request);
     // "2-3 more sweet dishes" asks for that many at once, leaving out the ones already shown.
     const many = dishId || change || chosen || accepting ? undefined : wantsSeveral(text);
@@ -917,6 +929,8 @@ export async function turn(
         return say("Say “cancel it” to cancel your last order.", "Order cancel karne ke liye “cancel it” likhein.");
       return await follow(true);
     }
+    // The model read "actually, scrap that" as calling off the order it was just shown.
+    if (input.action === "cancel" && pending) return decline();
     if (["clarify", "cancel", "track"].includes(input.action)) return clarify();
     if (input.action === "recall") {
       const first = await opening(db, owner.userId, session);
@@ -960,7 +974,7 @@ export async function turn(
     // With nothing to search for, the model's question helps more than a random dish.
     const aimless =
       input.action === "suggest" && !dishId && !picked.length && !Object.keys(direct).length &&
-      ![input.dish, input.cuisine, input.restaurant, input.spicy, input.than, input.aspect, input.restrictions, input.lean, comparison].some(Boolean);
+      ![input.dish, input.cuisine, input.restaurant, input.spicy, input.mild, input.than, input.aspect, input.restrictions, input.lean, comparison].some(Boolean);
     if (aimless && !answering && wording?.includes("?")) {
       open = true;
       return say(wording);
@@ -1043,7 +1057,7 @@ export async function turn(
         cap("₹", limits.price),
         cap("minutes", limits.minutes),
       ].filter(Boolean);
-      const wanted = [search?.dish, search?.cuisine, search?.restaurant, search?.spicy && "spicy"].filter(Boolean);
+      const wanted = [search?.dish, search?.cuisine, search?.restaurant, search?.spicy && "spicy", search?.mild && "not too spicy"].filter(Boolean);
       return [
         active.length && "Rules already applied: " + active.join("; "),
         c.items.length
@@ -1081,15 +1095,29 @@ export async function turn(
       const place = restaurantIn(text) ?? memo.dishes.find((d) => d.venue.toLowerCase() === wish.restaurant?.toLowerCase())?.venue;
       const { restaurants } = await call("search_restaurants", { limit: maxDishes }, z.object({ restaurants: z.array(menu) }));
       const { limits } = c.policy;
+      const rows = new Map(restaurants.flatMap((r) => r.dishes.map((d) => [d.id, d] as const)));
+      const group = party && party.expires > Date.now() ? party.shares : [];
+      let left = people;
+      const needs = group.flatMap(({ diet, count }) => {
+        // "Some" gives no number, so half of them get it. The reply names the dishes, so this is never hidden.
+        const size = Math.min(count ?? Math.ceil(people / 2), left);
+        left -= size;
+        const suits = ({ id }: { id: string }) => {
+          const d = rows.get(id)!;
+          return diet === "jain" ? d.jain_friendly
+            : diet === "eggetarian" ? d.veg_type !== "nonveg"
+            : d.veg_type === "veg" && (diet === "veg" || !d.allergens.some((a) => a === "dairy" || a === "egg"));
+        };
+        return size ? [{ diet, count: size, suits }] : [];
+      });
       const venues = restaurants
         .filter((r) => r.is_open && (!c.restaurantId || r.id === c.restaurantId) && (!place || r.name === place))
-        .map((r) => ({
-          cuisine: r.cuisine,
-          dishes: r.dishes
-            .filter((d) => !refusal(c.policy, d) && inTime(d.etaMinutes, limits.minutes) && (!wish.spicy || d.spice_level >= 4))
-            .filter((d) => !wanted || wanted.every((word) => plain(d.name).includes(word)))
-            .map((d) => shown(d, r)),
-        }))
+        .map((r) => {
+          const every = r.dishes
+            .filter((d) => !refusal(c.policy, d) && inTime(d.etaMinutes, limits.minutes) && (!wish.spicy || d.spice_level >= 4) && (!wish.mild || d.spice_level < 4))
+            .map((d) => shown(d, r));
+          return { cuisine: r.cuisine, every, dishes: every.filter((d) => !wanted || wanted.every((word) => plain(d.name).includes(word))) };
+        })
         .filter((v) => v.dishes.length);
       const suited = venues.filter((v) => wanted || (cuisine ? cuisineMatches(v.cuisine, cuisine) : v.cuisine !== "Desserts"));
       // Never plan something else in place of what was asked. Say what is missing and let the user choose.
@@ -1101,7 +1129,7 @@ export async function turn(
           (what || "Yeh") + " open menus mein nahi mila jo aapki restrictions mein ho. Kuch aur plan karun?",
         );
       }
-      const { plan, cheapest } = groupPlan(suited, people, (total) => within(c.total + total, limits.price));
+      const { plan, cheapest } = groupPlan(suited, people, (total) => within(c.total + total, limits.price), needs);
       if (!plan)
         return say(
           cheapest === undefined
@@ -1113,10 +1141,14 @@ export async function turn(
         );
       const list = plan.items.map(({ dish, quantity }) => quantity + " × " + dish.name + " · ₹" + dish.price + " each").join("\n");
       const minutes = Math.max(...plan.items.map(({ dish }) => dish.minutes));
+      const kinds = { veg: "Vegetarian", jain: "Jain friendly", eggetarian: "No meat", vegan: "Vegetarian with no dairy or egg listed" };
+      const portions = needs.map(({ diet, count, suits }) =>
+        "\n" + kinds[diet] + (hindi ? ", " + count + " logon ke liye: " : ", for " + count + ": ") +
+        plan.items.filter(({ dish }) => suits(dish)).map(({ dish }) => dish.name).join(", ")).join("");
       showing.push(...plan.items.map(({ dish }) => dish));
       say(
-        "For " + people + " people from " + plan.venue + ", one dish each:\n" + list + "\nTotal ₹" + plan.total + " · about " + minutes + " min\nShould I add all of these to your cart?",
-        people + " logon ke liye " + plan.venue + " se, sabke liye ek dish:\n" + list + "\nTotal ₹" + plan.total + " · lagbhag " + minutes + " min\nKya yeh sab cart mein daal dun?",
+        "For " + people + " people from " + plan.venue + ", one dish each:\n" + list + portions + "\nTotal ₹" + plan.total + " · about " + minutes + " min\nShould I add all of these to your cart?",
+        people + " logon ke liye " + plan.venue + " se, sabke liye ek dish:\n" + list + portions + "\nTotal ₹" + plan.total + " · lagbhag " + minutes + " min\nKya yeh sab cart mein daal dun?",
       );
       emit(plan.items.length > 1 ? { choices: plan.items.map(({ dish }) => dish.id) } : { dishId: plan.items[0].dish.id });
       await save({
@@ -1523,7 +1555,9 @@ export async function turn(
           ? d.spice_level < old!.spice_level && within(c.total + (d.price - old!.price) * moving, policy.limits.price)
           : named(d.name));
       const match = (x: Entry) => fitsKind(x) && (swap || !input.spicy || hot(x));
-      const matching = safe.filter(match);
+      // "Not too spicy" leaves out the hottest dishes, unless nothing else of that kind is left.
+      const gentle = !!input.mild && !input.spicy && !swap && comparison !== "milder" && comparison !== "spicier";
+      const matching = safe.filter((x) => match(x) && !(gentle && hot(x)));
       const leaning = input.lean ? matching.filter(({ r }) => cuisineMatches(r.cuisine, input.lean)) : [];
       const fits = leaning.length ? leaning : matching;
       // An open request deserves something good that Genie hasn't just shown, not simply the quickest dish.
@@ -1538,9 +1572,12 @@ export async function turn(
       // Asked for Masala Dosa, show that before Mysore Masala Dosa.
       const exact = (d: { name: string }) => !!dish && singular(base(d.name)) === singular(base(dish));
       // Give up as little as possible, the heat last, and say what was given up.
-      const looser = safe.filter(({ d }) => suits(d));
+      const suited = safe.filter(({ d }) => suits(d));
+      const cool = gentle ? suited.filter((x) => !hot(x)) : [];
+      const looser = cool.length ? cool : suited;
       const found = [
         fits,
+        gentle ? safe.filter(match) : [],
         relaxed && input.spicy ? looser.filter(hot) : [],
         comparison && !swap ? safe.filter(fitsKind) : [],
         relaxed ? looser : [],
@@ -1551,8 +1588,14 @@ export async function turn(
           say("Nothing " + comparison + " fits “" + wanted + "”, so this is something else.", "“" + wanted + "” mein aisa kuch nahi mila, isliye yeh kuch aur hai.");
         if (input.spicy && comparison !== "milder" && !found.some(hot))
           say("Nothing else spicy fits, so this is milder than you asked.", "Aur kuch teekha nahi mila, isliye yeh kam teekha hai.");
+        if (gentle && found.every(hot)) {
+          say("Everything I found is spicy, so this is the mildest.", "Jo mila sab teekha hai, isliye yeh sabse kam teekha hai.");
+          // Show it rather than add it, because it isn't what was asked for.
+          if (input.action === "add") input = { ...input, action: "suggest" };
+        }
       }
       const options = found.sort((a, b) =>
+            (gentle && found !== fits ? a.d.spice_level - b.d.spice_level : 0) ||
             Number(repeats(a.d)) - Number(repeats(b.d)) ||
             Number(exact(b.d)) - Number(exact(a.d)) ||
             Number(stale.has(a.d.id)) - Number(stale.has(b.d.id)) ||
@@ -1633,13 +1676,13 @@ export async function turn(
             Number(cuisineMatches(b.r.cuisine, cuisine)) - Number(cuisineMatches(a.r.cuisine, cuisine)) ||
             relatedness(request, b.d.name) - relatedness(request, a.d.name) ||
             similarity(b.d.name, dish) - similarity(a.d.name, dish) ||
-            (mild ? b.d.spice_level - a.d.spice_level : 0) ||
+            (mild ? b.d.spice_level - a.d.spice_level : gentle && !cool.length ? a.d.spice_level - b.d.spice_level : 0) ||
             (kin(a) ? 0 : b.d.rating - a.d.rating) ||
             a.d.price - b.d.price ||
             a.d.etaMinutes - b.d.etaMinutes,
         )[0];
-        if (!dishId && (dish || cuisine || input.spicy))
-          await save({ search: { ...(dish && { dish }), ...(cuisine && { cuisine }), ...(input.spicy && { spicy: true }), missing: true, shown: alt ? [alt.d.id] : [], expires: Date.now() + idle } });
+        if (!dishId && (dish || cuisine || input.spicy || input.mild))
+          await save({ search: { ...(dish && { dish }), ...(cuisine && { cuisine }), ...(input.spicy && { spicy: true }), ...(input.mild && { mild: true }), missing: true, shown: alt ? [alt.d.id] : [], expires: Date.now() + idle } });
         if (alt) {
           const close = !!kin(alt);
           say(
@@ -1687,7 +1730,7 @@ export async function turn(
       const unique = options.filter((x, i) => options.findIndex((y) => base(y.d.name) === base(x.d.name)) === i);
       const group = many && !dishId ? [...unique, ...options.filter((x) => !unique.includes(x))].slice(0, many.count) : [options[0]];
       const ids = [...(comparison || narrowing ? (search?.shown ?? []) : []), ...group.map((x) => x.d.id)].slice(-20);
-      const kind = Object.fromEntries(Object.entries({ dish, cuisine, restaurant, spicy: input.spicy }).filter(([, v]) => v));
+      const kind = Object.fromEntries(Object.entries({ dish, cuisine, restaurant, spicy: input.spicy, mild: input.mild }).filter(([, v]) => v));
       if (!dishId) await save({ search: { ...kind, shown: ids, expires: Date.now() + idle } });
       // Skip the model's words when the search didn't follow its idea.
       if (!dishId && (!input.lean || leaning.length) && (!input.dish || dish)) lead();

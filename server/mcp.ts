@@ -123,15 +123,19 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
       return commerce.viewCart(owner);
     });
   tool("add_to_cart",
-    "Send dishId like D2114 and quantity to set that dish's exact quantity, replacing any earlier one. Or send edit to set, remove a dish or all, swap quantity for a replacement ID, replace the whole cart with one dish, or set_many to set up to 25 different dishes in one step. set_many keeps other dishes unless clear is true, which starts from an empty cart. A refused edit leaves the cart unchanged, even when only one dish is refused. Add the view_cart revision to refuse the edit if the cart changed meanwhile. One restaurant only. Restrictions persist even on refusal. Re-read after a stale revision or uncertain retry.",
+    "Send dishId like D2114 and quantity to set that dish's exact quantity, replacing any earlier one. Leave edit out then. Or send only edit to set, remove a dish or all, swap quantity for a replacement ID, replace the whole cart with one dish, or set_many to set up to 25 different dishes in one step. set_many keeps other dishes unless clear is true, which starts from an empty cart. A refused edit leaves the cart unchanged, even when only one dish is refused. Add the view_cart revision to refuse the edit if the cart changed meanwhile. One restaurant only. Restrictions persist even on refusal. Re-read after a stale revision or uncertain retry.",
     z.strictObject({ dishId: dish.shape.id.optional(), quantity: quantity.optional(), revision: revision.optional(),
       edit: edit.meta({ type: "object" }).optional(), ...rules,
     }).refine(({ edit, dishId, quantity, revision }) => edit
-      ? dishId === undefined && quantity === undefined && revision === undefined
-      : dishId !== undefined && quantity !== undefined, "Send either dishId with quantity, or edit"),
+      // Clients often fill in both forms. That is fine while they say the same thing.
+      ? (revision === undefined || edit.revision === undefined || revision === edit.revision) &&
+        ((dishId === undefined && quantity === undefined) || (edit.operation === "set" &&
+          (dishId ?? edit.dishId) === edit.dishId && (quantity ?? edit.quantity) === edit.quantity))
+      : dishId !== undefined && quantity !== undefined,
+      "Send either dishId with quantity, or edit. If you send both, they must describe the same set"),
     cart, async ({ restrictions, edit, dishId, quantity, revision }) => {
       await restrict(restrictions);
-      return commerce.addToCart(owner, edit ??
+      return commerce.addToCart(owner, edit ? { ...edit, revision: edit.revision ?? revision } :
         { operation: "set", dishId: dishId!, quantity: quantity!, revision });
     });
   tool("preview_order",
