@@ -1,0 +1,69 @@
+---
+title: Tools reference
+description: The eight tools assistants use to order from Twiggy. For developers and the curious.
+---
+
+You never need to call these yourself, because your assistant does. The input tables below come straight from the live server code.
+
+## Good to know
+
+- **Reads and writes.** Search, menu and cart reads count as writes, because they save any `restrictions` you send with them.
+- **Labels are hints.** They help assistants decide when to ask you first. Twiggy checks allergies, diet and approval itself.
+- **Prices** are in Indian rupees and **times** in minutes.
+- **Results** are in `structuredContent.result`. A refusal has a `reason` code and a `message` you can read.
+
+## search_restaurants
+
+Finds open restaurants and matching dishes. Filters affect only that search. No approval needed.
+
+<Tool name="search_restaurants" />
+
+## get_menu
+
+Shows one restaurant's menu, even when it is closed. No approval needed.
+
+<Tool name="get_menu" />
+
+## view_cart
+
+Shows your cart, total, delivery time, address and saved food rules. No approval needed.
+
+<Tool name="view_cart" />
+
+## add_to_cart
+
+Adds, changes, swaps or removes dishes. A cart holds dishes from one restaurant. Twiggy refuses dishes that break your food rules and leaves the cart as it was.
+
+Send `dishId` with `quantity`, or one `edit`. For example:
+
+```json
+{ "dishId": "D2114", "quantity": 2 }
+```
+
+<Tool name="add_to_cart" />
+
+## preview_order
+
+Checks the order and creates a confirmation ID that lasts 10 minutes. It doesn't order anything.
+
+<Tool name="preview_order" />
+
+## place_order
+
+Places the order. **You must approve the confirmation ID in Twiggy first.** Each ID works once.
+
+Above ₹2,000, the first call orders nothing. It returns `confirm_again` with a new ID, which needs a second approval.
+
+<Tool name="place_order" />
+
+## track_order
+
+Shows whether an order is placed, accepted, being prepared, on its way, delivered or cancelled.
+
+<Tool name="track_order" />
+
+## cancel_order
+
+Cancels an order in its first 45 seconds. A cancelled order can't be restored, and cancelling twice does no harm.
+
+<Tool name="cancel_order" />

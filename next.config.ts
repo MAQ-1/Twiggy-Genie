@@ -1,3 +1,4 @@
+import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 
 const headers = {
@@ -10,9 +11,10 @@ const headers = {
 
 const config: NextConfig = {
   poweredByHeader: false,
+  redirects: async () => [{ source: "/docs", destination: "/docs/mcp", permanent: false }],
   headers: async () => [{
     source: "/:path*",
     headers: Object.entries(headers).map(([key, value]) => ({ key, value })),
   }],
 };
-export default config;
+export default createMDX()(config);

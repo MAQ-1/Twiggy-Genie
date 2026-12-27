@@ -1,14 +1,14 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { genieTools } from "../server/genie-tools";
-import { cart, maxDishes, menu } from "../server/mcp";
-import { inTime, refusal, within } from "../server/policy";
-import { Refusal } from "../server/refusal";
-import { database } from "../server/account-http";
-import { city } from "../server/catalogue";
-import { atlasCatalogue } from "../server/search";
-import { checkout } from "../server/checkout";
-import Home from "./home";
+import { genieTools } from "../../server/genie-tools";
+import { cart, maxDishes, menu } from "../../server/mcp";
+import { inTime, refusal, within } from "../../server/policy";
+import { Refusal } from "../../server/refusal";
+import { database } from "../../server/account-http";
+import { city } from "../../server/catalogue";
+import { atlasCatalogue } from "../../server/search";
+import { checkout } from "../../server/checkout";
+import Home from "../home";
 
 async function discovery(location: string | undefined) {
   const session = (await cookies()).get("__Host-twiggy")?.value;

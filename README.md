@@ -322,6 +322,8 @@ In PowerShell, run `$env:VERIFY_ATLAS=1; npm test`. On 27 December 2026, all **3
 | **Transport** | Streamable HTTP |
 | **Auth** | `Authorization: Bearer <token>` on every request |
 
+The [user guide](https://twiggy-genie-ten-lyart.vercel.app/docs/mcp) covers setup, approval and example prompts. Agents can read [`/llms.txt`](https://twiggy-genie-ten-lyart.vercel.app/llms.txt). Both list the tools from the server's own schemas.
+
 ### Tools
 
 | Tool | Input | Output | Purpose |
@@ -506,6 +508,7 @@ A paid run needs the dataset, an AICredits key and the live site's Atlas databas
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | `GET` | `/` | Optional session | Web app |
+| `GET` | `/docs/mcp`, `/llms.txt` | None | User guide, and a plain-text version for agents |
 | `POST` | `/mcp` | Bearer token | The eight MCP tools. 240 requests a minute per account |
 | `POST` | `/api/eval/token` | None | Create a simulated user and return a token. 60 a minute per address |
 | `POST` | `/api/account` | Session, except to sign up or log in | Profile, tokens and checkout approval, chosen by `action` |

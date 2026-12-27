@@ -50,6 +50,12 @@ There are no separate REST routes for search, carts or orders. Clients use the t
 
 The tools are listed in the [README](README.md#tools), and their exact behaviour is in the [contract](docs/contract.md).
 
+### User guide
+
+`/docs/mcp` is a static Fumadocs site, written in `content/docs/mcp`. `server/tool-list.ts` asks the real MCP handler for its tools at build time, so the reference and `/llms.txt` show the same schemas clients receive. `app/(site)` and `app/docs` have separate root layouts, so their styles never mix.
+
+Each tool also carries annotations such as `readOnlyHint`. They only help a client decide when to ask the user. The checks in the commerce core don't depend on them.
+
 ## Order flow
 
 ```mermaid

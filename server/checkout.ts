@@ -34,7 +34,9 @@ export const decision = z.strictObject({
   accept: z.boolean(), acceptBudget: z.boolean(),
 });
 export const placement = z.strictObject({
-  confirmationId: z.uuid(), evaluation: decision.omit({ confirmationId: true }).optional(),
+  confirmationId: z.uuid().describe("Confirmation ID from preview_order, or the new one from confirm_again"),
+  evaluation: decision.omit({ confirmationId: true }).optional()
+    .describe("Simulated test accounts only. Personal accounts approve in Twiggy instead"),
 });
 
 function checkConsent(preview: Preview, input: Omit<z.infer<typeof decision>, "confirmationId">) {

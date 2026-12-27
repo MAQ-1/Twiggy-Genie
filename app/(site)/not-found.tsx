@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "./ui";
+import { Logo } from "../ui";
 
 export const metadata = { title: "Page not found · Twiggy Genie" };
 export default function NotFound() {

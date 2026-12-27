@@ -1,5 +1,5 @@
 import "server-only";
-import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler, McpServer, type ToolAnnotations } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { database, service } from "./account-http";
 import { edit, quantity, reject } from "./cart";
@@ -28,13 +28,28 @@ export const preview = cart.extend({
   confirmationId: z.uuid(), expires: z.iso.datetime(), stage: z.enum(["first", "second"]),
   approval: z.enum(["signed_in", "evaluation"]),
 });
-const order = z.strictObject({ orderId: z.uuid() });
+const order = z.strictObject({ orderId: z.uuid().describe("Order ID from place_order") });
 export const placed = z.discriminatedUnion("outcome", [
   order.extend({ outcome: z.literal("placed") }),
   preview.extend({ outcome: z.literal("confirm_again") }),
   z.strictObject({ outcome: z.literal("declined") }),
 ]);
 const failure = z.strictObject({ reason: z.string(), message: z.string() });
+
+// Hints that help clients decide when to ask the user. The checks in checkout.ts are what keep orders safe.
+// Search, menu and cart reads save any restrictions they receive, so only track_order is read-only.
+const hints = (title: string, more: ToolAnnotations): ToolAnnotations =>
+  ({ title, readOnlyHint: false, openWorldHint: false, ...more });
+const annotations: Record<string, ToolAnnotations> = {
+  search_restaurants: hints("Search restaurants", { destructiveHint: false }),
+  get_menu: hints("Get a menu", { destructiveHint: false }),
+  view_cart: hints("View cart", { destructiveHint: false }),
+  add_to_cart: hints("Edit cart", { destructiveHint: true }),
+  preview_order: hints("Preview order", { destructiveHint: false }),
+  place_order: hints("Place order", { destructiveHint: true }),
+  track_order: hints("Track order", { readOnlyHint: true, destructiveHint: false }),
+  cancel_order: hints("Cancel order", { destructiveHint: true, idempotentHint: true }),
+};
 
 class Invalid {
   constructor(readonly message: string) {}
@@ -72,7 +87,7 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
     // Route invalid arguments through the same redacted refusal envelope.
     const inputSchema = schema.optional().catch(invalid);
     const outputSchema = z.strictObject({ result: z.union([output, failure]) });
-    server.registerTool(name, { description, inputSchema, outputSchema }, async args => {
+    server.registerTool(name, { description, inputSchema, outputSchema, annotations: annotations[name] }, async args => {
       try {
         const input: unknown = args ?? schema.catch(invalid as never).parse({});
         if (input instanceof Invalid) reject("invalid_input", input.message);
@@ -109,7 +124,7 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
     });
   tool("get_menu",
     "Look up a restaurant ID like R085, including closed venues. Only is_open determines availability. Use dish IDs, never names. Prices in INR, ETA in minutes. Suggest only dishes with allowed true, which fit the diet and allergies.",
-    search.extend({ restaurantId }), z.object({ restaurant: menu, policy }),
+    search.extend({ restaurantId: restaurantId.describe("Restaurant ID from search_restaurants, such as R085") }), z.object({ restaurant: menu, policy }),
     async ({ restaurantId, restrictions, ...query }) => {
       const user = await restrict(restrictions);
       const restaurant = await catalogue.getMenu(user.profile, restaurantId, query);
@@ -124,8 +139,11 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
     });
   tool("add_to_cart",
     "Send dishId like D2114 and quantity to set that dish's exact quantity, replacing any earlier one. Leave edit out then. Or send only edit to set, remove a dish or all, swap quantity for a replacement ID, replace the whole cart with one dish, or set_many to set up to 25 different dishes in one step. set_many keeps other dishes unless clear is true, which starts from an empty cart. A refused edit leaves the cart unchanged, even when only one dish is refused. Add the view_cart revision to refuse the edit if the cart changed meanwhile. One restaurant only. Restrictions persist even on refusal. Re-read after a stale revision or uncertain retry.",
-    z.strictObject({ dishId: dish.shape.id.optional(), quantity: quantity.optional(), revision: revision.optional(),
-      edit: edit.meta({ type: "object" }).optional(), ...rules,
+    z.strictObject({
+      dishId: dish.shape.id.optional().describe("Dish ID from a search or menu, such as D2114"),
+      quantity: quantity.optional().describe("Exact number of portions, not how many to add"),
+      revision: revision.optional().describe("Cart revision from view_cart. The edit is refused if the cart has changed"),
+      edit: edit.meta({ type: "object" }).optional().describe("One cart change. Use it instead of dishId and quantity"), ...rules,
     }).refine(({ edit, dishId, quantity, revision }) => edit
       // Clients often fill in both forms. That is fine while they say the same thing.
       ? (revision === undefined || edit.revision === undefined || revision === edit.revision) &&
@@ -140,7 +158,7 @@ async function createServer(header: string | null, deps: ReturnType<typeof depen
     });
   tool("preview_order",
     "Use current cart revision. Show all items, INR total, ETA minutes, address and warnings. Wait for explicit consent including warnings. For signed_in, ask user to enter confirmationId in Twiggy Review checkout. Expires in 10 minutes or on change.",
-    z.strictObject({ revision }), preview, async ({ revision }) => {
+    z.strictObject({ revision: revision.describe("Current cart revision from view_cart") }), preview, async ({ revision }) => {
       const result = await commerce.previewOrder(owner, revision);
       return { ...result, approval, expires: result.expires.toISOString() };
     });

@@ -1,0 +1,94 @@
+---
+title: Connect your assistant
+description: Set up Claude, Claude Code or Cursor in a few minutes.
+---
+
+First get your token. In [Twiggy](/), open your profile, choose **Personal MCP token** and select **Generate token**. Copy it straight away, because it is shown only once.
+
+You will also need this address:
+
+```text title="Twiggy server URL"
+https://twiggy-genie-ten-lyart.vercel.app/mcp
+```
+
+## Pick your app
+
+<Tabs items={["Claude", "Claude Code", "Cursor", "ChatGPT"]}>
+<Tab value="Claude">
+
+These steps are for Claude on the web, on a personal plan.
+
+1. Open [Connectors](https://claude.ai/customize/connectors) in Claude.
+2. Choose **+ Add**, then **Add custom connector**.
+3. Paste the Twiggy server URL and select **Continue**.
+4. Under **Sign-in method**, choose **API key**.
+5. Paste your token. Set **Send as** to **Authorization: Bearer**. Claude adds the word "Bearer" for you, so paste only the token.
+6. Select **Add**.
+7. In a chat, select **+**, then **Connectors**, and turn on Twiggy.
+
+<Callout type="warn" title="Don't add your token to a work or team plan">
+On Team and Enterprise plans, everyone shares the connector's key. Your colleagues could see your address and change your cart.
+</Callout>
+
+</Tab>
+<Tab value="Claude Code">
+
+Run this in your terminal, with your token in place of `YOUR_TOKEN`:
+
+```bash
+claude mcp add --transport http --scope user twiggy https://twiggy-genie-ten-lyart.vercel.app/mcp --header "Authorization: Bearer YOUR_TOKEN"
+```
+
+Then check that it says connected:
+
+```bash
+claude mcp list
+```
+
+To remove it later, run `claude mcp remove twiggy`.
+
+</Tab>
+<Tab value="Cursor">
+
+Open `~/.cursor/mcp.json`, or create it, and add:
+
+```json title="~/.cursor/mcp.json"
+{
+  "mcpServers": {
+    "twiggy": {
+      "url": "https://twiggy-genie-ten-lyart.vercel.app/mcp",
+      "headers": { "Authorization": "Bearer ${env:TWIGGY_TOKEN}" }
+    }
+  }
+}
+```
+
+Set `TWIGGY_TOKEN` to your token in your environment, then restart Cursor. This keeps the token out of the file.
+
+</Tab>
+<Tab value="ChatGPT">
+
+ChatGPT can't connect to Twiggy yet. It expects an OAuth sign-in page, and Twiggy uses personal tokens.
+
+You can use Claude, Claude Code or Cursor, or chat with Genie on [Twiggy](/).
+
+</Tab>
+</Tabs>
+
+## Check that it works
+
+Ask your assistant:
+
+```text
+What's in my Twiggy cart?
+```
+
+If it answers with your cart, even an empty one, you're ready. If not, see [Fix a problem](/docs/mcp/help).
+
+## Using another MCP client
+
+Any client works if it supports Streamable HTTP and can send this header with every request:
+
+```http
+Authorization: Bearer YOUR_TOKEN
+```

@@ -1,0 +1,35 @@
+---
+title: Fix a problem
+description: Quick answers when something doesn't work.
+---
+
+## My assistant can't connect
+
+- Check that the address ends in `/mcp`.
+- Copy the token again, without spaces before or after it.
+- In Claude, paste only the token. In other apps, write `Bearer`, a space, then the token.
+- If you generated a newer token, the old one has stopped working. Update every app that used it.
+
+## My assistant doesn't use Twiggy
+
+Start your message with "Using Twiggy". In Claude, also check that Twiggy is turned on under **+**, then **Connectors**.
+
+## What a message means
+
+| Reason | What to do |
+|---|---|
+| `unauthorized` | Your token is wrong or was replaced. [Generate a new one](/docs/mcp/account) |
+| `approval` | Approve the order in Twiggy, then tell your assistant |
+| `expired` | More than 10 minutes passed. Ask for a new preview |
+| `stale` | Your cart, food rules or the menu changed. Ask for a new preview |
+| `already_placed` | The order went through. Ask your assistant to track it, not to order again |
+| `too_late` | The 45 seconds are over, so the order can't be cancelled |
+| `rate_limit` | Too many requests. Wait a minute |
+
+## Ordering is paused because of an allergy
+
+Twiggy can't check for that food. Review the allergy in your profile.
+
+## Remove Twiggy
+
+Remove the connector from your app, then select **Revoke token** in your Twiggy profile.

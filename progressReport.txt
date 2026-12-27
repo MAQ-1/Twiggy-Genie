@@ -771,3 +771,14 @@ README.md gained the delivery time formula, the command behind the saved evals a
 Checks: statements read against the code, and local links and anchors in both files.
 Not run: tests, build, paid evals, the live MCP endpoint, GitHub's rendering of the new diagram.
 Next: the user adds a demo video link and a license. Then finish 8.9, and rerun the evals on the deployed commit in 8.10.
+
+2026-12-27 | Phase 10 | MCP docs and tool annotations | Complete locally, not committed or deployed
+The user approved this before 8.8 to 8.10 are finished.
+All eight tools have annotations, and every top-level input has a description. Names, inputs and outputs are unchanged.
+New Fumadocs guide at /docs/mcp and a plain-text /llms.txt. Both read the tools from the real MCP handler. The profile's token section links to the guide.
+The app moved to app/(site), so its styles stay apart from the docs. README, ARCHITECTURE and the contract are updated.
+Checks on Node 24.24.0: lint, types, webpack and Turbopack builds, 348/348 tests with VERIFY_ATLAS=1 and none skipped, the Delhi replay, and the docs, home and 404 pages in Edge. Test database only. No model calls.
+Not run: Claude or Cursor themselves, next dev on Node 24, the deployed site.
+Blocker for local work on Node 20: next dev and next build now fail there. Use Node 24, which the project already requires, and delete .next once after switching.
+Next: user review and commit with approval, connect once from Claude, then repeat 8.8 on that commit and finish 8.9 and 8.10.
+Evidence: implementation-plans/10-mcp-docs.md#record

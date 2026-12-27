@@ -35,6 +35,7 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [8.9. Deployment](08-9-deployment.md) | Session · 30–60 min | R4, R8 | In progress | [Checks so far](08-9-deployment.md#24-evidence-and-completion-record) |
 | [8.10. Benchmark and submission](08-10-submission.md) | Session · 30–50 min | R7, R8 | Pending | — |
 | [9. Optional browser voice](09-voice.md) | Voice in before release, approved 2026-12-26 | §4 | Voice in complete locally. Voice out not built | [Checks and limits](09-voice.md#record) |
+| [10. MCP docs and annotations](10-mcp-docs.md) | Before release, approved 2026-12-27 | R3, R8 | Complete locally | [Checks and limits](10-mcp-docs.md#record) |
 
 Phase 8 rows were planned on 2026-12-26. 8.1 to 8.7 are complete. 8.8 was reopened on 2026-12-27, because six fixes changed the code after release candidate `9135ff5`. Their estimates are AI session time, without your reviews and approvals. The [Phase 8 overview](08-0-overview.md) holds the order, findings, open decisions and submission checklist. Row 8 becomes Complete only after 8.10.
 

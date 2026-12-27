@@ -1,0 +1,52 @@
+/* Twiggy colours for Fumadocs. Only the docs load this file, and they don't load globals.css.
+   html:root and html.dark outrank the Fumadocs defaults, whichever file loads first. */
+html:root {
+  --font-sans: "Inter Variable", sans-serif;
+  --color-fd-background: #fafaf5;
+  --color-fd-foreground: #1c2219;
+  --color-fd-muted: #f3f0e6;
+  --color-fd-muted-foreground: #5a6b55;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #1c2219;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #1c2219;
+  --color-fd-border: #dfe6d5;
+  --color-fd-secondary: #f3f0e6;
+  --color-fd-secondary-foreground: #1c2219;
+  --color-fd-accent: #e8f0d8;
+  --color-fd-accent-foreground: #2e4730;
+  --color-fd-primary: #3d5c3f;
+  --color-fd-primary-foreground: #faf8ed;
+  --color-fd-ring: #3d5c3f;
+}
+html.dark {
+  --color-fd-background: #101713;
+  --color-fd-foreground: #e6ede2;
+  --color-fd-muted: #1a241d;
+  --color-fd-muted-foreground: #a9b8a6;
+  --color-fd-card: #161f19;
+  --color-fd-card-foreground: #e6ede2;
+  --color-fd-popover: #1a241d;
+  --color-fd-popover-foreground: #e6ede2;
+  --color-fd-border: #2b3a30;
+  --color-fd-secondary: #1f2b23;
+  --color-fd-secondary-foreground: #e6ede2;
+  --color-fd-accent: #26362b;
+  --color-fd-accent-foreground: #c0e4ba;
+  --color-fd-primary: #a8d5a2;
+  --color-fd-primary-foreground: #132016;
+  --color-fd-ring: #a8d5a2;
+}
+body { display: flex; flex-direction: column; min-height: 100vh; }
+h1, h2, h3 { font-family: "Plus Jakarta Sans Variable", sans-serif; }
+.docsBrand { display: inline-flex; align-items: center; gap: 0.5rem; }
+.docsBrand svg { width: 1.6rem; height: 1.6rem; }
+.fields { overflow-x: auto; }
+/* On a phone the table scrolls sideways instead of squeezing its text. */
+.fields td code { white-space: nowrap; }
+.fields td:last-child { min-width: 15rem; }
+.badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+.badges span {
+  border: 1px solid var(--color-fd-border); border-radius: 999px; padding: 0.1rem 0.7rem;
+  background: var(--color-fd-muted); font-size: 0.8rem;
+}

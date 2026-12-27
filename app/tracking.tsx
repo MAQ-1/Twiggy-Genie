@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bike, Check, CircleCheck, CircleX, CookingPot, MapPin, PackageCheck, ReceiptText } from "lucide-react";
-import type { Discovery } from "./page";
+import type { Discovery } from "./(site)/page";
 import { finished, labels, stages, title } from "./order-status";
 import { Empty } from "./ui";
 import type { Tracker } from "./use-active-order";

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useState } from "react";
-import type { Discovery } from "./page";
+import type { Discovery } from "./(site)/page";
 import { advance, finished, type Status } from "./order-status";
 import { stream } from "./stream";
 

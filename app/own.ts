@@ -1,4 +1,4 @@
-import type { Discovery } from "./page";
+import type { Discovery } from "./(site)/page";
 
 type Account = { id: string; version: number; profile: { city: string } };
 /**

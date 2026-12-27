@@ -11,7 +11,7 @@ import { unfinished } from "./history";
 import { Cuisines, Hero, Moods, Picks } from "./landing";
 import { Menu } from "./menu";
 import { Basket, pieces, type Review } from "./orders";
-import type { Discovery } from "./page";
+import type { Discovery } from "./(site)/page";
 import type { Profile, effective } from "../server/policy";
 import type { Activity } from "../server/genie-tools";
 import { stream, type Update } from "./stream";

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ChevronRight, Minus, Plus, Star, Trash2 } from "lucide-react";
-import type { Discovery } from "./page";
+import type { Discovery } from "./(site)/page";
 import type { z } from "zod";
 import type { cart } from "../server/mcp";
 export type Cart = z.infer<typeof cart>;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { Discovery } from "./page";
+import type { Discovery } from "./(site)/page";
 import { Panel } from "./ui";
 import Genie from "./genie";
 import { clear } from "./history";
@@ -312,7 +312,7 @@ export default function Home({ discovery }: { discovery: Discovery }) {
         <details><summary>Review checkout from another assistant</summary><CheckoutReview account={account.id} ended={ended} /></details>
         <details><summary>Personal MCP token</summary>
           <p>{account.hasToken ? "Active. Regenerating immediately disables your previous token." : "No active token."}</p>
-          <p>Connect a Streamable HTTP client to this server and send the header with every request.</p>
+          <p>Connect a Streamable HTTP client to this server and send the header with every request. <a href="/docs/mcp/connect" target="_blank">Read the setup guide</a>.</p>
           <label>Server URL<input readOnly value={window.location.origin + "/mcp"} onFocus={e => e.target.select()} /></label>
           <label>Header<input readOnly value="Authorization: Bearer <your token>" onFocus={e => e.target.select()} /></label>
           {token && <label>Copy now. This token is shown only once.<input readOnly value={token} onFocus={e => e.target.select()} /></label>}

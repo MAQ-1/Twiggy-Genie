@@ -9,12 +9,23 @@ import {
 const text = z.string().trim().min(1).max(100);
 const limit = z.number().nonnegative();
 export const filters = z.strictObject({
-  city: cityName.optional(), cuisine: named(cuisine.options).optional(), restaurantName: text.optional(),
-  dishText: text.optional(), vegType: vegType.optional(), minSpice: spice.optional(),
-  maxSpice: spice.optional(), minPrice: limit.optional(), maxPrice: limit.optional(),
-  priceUnder: limit.optional(), minRating: rating.optional(), maxRating: rating.optional(),
-  minDishRating: rating.optional(), maxDishRating: rating.optional(),
-  maxEta: limit.optional(), etaUnder: limit.optional(), includeClosed: z.boolean().optional(),
+  city: cityName.optional().describe("City to search. Defaults to the profile city"),
+  cuisine: named(cuisine.options).optional().describe("Restaurant cuisine"),
+  restaurantName: text.optional().describe("Part of a restaurant name"),
+  dishText: text.optional().describe("Part of a dish name"),
+  vegType: vegType.optional().describe("Type of dish"),
+  minSpice: spice.optional().describe("Mildest spice level, inclusive"),
+  maxSpice: spice.optional().describe("Hottest spice level, inclusive"),
+  minPrice: limit.optional().describe("Lowest dish price in INR, inclusive"),
+  maxPrice: limit.optional().describe("Highest dish price in INR, inclusive"),
+  priceUnder: limit.optional().describe("Dish price below this many INR, exclusive"),
+  minRating: rating.optional().describe("Lowest restaurant rating, inclusive"),
+  maxRating: rating.optional().describe("Highest restaurant rating, inclusive"),
+  minDishRating: rating.optional().describe("Lowest dish rating, inclusive"),
+  maxDishRating: rating.optional().describe("Highest dish rating, inclusive"),
+  maxEta: limit.optional().describe("Longest delivery time in minutes, inclusive"),
+  etaUnder: limit.optional().describe("Delivery time below this many minutes, exclusive"),
+  includeClosed: z.boolean().optional().describe("Also return closed restaurants. They cannot take orders"),
 });
 export type Filters = z.input<typeof filters>;
 const location = z.object({ city, address: coordinates.optional() });

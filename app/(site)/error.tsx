@@ -1,6 +1,6 @@
 "use client";
 
-import { Logo } from "./ui";
+import { Logo } from "../ui";
 
 export default function ErrorPage() {
   return (

@@ -52,9 +52,17 @@ export function normalize(names: string[]) {
   return { excluded: [...excluded], unsupported: [...unsupported] };
 }
 
-const bound = z.strictObject({ value: z.number().nonnegative(), inclusive: z.boolean() });
+const bound = z.strictObject({
+  value: z.number().nonnegative(),
+  inclusive: z.boolean().describe("True for up to, false for under"),
+});
 export const limits = z.strictObject({ price: bound.optional(), minutes: bound.optional() });
-export const restriction = limits.extend({ diet: diet.optional(), allergens: allergens.optional() });
+export const restriction = z.strictObject({
+  price: bound.optional().describe("Limit for the whole cart in INR"),
+  minutes: bound.optional().describe("Delivery time limit in minutes"),
+  diet: diet.optional().describe("Diet to add"),
+  allergens: allergens.optional().describe("Foods to avoid"),
+});
 type Bound = z.infer<typeof bound>;
 export type Rules = {
   diets: Diet[];

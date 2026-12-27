@@ -1,9 +1,9 @@
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "@fontsource-variable/inter/index.css";
 export const viewport = { interactiveWidget: "resizes-content" as const };
-import "./globals.css";
-import { boot } from "./theme";
-import { ThemeSync } from "./theme-switch";
+import "../globals.css";
+import { boot } from "../theme";
+import { ThemeSync } from "../theme-switch";
 
 export const metadata = {
   title: "Twiggy Genie",
