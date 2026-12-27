@@ -763,3 +763,11 @@ Checks on a clean clone of 920b7ff, Node 24, test database, no model keys: npm c
 The token curl, a full MCP order, MCP Inspector 2.21.0 in the terminal and mcp-remote worked locally. All links, anchors and diagrams were checked. Temporary accounts removed.
 Not run: the token curl on the live site, which would write to production, a paid eval, Cursor and Claude Desktop themselves, GitHub's own rendering.
 Next: commit README.md with assest/, add a video link and a license, then finish 8.9 and 8.10.
+
+2026-12-27 | Documentation | Brief checked against README and ARCHITECTURE | Complete locally, not committed
+The user asked for every document the brief requires to be checked and gaps filled. No app code changed. 8.10 stays pending.
+ARCHITECTURE.md gained the commerce core, MCP server, order flow, guardrails, accounts, data model and deployment sections. This finishes M2 of 8.10.
+README.md gained the delivery time formula, the command behind the saved evals and a note that test accounts are never removed automatically.
+Checks: statements read against the code, and local links and anchors in both files.
+Not run: tests, build, paid evals, the live MCP endpoint, GitHub's rendering of the new diagram.
+Next: the user adds a demo video link and a license. Then finish 8.9, and rerun the evals on the deployed commit in 8.10.

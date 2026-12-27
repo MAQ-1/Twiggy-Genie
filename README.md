@@ -184,7 +184,17 @@ stateDiagram-v2
   CANCELLED --> [*]
 ```
 
-Times count from placement and are short so a demo can show the whole journey. See [ARCHITECTURE.md](ARCHITECTURE.md) for model routing, memory and spending limits.
+Times count from placement and are short so a demo can show the whole journey.
+
+### Delivery time
+
+**ETA = preparation time + travel time.** Travel is 3 minutes per straight-line kilometre, from the restaurant to the user's address. A dish that takes 20 minutes, from a restaurant 5 km away, arrives in 35.
+
+- A cart uses its slowest dish and one trip.
+- Without saved coordinates, distance is measured from a fixed city centre.
+- Results show whole minutes, rounded up. Filters use the exact value.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the order flow, data model, account security, model routing and memory.
 
 ## Tech stack
 
@@ -452,7 +462,7 @@ These rules run in the commerce code, whatever a model or client says. The tests
 
 ## Evals
 
-The latest complete saved run is from **26 December 2026** with **`meta/muse-ember-1.1`** at minimal effort. It ran local Genie code against the live MCP endpoint.
+The latest complete saved run is from **26 December 2026** with **`meta/muse-ember-1.1`** at minimal effort. The command was `npm run eval`. It ran local Genie code against the live MCP endpoint.
 
 | Measure | 40 sample intents | 16 extra safety cases |
 |---|---:|---:|
@@ -617,7 +627,7 @@ The app runs on Vercel in `bom1`, and each push to `main` deploys to production.
 ## Known limitations
 
 - Orders, payment and delivery are simulated. There is no rider map.
-- Test tokens can confirm without a person. Twiggy trusts the test client, and these accounts are separate from real ones.
+- Test tokens can confirm without a person. Twiggy trusts the test client, and these accounts are separate from real ones. They stay in the database until someone removes them.
 - Twiggy can only enforce a restriction it receives. An outside assistant must pass it on, or the user can save it in their profile.
 - An outside assistant could raise a price or time limit without asking. The preview still shows the total and needs approval.
 - Only seven allergens can be checked: dairy, gluten, soy, peanut, tree nut, egg and shellfish.

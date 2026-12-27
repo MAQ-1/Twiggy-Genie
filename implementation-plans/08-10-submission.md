@@ -71,7 +71,7 @@ M6 "Results in the README". "Explain in the README how to get a test token." Rub
 - [ ] **Regress** · Expectations and dataset hashes unchanged, every failure published
 - [ ] **Fix** · F26 README results taken from the report, with a test
 - [ ] **Docs** · Per-case report and cost explanation in `docs/evaluations.md`
-- [ ] **Docs** · M2 finish `ARCHITECTURE.md`
+- [x] **Docs** · M2 finish `ARCHITECTURE.md` · done early on 2026-12-27 at the user's request. Recheck it against the released commit
 - [ ] **Docs** · F27 correct the unused setting and the tool-call limit
 - [ ] **Docs** · README: Inspector steps, both token types, known limits, voice in only, simulated payment and delivery
 - [ ] **Verify** · A clean setup from the README alone
