@@ -32,7 +32,9 @@ The user approved this before 8.8 to 8.10 are finished. OAuth, ChatGPT, new tool
 | Delhi replay | Passed |
 | Edge, production build | Six pages fit 390 px. App tabs, light and dark, theme shared with the app, home page and 404 passed. No console errors |
 
-**Not run:** connecting from Claude, Claude Desktop or Cursor themselves, `next dev` on Node 24, real-model calls, the deployed site. The Claude steps come from Anthropic's help pages. Cursor's own docs could not be read, so its steps repeat the README's.
+**Not run:** connecting from Claude, Claude Desktop or Cursor themselves, real-model calls, the deployed site. The Claude steps come from Anthropic's help pages. Cursor's own docs could not be read, so its steps repeat the README's.
+
+**After the commit, d4596a6, 2026-12-27:** Node 24.22.3 replaced 20.19.3 on this computer. `npm run dev`, build, lint, types, 348 tests with `VERIFY_ATLAS=1` and the Delhi replay passed with it. In development only, React logs one warning about a script tag. Production showed no console errors.
 
 **Limits**
 

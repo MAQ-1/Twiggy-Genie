@@ -782,3 +782,9 @@ Not run: Claude or Cursor themselves, next dev on Node 24, the deployed site.
 Blocker for local work on Node 20: next dev and next build now fail there. Use Node 24, which the project already requires, and delete .next once after switching.
 Next: user review and commit with approval, connect once from Claude, then repeat 8.8 on that commit and finish 8.9 and 8.10.
 Evidence: implementation-plans/10-mcp-docs.md#record
+
+2026-12-27 | Phase 10 | Local Node upgraded to 24.22.3 | Complete
+Phase 10 is committed as d4596a6 on the local branch mcp-docs, not pushed. The Node 20 blocker above is resolved.
+Checks on Node 24.22.3: npm run dev, build, lint, types, 348/348 tests with VERIFY_ATLAS=1 and none skipped, and the Delhi replay.
+Next: user review and merge, connect once from Claude, then repeat 8.8 on that commit and finish 8.9 and 8.10.
+Evidence: implementation-plans/10-mcp-docs.md#record
