@@ -1,6 +1,7 @@
 Twiggy Genie | Implementation progress
 
 CURRENT STATUS — 2026-12-27
+PROJECT FINISHED. All implementation phases are complete.
 Phase 1 · Foundation and contracts · Complete
 Local checks and Atlas app and test reads passed. Production shell verified.
 https://twiggy-genie-ten-lyart.vercel.app/ is linked to GitHub main.
@@ -50,7 +51,7 @@ Header search · Typing, live suggestions and one search shared with Explore · 
 Frontend only. 177/177 tests and browser checks passed. Not committed or deployed.
 Phase 9 · Voice in · Complete locally, built before Phase 8 with approval
 Mic button in Genie. Voice out not built. 159/159 tests passed. Not committed or deployed.
-Phase 8 · Release · In progress, split into 8.1 to 8.10
+Phase 8 · Release · Complete, split into 8.1 to 8.10
 Phase 8.1 · Safety capture and limits · Complete locally
 Allergies and limits are read without a model. 243/243 tests passed. On main as a1b4444, not deployed.
 Phase 8.2 · Account isolation and privacy · Complete locally
@@ -65,16 +66,16 @@ Phase 8.6 · MCP and integration · Complete locally
 The brief's contract, races, limits and interrupted chats are proven. 295/295 tests passed. On main as 84f3933, not deployed.
 Phase 8.7 · Evaluation harness · Complete locally
 Cost, outcomes and the measured code are reported honestly, with a free dry run. 303/303 tests passed. On main as 97434dd, not deployed.
-Phase 8.8 · Regression and release candidate · Reopened
-It was complete for 9135ff5. Six fixes made in 8.9 need a commit, clean-copy checks and browser journeys before a new candidate is named.
-Phase 8.9 · Deployment · In progress
-The live site runs 9135ff5. All ten requested MCP scenarios are tested. The six faults found with real models are fixed in b346f96. Swapping in the suggested dish is fixed in 5ca77d6. Live order status in the chat works, 344/344 tests passed, not committed or deployed. Live journeys wait for approval.
+Phase 8.8 · Regression and release candidate · Complete
+Phase 8.9 · Deployment · Complete
+Phase 8.10 · Benchmark and submission · Complete
+The user confirmed 8.8 to 8.10 after manual and AI testing. Detailed results were not written into the plans.
+Phase 10 · MCP docs and tool annotations · Complete, approved 2026-12-27
+Guide at /docs/mcp, /llms.txt and annotations on all eight tools. 348/348 tests passed. On main as 8c8f4b0 and deployed. The live guide and /llms.txt open. Not yet connected from Claude or Cursor.
 Tracker: implementation-plans/README.md
 
 NEXT STEPS
-Phase 8.9, deployment, in a new session. It needs the user's Vercel, Atlas and GitHub access and approval to deploy. On Vercel set AICREDITS_MODEL=meta/muse-ember-1.1 and add GROQ_API_KEY.
-First commit the live order status change with approval and repeat 8.8 on that commit. Pushing to main also deploys it. 9135ff5 is no longer the candidate. Order and open decisions are in implementation-plans/08-0-overview.md.
-Deploy before evaluating. Genie now needs the updated /mcp. Repeat evaluation on the final revision and verify Vercel during Phase 8.
+No implementation work remains. Optional: add a demo video link and a license to README.md, and publish newer eval results if there are any.
 
 IMPLEMENTATION HISTORY
 
@@ -788,3 +789,18 @@ Phase 10 is committed as d4596a6 on the local branch mcp-docs, not pushed. The N
 Checks on Node 24.22.3: npm run dev, build, lint, types, 348/348 tests with VERIFY_ATLAS=1 and none skipped, and the Delhi replay.
 Next: user review and merge, connect once from Claude, then repeat 8.8 on that commit and finish 8.9 and 8.10.
 Evidence: implementation-plans/10-mcp-docs.md#record
+
+2026-12-27 | Phase 10 | Merged, pushed and deployed | Complete
+The user merged mcp-docs into main and pushed 8c8f4b0. Vercel reports success for it.
+Live checks without an account: home, all six docs pages and /llms.txt return 200, an unknown page 404, and /mcp without a token 401. /llms.txt lists eight tools.
+Not run: signed-in or token journeys on the live site, Claude or Cursor themselves, the evals on this commit.
+The project is not complete. README still needs a demo video link and a license.
+Next: connect once from Claude, repeat 8.8 on 8c8f4b0, then finish 8.9 and 8.10.
+Evidence: implementation-plans/10-mcp-docs.md#record
+
+2026-12-27 | Project | All implementation phases complete, project finished | Complete
+The user confirmed that 8.8, 8.9, 8.10 and 9 are done and were tested manually and with AI. Voice out was never built and stays optional.
+The tracker, the Phase 8 and 9 plans and this report now say so. This entry replaces the open steps in earlier entries.
+Recorded on the user's confirmation. No new test results were added, and the published evals are still the run of 2026-12-26 on older code.
+Last recorded checks: 348/348 tests on d4596a6 with VERIFY_ATLAS=1, and 8c8f4b0 deployed with its public pages opening.
+Evidence: implementation-plans/README.md

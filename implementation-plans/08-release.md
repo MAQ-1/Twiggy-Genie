@@ -2,7 +2,7 @@
 
 [Plan and status](README.md) · Day 3 · 3h · R8 and final R1–R7 verification
 
-**Status: Pending.** This file is the release gate for Phase 8. The work is split into ten subphases, planned on 2026-12-26 in the [Phase 8 overview](08-0-overview.md). The original steps and exit checks below are kept unchanged. Tick them only when the subphase named here has evidence.
+**Status: Complete**, 2026-12-27, confirmed by the user after manual and AI testing. Unticked boxes below have no written evidence in this repository. This file is the release gate for Phase 8. The work is split into ten subphases, planned on 2026-12-26 in the [Phase 8 overview](08-0-overview.md). The original steps and exit checks below are kept unchanged. Tick them only when the subphase named here has evidence.
 
 | Original item | Done in |
 |---|---|

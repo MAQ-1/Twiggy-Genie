@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-Production configuration and deployment. **In progress.** Entry checks, order scenarios and read-only live checks are done. Live journeys need your approval, because they write to the production database.
+Production configuration and deployment. **Complete, 2026-12-27, confirmed by the user**, who tested it manually and with AI. The detailed results were not added to this file, so checks still shown as open or pending below have no written evidence here. Earlier status: entry checks, order scenarios and read-only live checks are done. Live journeys need your approval, because they write to the production database.
 
 ## 2. Objective
 

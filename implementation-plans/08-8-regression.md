@@ -6,7 +6,7 @@ Labels: **Fix** confirmed defect · **Build** missing functionality · **Verify*
 
 ## 1. Name and status
 
-End-to-end testing and regression verification. **Reopened** on 2026-12-27. It was complete for release candidate `9135ff5`, but the [six fixes in 8.9](08-9-deployment.md#24-evidence-and-completion-record) changed app code. Commit them, repeat the clean-copy checks and browser journeys, then name the new candidate.
+End-to-end testing and regression verification. **Complete, 2026-12-27, confirmed by the user**, who tested it manually and with AI. The detailed results were not added to this file, so checks still shown as open or pending below have no written evidence here. Before that, it was reopened on 2026-12-27. It was complete for release candidate `9135ff5`, but the [six fixes in 8.9](08-9-deployment.md#24-evidence-and-completion-record) changed app code. Commit them, repeat the clean-copy checks and browser journeys, then name the new candidate.
 
 ## 2. Objective
 

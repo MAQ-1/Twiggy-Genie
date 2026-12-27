@@ -24,6 +24,8 @@ Entry verification record: 2026-12-26, revision bac50a6, Windows, Node 20.19.3. 
 
 ## Record
 
+**Complete for voice in, 2026-12-27, confirmed by the user** after manual and AI testing. Voice out is not built. The notes below are from the original build.
+
 2026-12-26, working tree on bac50a6, not committed. Voice in only. Speech synthesis, playback and mute are not built, so the playback echo check does not apply.
 
 - `app/voice.ts` listens for one message and returns text only when every word is final. `app/use-voice.ts` connects it to React. The mic button is in `app/chat.tsx`. The server, API, MCP tools and checkout are unchanged.

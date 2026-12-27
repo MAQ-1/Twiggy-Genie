@@ -311,7 +311,7 @@ To include the Atlas tests, set `VERIFY_ATLAS=1`. They create temporary data in 
 VERIFY_ATLAS=1 npm test
 ```
 
-In PowerShell, run `$env:VERIFY_ATLAS=1; npm test`. On 27 December 2026, all **344 tests passed** on commit `920b7ff` with Atlas enabled and none skipped.
+In PowerShell, run `$env:VERIFY_ATLAS=1; npm test`. On 27 December 2026, all **348 tests passed** on commit `d4596a6` with Atlas enabled and none skipped.
 
 ## MCP server
 
@@ -637,13 +637,13 @@ The app runs on Vercel in `bom1`, and each push to `main` deploys to production.
 - Travel time is a straight line at 20 km/h.
 - The model budget is ₹50 for the whole app, and each account has 60 model turns a day.
 - Voice needs a browser with speech recognition. The browser may send audio to its own provider, such as Google in Chrome.
+- ChatGPT can't connect, because Twiggy uses personal tokens and has no OAuth sign-in.
 - There is no email verification or password reset.
 - Not tested on real phones or in Safari itself.
 
 ## Roadmap
 
 - Rerun the evals on the deployed version and publish the results
-- Finish the live end-to-end checks in the [deployment plan](implementation-plans/08-9-deployment.md)
 - Add spoken replies
 - Consider shared-link group orders, learned favourites and weather suggestions. These are ideas, not commitments
 

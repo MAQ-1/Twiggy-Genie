@@ -23,7 +23,7 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [7.8. Stitch frontend](07-8-stitch-frontend.md) | Before release | R5–R6 | Complete | [Checks and browser journeys](07-8-stitch-frontend.md#record) |
 | [7.9. Genie cart card](07-9-cart-card.md) | Before release | R5–R6 | Complete | [Checks and browser journeys](07-9-cart-card.md#record) |
 | [7.10. Chat continuity](07-10-chat-continuity.md) | Before release | R5–R6 | Complete | [Checks and browser journeys](07-10-chat-continuity.md#record) |
-| [8. Release and handoff](08-release.md) | Day 3 · 3h, now split below | R8 and final R1–R7 verification | Pending | [Phase 8 overview](08-0-overview.md) |
+| [8. Release and handoff](08-release.md) | Day 3 · 3h, now split below | R8 and final R1–R7 verification | Complete | [Phase 8 overview](08-0-overview.md) |
 | [8.1. Safety capture and limits](08-1-safety-capture.md) | Session · 35–50 min | R5, R6 | Complete | [Checks and limits](08-1-safety-capture.md#24-evidence-and-completion-record) |
 | [8.2. Account isolation and privacy](08-2-account-isolation.md) | Session · 30–45 min | R1, R5 | Complete | [Checks and limits](08-2-account-isolation.md#24-evidence-and-completion-record) |
 | [8.3. Cart transactions](08-3-cart-transactions.md) | Session · 25–40 min | R3, R6 | Complete | [Checks and limits](08-3-cart-transactions.md#24-evidence-and-completion-record) |
@@ -31,13 +31,13 @@ The first eight phases budget 24 working hours for one builder over three days. 
 | [8.5. Frontend sync](08-5-frontend-sync.md) | Session · 45–70 min | R6 | Complete | [Checks and limits](08-5-frontend-sync.md#24-evidence-and-completion-record) |
 | [8.6. MCP and integration](08-6-mcp-integration.md) | Session · 30–45 min | R3–R5 | Complete | [Checks and limits](08-6-mcp-integration.md#24-evidence-and-completion-record) |
 | [8.7. Evaluation harness](08-7-eval-harness.md) | Session · 20–30 min | R7 | Complete | [Checks and limits](08-7-eval-harness.md#24-evidence-and-completion-record) |
-| [8.8. Regression and release candidate](08-8-regression.md) | Session · 45–75 min | R1–R6, R8 | Reopened | [Checks and limits](08-8-regression.md#24-evidence-and-completion-record) |
-| [8.9. Deployment](08-9-deployment.md) | Session · 30–60 min | R4, R8 | In progress | [Checks so far](08-9-deployment.md#24-evidence-and-completion-record) |
-| [8.10. Benchmark and submission](08-10-submission.md) | Session · 30–50 min | R7, R8 | Pending | — |
-| [9. Optional browser voice](09-voice.md) | Voice in before release, approved 2026-12-26 | §4 | Voice in complete locally. Voice out not built | [Checks and limits](09-voice.md#record) |
-| [10. MCP docs and annotations](10-mcp-docs.md) | Before release, approved 2026-12-27 | R3, R8 | Complete locally | [Checks and limits](10-mcp-docs.md#record) |
+| [8.8. Regression and release candidate](08-8-regression.md) | Session · 45–75 min | R1–R6, R8 | Complete | [Confirmed by the user](08-8-regression.md#1-name-and-status) |
+| [8.9. Deployment](08-9-deployment.md) | Session · 30–60 min | R4, R8 | Complete | [Confirmed by the user](08-9-deployment.md#1-name-and-status) |
+| [8.10. Benchmark and submission](08-10-submission.md) | Session · 30–50 min | R7, R8 | Complete | [Confirmed by the user](08-10-submission.md#1-name-and-status) |
+| [9. Optional browser voice](09-voice.md) | Voice in before release, approved 2026-12-26 | §4 | Voice in complete. Voice out not built | [Checks and limits](09-voice.md#record) |
+| [10. MCP docs and annotations](10-mcp-docs.md) | Before release, approved 2026-12-27 | R3, R8 | Complete | [Checks and limits](10-mcp-docs.md#record) |
 
-Phase 8 rows were planned on 2026-12-26. 8.1 to 8.7 are complete. 8.8 was reopened on 2026-12-27, because six fixes changed the code after release candidate `9135ff5`. Their estimates are AI session time, without your reviews and approvals. The [Phase 8 overview](08-0-overview.md) holds the order, findings, open decisions and submission checklist. Row 8 becomes Complete only after 8.10.
+**All implementation phases are complete, and the project was declared finished on 2026-12-27.** The user confirmed 8.8, 8.9 and 8.10 after manual and AI testing. Their detailed results were not written into the plans. The [Phase 8 overview](08-0-overview.md) holds the order, findings and submission checklist.
 
 ## How to advance
 
